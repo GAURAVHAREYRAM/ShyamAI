@@ -1,10 +1,10 @@
-﻿# 🤖 ShyamAI — Voice-Activated Jarvis Assistant for Windows
+﻿#  ShyamAI — Voice-Activated Jarvis Assistant for Windows
 
 ShyamAI is an AI-powered voice assistant designed to automate everyday Windows PC tasks using natural spoken commands. It supports **English, Hindi, and Hinglish**, featuring both a **Zero-Cost Offline Fast-Path** for instant PC control and **Cloud AI Brain integration** (OpenAI GPT-4o-mini & Google Gemini Free Tier) for deep reasoning, note-taking, and screen understanding.
 
 ---
 
-## 🌟 Key Features
+##  Key Features
 
 ### ⚡ 1. Offline PC Control (Instant & Zero API Cost)
 - **Application Launching**: Open Notepad, Chrome, Calculator, VS Code, Paint, Task Manager, Word, Excel, Edge, Spotify, and File Explorer.
@@ -14,7 +14,7 @@ ShyamAI is an AI-powered voice assistant designed to automate everyday Windows P
 - **Timers**: Set voice timers in seconds or minutes with background audio alerts.
 - **Web & YouTube**: Search Google or YouTube directly via default browser.
 
-### 🧠 2. Hybrid AI Brain (OpenAI & Google Gemini)
+###  2. Hybrid AI Brain (OpenAI & Google Gemini)
 - **Dual AI Support**: Seamlessly works with OpenAI (`gpt-4o-mini`) or Google Gemini (100% Free Tier via Google AI Studio).
 - **Graceful Quota Handling**: Automatically switches or falls back if API quotas are exhausted without crashing.
 - **Clipboard & Study Summarization**: Summarize copied articles or lecture notes into clean, formatted study outlines.
@@ -24,7 +24,7 @@ ShyamAI is an AI-powered voice assistant designed to automate everyday Windows P
 
 ---
 
-## 🚀 Quick Start Guide
+##  Quick Start Guide
 
 ### 1. Prerequisites
 - **Operating System**: Windows 10 or 11
@@ -69,7 +69,7 @@ SHYAM_MODEL=gpt-4o-mini
 
 ---
 
-## 🎙️ Running Shyam
+##  Running Shyam
 
 Run the assistant from your terminal:
 ```powershell
@@ -78,7 +78,7 @@ python shyam.py
 
 ---
 
-## 🗣️ Voice Command Cheat Sheet
+##  Voice Command Cheat Sheet
 
 | Category | Example Voice Commands (English & Hinglish) |
 | :--- | :--- |
@@ -93,10 +93,10 @@ python shyam.py
 
 ---
 
-## 🔒 Security Note
+##  Security Note
 Never commit `.env`, `credentials.json`, or `token.json` to public repositories. The provided `.gitignore` already excludes these files to protect your private credentials.
 
 ---
 
-## 📄 License
+##  License
 This project is open-source under the MIT License.
