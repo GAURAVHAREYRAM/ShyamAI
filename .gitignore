@@ -1,0 +1,33 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Environment Variables & Sensitive Credentials
+.env
+credentials.json
+token.json
+
+# Screenshots & Local media
+*.png
+shyam_screen.png
+
+# Generated Word/Notes documents
+study_notes.docx
+
+# Logs & temp
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
