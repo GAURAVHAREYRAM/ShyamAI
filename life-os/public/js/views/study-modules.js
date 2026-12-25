@@ -14,9 +14,11 @@ import {
   DAY_NAMES,
   formatReadableDate,
   formatTime12h,
+  timeToMinutes,
   uid,
   showToast
 } from '../utils.js';
+import { uiIcon } from '../components/icons.js';
 
 // Persistent in-memory Focus Timer state so ticking survives re-renders cleanly
 export const focusTimer = {
@@ -694,11 +696,82 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
   const { store } = ctx;
   const weekDateSet = new Set(curStats.dates);
   const items = store.state.studyItems || [];
+  const allSessions = items.filter((i) => i.kind === 'session');
 
-  const weekFocusMins = items
-    .filter((i) => i.kind === 'session' && weekDateSet.has(i.date))
-    .reduce((s, i) => s + (Number(i.minutes) || 0), 0);
+  // 1. All-Time Total Study Hours
+  const allTimeMins = allSessions.reduce((s, i) => s + (Number(i.minutes) || 0), 0);
+  const allTimeHrs = (allTimeMins / 60).toFixed(1);
+  const allActiveDays = new Set(allSessions.filter((s) => Number(s.minutes) > 0 && s.date).map((s) => s.date)).size;
+
+  // 2. Selected Week Total & Weekly Daily Average
+  const weekSessions = allSessions.filter((i) => weekDateSet.has(i.date));
+  const weekFocusMins = weekSessions.reduce((s, i) => s + (Number(i.minutes) || 0), 0);
   const weekFocusHrs = (weekFocusMins / 60).toFixed(1);
+  const weekElapsedDays = Math.max(1, curStats.dates.filter((d) => d <= today).length);
+  const weekDailyAvgHrs = (weekFocusMins / 60 / weekElapsedDays).toFixed(2);
+  const weekDailyAvgMins = Math.round(weekFocusMins / weekElapsedDays);
+
+  // 3. Calendar Month Total & Monthly Daily Average (+ 30-day rolling average)
+  const monthPrefix = today.slice(0, 7); // YYYY-MM
+  const [ty, tm, td] = today.split('-').map(Number);
+  const monthLabel = new Date(ty, tm - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const monthSessions = allSessions.filter((i) => String(i.date || '').startsWith(monthPrefix));
+  const monthMins = monthSessions.reduce((s, i) => s + (Number(i.minutes) || 0), 0);
+  const monthHrs = (monthMins / 60).toFixed(1);
+  const monthElapsedDays = Math.max(1, td);
+  const monthDailyAvgHrs = (monthMins / 60 / monthElapsedDays).toFixed(2);
+  const monthDailyAvgMins = Math.round(monthMins / monthElapsedDays);
+
+  const rolling30Start = addDays(today, -29);
+  const last30Mins = allSessions
+    .filter((i) => i.date && i.date >= rolling30Start && i.date <= today)
+    .reduce((s, i) => s + (Number(i.minutes) || 0), 0);
+  const last30AvgHrs = (last30Mins / 60 / 30).toFixed(2);
+
+  // 4. Daily Study Hours for Selected Week (Mon–Sun Bar Chart)
+  const weekDailyBars = curStats.dates.map((d) => {
+    const mins = weekSessions.filter((s) => s.date === d).reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+    return {
+      date: d,
+      label: DAY_NAMES[getDayOfWeek(d)],
+      mins,
+      hrs: Number((mins / 60).toFixed(1))
+    };
+  });
+  const maxDayMins = Math.max(120, ...weekDailyBars.map((d) => d.mins));
+  const weekHoursBarsSvg = weekDailyBars
+    .map((d, i) => {
+      const h = Math.max(6, Math.round((d.mins / maxDayMins) * 98));
+      const x = 16 + i * 64;
+      const y = 118 - h;
+      const lbl = d.mins >= 60 ? `${d.hrs}h` : d.mins > 0 ? `${d.mins}m` : '0';
+      return `
+        <g>
+          <rect x="${x}" y="${y}" width="38" height="${h}" rx="9" fill="url(#repHrsGrad)" opacity="${d.date === today ? '1' : '0.78'}"></rect>
+          <text x="${x + 19}" y="${y - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-primary)" font-family="var(--font-mono)">${lbl}</text>
+          <text x="${x + 19}" y="138" text-anchor="middle" font-size="10.5" fill="${d.date === today ? 'var(--accent)' : 'var(--text-muted)'}" font-weight="${d.date === today ? '700' : '500'}" font-family="var(--font-mono)">${d.label}</text>
+        </g>`;
+    })
+    .join('');
+
+  // 5. Per-Block Actual vs Planned Study Minutes (This Week)
+  const perBlockHours = curStats.perBlock.map((entry) => {
+    const b = entry.block;
+    const plannedPerDay = Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
+    const loggedWeekMins = weekSessions
+      .filter((s) => s.blockId === b.id)
+      .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+    const plannedWeekMins = plannedPerDay * Math.max(1, entry.scheduled);
+    const effPct = plannedWeekMins > 0 ? Math.min(100, Math.round((loggedWeekMins / plannedWeekMins) * 100)) : 0;
+    return {
+      block: b,
+      plannedPerDay,
+      loggedWeekMins,
+      plannedWeekMins,
+      effPct,
+      avgPerDayMin: Math.round(loggedWeekMins / Math.max(1, entry.scheduled))
+    };
+  });
 
   const checkins = items.filter((i) => i.kind === 'checkin' && weekDateSet.has(i.date));
   const rated = checkins.filter((c) => typeof c.rating === 'number' && c.rating > 0);
@@ -766,45 +839,90 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:relative;z-index:2;">
         <div class="report-grade-badge grade-${grade}">${grade}</div>
         <div>
-          <span class="tag tag-purple">🏆 Weekly Study Report Card</span>
+          <span class="tag tag-purple">Weekly & Monthly Study Report</span>
           <h2 style="margin:6px 0 4px;font-size:24px;font-weight:800;">Grade ${grade} · ${pct}% Block Adherence</h2>
           <p class="muted" style="margin:0;font-size:13.5px;">${gradeVerdict}</p>
           ${
             mostImproved && mostImproved.gain > 0
-              ? `<div style="margin-top:8px;"><span class="tag tag-green">🚀 Most Improved: ${escapeHtml(mostImproved.title)} (+${mostImproved.gain}%)</span></div>`
+              ? `<div style="margin-top:8px;"><span class="tag tag-green">Most Improved: ${escapeHtml(mostImproved.title)} (+${mostImproved.gain}%)</span></div>`
               : ''
           }
         </div>
       </div>
     </section>
 
+    <!-- Primary Study Hours & Weekly / Monthly Averages -->
     <div class="workout-stats-row">
       <div class="card" style="padding:14px 16px;">
-        <div class="kpi-label"><span>Deep Focus Logged</span><span>⏱️</span></div>
+        <div class="kpi-label"><span>Total Study Hours</span>${uiIcon('clock', 16)}</div>
+        <div class="kpi-value">${allTimeHrs}h</div>
+        <div class="kpi-foot">${allTimeMins.toLocaleString()} min · ${allActiveDays} active day${allActiveDays === 1 ? '' : 's'}</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="kpi-label"><span>Weekly Average</span>${uiIcon('report', 16)}</div>
+        <div class="kpi-value">${weekDailyAvgHrs}h<span style="font-size:13px;font-weight:600;color:var(--text-muted);">/day</span></div>
+        <div class="kpi-foot">${weekFocusHrs}h total (${weekDailyAvgMins}m/day · ${weekElapsedDays}d)</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="kpi-label"><span>Monthly Average</span>${uiIcon('syllabus', 16)}</div>
+        <div class="kpi-value">${monthDailyAvgHrs}h<span style="font-size:13px;font-weight:600;color:var(--text-muted);">/day</span></div>
+        <div class="kpi-foot">${monthHrs}h in ${escapeHtml(monthLabel.split(' ')[0])} (${monthDailyAvgMins}m/d · 30d: ${last30AvgHrs}h/d)</div>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="kpi-label"><span>This Week Total</span>${uiIcon('focus', 16)}</div>
         <div class="kpi-value">${weekFocusHrs}h</div>
-        <div class="kpi-foot">${weekFocusMins} focused minutes</div>
+        <div class="kpi-foot">${weekFocusMins} min · Avg Rating: ${avgRating ? `${avgRating}/10` : '—'}</div>
       </div>
-      <div class="card" style="padding:14px 16px;">
-        <div class="kpi-label"><span>Avg Self-Rating</span><span>⭐</span></div>
-        <div class="kpi-value">${avgRating ? `${avgRating}/10` : '—'}</div>
-        <div class="kpi-foot">${rated.length} days rated this week</div>
-      </div>
-      <div class="card" style="padding:14px 16px;">
-        <div class="kpi-label"><span>Topics Revised</span><span>🧠</span></div>
-        <div class="kpi-value">${revisedThisWeek}</div>
-        <div class="kpi-foot">Spaced-repetition check-ins</div>
-      </div>
-      <div class="card" style="padding:14px 16px;">
-        <div class="kpi-label"><span>Top Distraction</span><span>⚡</span></div>
-        <div class="kpi-value" style="font-size:18px;line-height:1.4;">${topReasons[0] ? escapeHtml(topReasons[0][0]) : 'None logged'}</div>
-        <div class="kpi-foot">${topReasons[0] ? `${topReasons[0][1]} missed block${topReasons[0][1] === 1 ? '' : 's'}` : 'Log reasons on missed blocks'}</div>
-      </div>
+    </div>
+
+    <!-- Daily Study Hours Chart + Per-Block Actual vs Planned -->
+    <div class="dashboard-grid" style="margin-bottom:20px;">
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">${uiIcon('clock', 16)} Daily Study Hours (This Week)</h2>
+          <span class="tag tag-purple mono">${weekDailyAvgHrs}h/day avg</span>
+        </div>
+        <svg class="volume-chart" viewBox="0 0 470 150" preserveAspectRatio="xMinYMid meet">
+          <defs>
+            <linearGradient id="repHrsGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="55%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          ${weekHoursBarsSvg}
+        </svg>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">${uiIcon('blocks', 16)} Study Time by Block</h2>
+          <span class="tag tag-blue mono">Actual vs Planned</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${perBlockHours
+            .map((row) => {
+              const cls = row.effPct >= 80 ? 'green' : row.effPct >= 45 ? 'orange' : 'red';
+              return `
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;margin-bottom:4px;">
+                    <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(row.block.title)}</span>
+                    <span class="mono muted" style="font-size:11.5px;flex-shrink:0;">
+                      <strong style="color:var(--text-primary);">${(row.loggedWeekMins / 60).toFixed(1)}h</strong> (${row.avgPerDayMin}/${row.plannedPerDay}m avg · ${row.effPct}%)
+                    </span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill ${cls}" style="width:${row.effPct}%"></div></div>
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </section>
     </div>
 
     <div class="dashboard-grid" style="margin-bottom:20px;">
       <section class="card">
         <div class="section-head">
-          <h2 class="section-title">📈 6-Week Progression</h2>
+          <h2 class="section-title">${uiIcon('report', 16)} 6-Week Progression</h2>
           <span class="tag tag-${delta >= 0 ? 'green' : 'red'} mono">${delta >= 0 ? `+${delta}%` : `${delta}%`} WoW</span>
         </div>
         <svg class="volume-chart" viewBox="0 0 490 155" preserveAspectRatio="xMinYMid meet">
@@ -822,7 +940,8 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
 
       <section class="card">
         <div class="section-head">
-          <h2 class="section-title">⚡ Distraction & Lazy-Reason Breakdown</h2>
+          <h2 class="section-title">${uiIcon('exams', 16)} Distractions & Revisions</h2>
+          <span class="tag tag-green mono">${revisedThisWeek} topics revised</span>
         </div>
         ${
           topReasons.length
@@ -842,14 +961,14 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
                   })
                   .join('')}
               </div>`
-            : `<div class="muted" style="font-size:13px;">Whenever you skip a block in <strong>Daily Blocks</strong>, tap a 1-second reason pill (Phone / Tired / Overwhelmed / Busy) and your top distraction killer will appear here!</div>`
+            : `<div class="muted" style="font-size:13px;">Whenever you skip a block in <strong>Blocks</strong>, tap a 1-second reason pill (Phone / Tired / Overwhelmed / Busy) and your top distraction killer will appear here!</div>`
         }
       </section>
     </div>
 
     <section class="card">
       <div class="section-head">
-        <h2 class="section-title">🗓️ Day-by-Day Consistency</h2>
+        <h2 class="section-title">${uiIcon('split', 16)} Day-by-Day Consistency</h2>
       </div>
       <div style="display:flex;flex-direction:column;gap:9px;">
         ${curStats.perDay

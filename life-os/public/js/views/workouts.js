@@ -19,6 +19,7 @@ import {
   uid,
   showToast
 } from '../utils.js';
+import { uiIcon } from '../components/icons.js';
 
 const SHARP_DAYS = [
   { dow: 1, short: 'MON', id: 'sharp_mon', title: 'Chest & Triceps', tag: 'Heavy + Abs',    accent: 'blue',   restSec: 150 },
@@ -147,10 +148,10 @@ export function renderWorkoutsView(container, ctx) {
           </p>
           <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
             <div class="tabs">
-              <button class="tab-btn ${activeTab === 'plan' ? 'active' : ''}" data-wtab="plan">🔥 Daily Blocks</button>
-              <button class="tab-btn ${activeTab === 'bmi' ? 'active' : ''}" data-wtab="bmi">⚖️ Weight & BMI</button>
-              <button class="tab-btn ${activeTab === 'split' ? 'active' : ''}" data-wtab="split">📅 6-Day Split</button>
-              <button class="tab-btn ${activeTab === 'history' ? 'active' : ''}" data-wtab="history">🏆 Logs & PRs (${logs.length})</button>
+              <button class="tab-btn ${activeTab === 'plan' ? 'active' : ''}" data-wtab="plan">${uiIcon('workout', 16)}<span>Daily Blocks</span></button>
+              <button class="tab-btn ${activeTab === 'bmi' ? 'active' : ''}" data-wtab="bmi">${uiIcon('bmi', 16)}<span>Weight & BMI</span></button>
+              <button class="tab-btn ${activeTab === 'split' ? 'active' : ''}" data-wtab="split">${uiIcon('split', 16)}<span>6-Day Split</span></button>
+              <button class="tab-btn ${activeTab === 'history' ? 'active' : ''}" data-wtab="history">${uiIcon('trophy', 16)}<span>Logs & PRs (${logs.length})</span></button>
             </div>
           </div>
         </div>

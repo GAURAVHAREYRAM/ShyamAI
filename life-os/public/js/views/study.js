@@ -25,6 +25,7 @@ import {
   renderExamsTab,
   renderWeeklyReportTab
 } from './study-modules.js';
+import { uiIcon } from '../components/icons.js';
 
 const MISSED_REASONS = ['📱 Phone', '😴 Tired', '🌀 Overwhelmed', '🏠 Busy'];
 
@@ -163,11 +164,11 @@ export function renderStudyView(container, ctx) {
 
           <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
             <div class="tabs">
-              <button class="tab-btn ${activeStudyTab === 'blocks' ? 'active' : ''}" data-stab="blocks">🧱 Blocks</button>
-              <button class="tab-btn ${activeStudyTab === 'focus' ? 'active' : ''}" data-stab="focus">⏱️ Focus</button>
-              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">🧠 Syllabus${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</button>
-              <button class="tab-btn ${activeStudyTab === 'exams' ? 'active' : ''}" data-stab="exams">🎯 Exams</button>
-              <button class="tab-btn ${activeStudyTab === 'report' ? 'active' : ''}" data-stab="report">🏆 Report</button>
+              <button class="tab-btn ${activeStudyTab === 'blocks' ? 'active' : ''}" data-stab="blocks">${uiIcon('blocks', 16)}<span>Blocks</span></button>
+              <button class="tab-btn ${activeStudyTab === 'focus' ? 'active' : ''}" data-stab="focus">${uiIcon('focus', 16)}<span>Focus</span></button>
+              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Syllabus${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
+              <button class="tab-btn ${activeStudyTab === 'exams' ? 'active' : ''}" data-stab="exams">${uiIcon('exams', 16)}<span>Exams</span></button>
+              <button class="tab-btn ${activeStudyTab === 'report' ? 'active' : ''}" data-stab="report">${uiIcon('report', 16)}<span>Report</span></button>
             </div>
           </div>
         </div>
@@ -198,7 +199,7 @@ export function renderStudyView(container, ctx) {
               <div class="mono" style="font-size:19px;font-weight:800;">${todayDone} / ${todayBlocks.length}</div>
             </div>
             <div>
-              <div style="font-size:10.5px;color:var(--text-muted);font-weight:700;">FOCUS TODAY</div>
+              <div style="font-size:10.5px;color:var(--text-muted);font-weight:700;">STUDIED TODAY</div>
               <div class="mono" style="font-size:14px;font-weight:700;color:var(--accent);">${(todayFocusMins / 60).toFixed(1)} hrs (${todayFocusMins}m)</div>
             </div>
           </div>
@@ -261,6 +262,15 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     notes: ''
   };
 
+  const todaySessions = (store.state.studyItems || []).filter((i) => i.kind === 'session' && i.date === today);
+  const totalTodayLoggedMins = todaySessions.reduce((s, x) => s + (Number(x.minutes) || 0), 0);
+  const totalTodayPlannedMins = blocks
+    .filter((b) => isBlockScheduledOnDate(b, today))
+    .reduce((s, b) => s + Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime)), 0);
+  const todayTimePct = totalTodayPlannedMins
+    ? Math.min(100, Math.round((totalTodayLoggedMins / totalTodayPlannedMins) * 100))
+    : 0;
+
   el.innerHTML = `
     <!-- Week Navigator + Add Study Block -->
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
@@ -271,6 +281,29 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
       </div>
       <button class="btn btn-primary btn-sm" id="add-study-block-btn">+ Add Study Block</button>
     </div>
+
+    <!-- Today's Study Hours Summary Strip -->
+    ${
+      weekOffset === 0
+        ? `
+          <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${uiIcon('clock', 18)}
+                <div>
+                  <div style="font-size:13.5px;font-weight:700;">Today's Study Time Logged</div>
+                  <div class="muted" style="font-size:11.5px;">Enter minutes studied in each block below · totals & weekly/monthly averages auto-update in Report</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="tag tag-purple mono">${(totalTodayLoggedMins / 60).toFixed(1)}h / ${(totalTodayPlannedMins / 60).toFixed(1)}h</span>
+                <span class="tag tag-${todayTimePct >= 75 ? 'green' : todayTimePct >= 40 ? 'blue' : 'yellow'} mono">${totalTodayLoggedMins} min (${todayTimePct}%)</span>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${todayTimePct >= 75 ? 'green' : ''}" style="width:${todayTimePct}%"></div></div>
+          </div>`
+        : ''
+    }
 
     <!-- Lazy Zone Radar -->
     ${
@@ -316,6 +349,14 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
           const currentReason = (todayCheckin.missedReasons || {})[b.id] || '';
           const barCls =
             entry.pct === null ? '' : entry.pct >= 80 ? 'green' : entry.pct >= 55 ? 'orange' : 'red';
+          const plannedMin = Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
+          const manualLogId = `blklog_${today}_${b.id}`;
+          const manualDoc = todaySessions.find((s) => s.id === manualLogId);
+          const manualMin = manualDoc ? Number(manualDoc.minutes) || 0 : 0;
+          const timerMin = todaySessions
+            .filter((s) => s.blockId === b.id && s.id !== manualLogId)
+            .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+          const loggedTodayMin = manualMin + timerMin;
 
           return `
             <article class="study-block-card accent-${escapeHtml(b.color || 'blue')} ${isLazy ? 'is-lazy' : ''}">
@@ -323,6 +364,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
                 <div style="min-width:0;cursor:pointer;" data-edit-study="${escapeHtml(b.id)}">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
                     <span class="tag tag-${escapeHtml(b.color || 'blue')} mono">${escapeHtml(formatTime12h(b.startTime))} – ${escapeHtml(formatTime12h(b.endTime))}</span>
+                    <span class="tag mono">${plannedMin}m slot</span>
                     ${b.subject ? `<span class="tag">${escapeHtml(b.subject)}</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:17px;font-weight:700;">${escapeHtml(b.title)}</h3>
@@ -339,7 +381,21 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
                   ? `<button class="study-today-toggle ${isTodayDone ? 'done' : ''}" data-tick-study="${escapeHtml(b.id)}:${today}">
                       <span>${isTodayDone ? '✓ Followed Today!' : '○ Did you follow this block today?'}</span>
                       <span class="tag tag-${isTodayDone ? 'green' : 'blue'}">${isTodayDone ? 'Done' : 'Tick ✓'}</span>
-                    </button>`
+                    </button>
+                    <form class="block-minutes-bar" data-min-form="${escapeHtml(b.id)}" data-planned="${plannedMin}">
+                      <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                        ${uiIcon('clock', 15)}
+                        <div style="min-width:0;">
+                          <div style="font-size:12px;font-weight:700;line-height:1.2;">Studied (min)</div>
+                          <div class="muted mono" style="font-size:10.5px;">${loggedTodayMin} / ${plannedMin}m${timerMin > 0 ? ` (+${timerMin}m timer)` : ''}</div>
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                        <input class="block-min-input" type="number" min="0" max="600" step="5" placeholder="${plannedMin}" value="${manualMin || ''}" aria-label="Minutes studied for ${escapeHtml(b.title)}" />
+                        <button type="submit" class="btn btn-primary btn-sm" style="padding:5px 10px;font-size:11.5px;">Save</button>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 8px;font-size:11px;" data-fill-full="${escapeHtml(b.id)}:${plannedMin}" title="Log full ${plannedMin} min">Full</button>
+                      </div>
+                    </form>`
                   : ''
               }
 
@@ -426,6 +482,47 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
       startFocusForBlock(btn.dataset.launchFocus, 50, '50/10 Deep');
       activeStudyTab = 'focus';
       rerender();
+    });
+  });
+
+  const saveBlockMinutes = (blockId, rawMins) => {
+    const block = (store.state.studyBlocks || []).find((b) => b.id === blockId);
+    if (!block) return;
+    const mins = Math.max(0, Math.min(1440, Math.round(Number(rawMins) || 0)));
+    const docId = `blklog_${today}_${block.id}`;
+    if (mins === 0) {
+      store.remove('studyItems', docId);
+      showToast(`Cleared logged minutes for ${block.title}`);
+      return;
+    }
+    store.upsert('studyItems', {
+      id: docId,
+      kind: 'session',
+      date: today,
+      blockId: block.id,
+      title: block.title,
+      minutes: mins,
+      mode: 'Block Log'
+    });
+    if (!(block.completions && block.completions[today])) {
+      const completions = { ...(block.completions || {}), [today]: true };
+      store.upsert('studyBlocks', { ...block, completions });
+    }
+    showToast(`Logged ${mins} min (${(mins / 60).toFixed(1)}h) for ${block.title} ✓`);
+  };
+
+  el.querySelectorAll('[data-min-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('.block-min-input');
+      saveBlockMinutes(form.dataset.minForm, input?.value);
+    });
+  });
+
+  el.querySelectorAll('[data-fill-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [blockId, planned] = btn.dataset.fillFull.split(':');
+      saveBlockMinutes(blockId, Number(planned));
     });
   });
 

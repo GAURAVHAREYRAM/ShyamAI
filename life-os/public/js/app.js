@@ -385,6 +385,29 @@ function initShell() {
   renderAll();
   syncEngine.init();
 
+  // Scroll-triggered ambient background color transition (60fps rAF)
+  const viewContainer = document.getElementById('view-container');
+  if (viewContainer) {
+    let scrollRaf = 0;
+    const updateScrollTint = () => {
+      scrollRaf = 0;
+      const maxScroll = Math.max(1, viewContainer.scrollHeight - viewContainer.clientHeight);
+      const p = Math.max(0, Math.min(1, viewContainer.scrollTop / maxScroll));
+      // Smoothly cross-fade from Cool Indigo (0) -> Magenta/Coral (0.5) -> Emerald/Cyan (1.0)
+      const mid = p <= 0.5 ? p * 2 : (1 - p) * 2;
+      const deep = Math.max(0, (p - 0.42) / 0.58);
+      document.documentElement.style.setProperty('--scroll-mid', mid.toFixed(3));
+      document.documentElement.style.setProperty('--scroll-deep', deep.toFixed(3));
+    };
+    viewContainer.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollTint);
+      },
+      { passive: true }
+    );
+  }
+
   // Register PWA service worker for offline gym access & phone install prompt
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
