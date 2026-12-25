@@ -1,0 +1,540 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Life OS (Single-User Owner-Scoped Workspace)
+// ===============================================================
+//
+// All user data is strictly private and scoped under users/{userId}.
+// No cross-user reads, public reads, or client-side role elevation exist.
+//
+// 1. Document: users/{userId}
+//    Document ID: Firebase Auth UID
+//    Fields:
+//      - displayName: string (optional, 0..100 chars)
+//      - theme: string (optional, enum: 'light' | 'dark' | 'system')
+//      - weightUnit: string (optional, enum: 'kg' | 'lbs')
+//      - heightCm: number (optional, 50..300)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 2. Collection: users/{userId}/schedule/{itemId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 1..200 chars)
+//      - dayOfWeek: int (0..6) | string (<= 20 chars) (optional)
+//      - date: string (optional, 0..20 chars)
+//      - startTime: string (required, 0..10 chars)
+//      - endTime: string (required, 0..10 chars)
+//      - category: string (required, 0..50 chars)
+//      - color: string (optional, 0..30 chars)
+//      - recurring: bool (optional)
+//      - completed: bool (optional)
+//      - completedDates: map (optional, max 3660 entries)
+//      - notes: string (optional, 0..2000 chars)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 3. Collection: users/{userId}/workouts/{workoutId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - name: string (required, 1..200 chars)
+//      - kind: string (required, enum: 'log' | 'template')
+//      - split: string (optional, 0..60 chars)
+//      - date: string (optional, 0..20 chars)
+//      - durationMin: number (optional, 0..1440)
+//      - completed: bool (optional)
+//      - notes: string (optional, 0..2000 chars)
+//      - exercises: list (required, max 50 items)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 4. Collection: users/{userId}/tasks/{taskId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 1..300 chars)
+//      - status: string (required, enum: 'todo' | 'in_progress' | 'done')
+//      - priority: string (required, enum: 'low' | 'medium' | 'high')
+//      - dueDate: string (optional, 0..20 chars)
+//      - tag: string (optional, 0..60 chars)
+//      - notes: string (optional, 0..2000 chars)
+//      - completed: bool (optional)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 5. Collection: users/{userId}/habits/{habitId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - name: string (required, 1..150 chars)
+//      - icon: string (optional, 0..16 chars)
+//      - color: string (optional, 0..30 chars)
+//      - targetPerWeek: int (optional, 1..7)
+//      - completions: map (optional, max 3660 entries)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 6. Collection: users/{userId}/pages/{pageId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 0..300 chars)
+//      - icon: string (optional, 0..16 chars)
+//      - cover: string (optional, 0..100 chars)
+//      - parentId: string (0..100 chars, != pageId, no '/') | null (optional)
+//      - favorite: bool (optional)
+//      - blocks: list (required, max 500 items)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 7. Collection: users/{userId}/goals/{goalId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 1..250 chars)
+//      - category: string (optional, 0..60 chars)
+//      - targetDate: string (optional, 0..20 chars)
+//      - currentValue: number (optional, -1000000000..1000000000)
+//      - targetValue: number (optional, -1000000000..1000000000)
+//      - unit: string (optional, 0..40 chars)
+//      - status: string (optional, enum: 'active' | 'completed' | 'paused')
+//      - milestones: list (optional, max 50 items)
+//      - notes: string (optional, 0..2000 chars)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 8. Collection: users/{userId}/events/{eventId}
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 1..250 chars)
+//      - date: string (required, 1..20 chars)
+//      - startTime: string (optional, 0..10 chars)
+//      - endTime: string (optional, 0..10 chars)
+//      - color: string (optional, 0..30 chars)
+//      - notes: string (optional, 0..2000 chars)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 9. Collection: users/{userId}/studyBlocks/{blockId}
+//    Dedicated Study Schedule tracker (kept separate from Fitness/Workouts)
+//    Fields:
+//      - id: string (required, immutable on update, 1..100 chars)
+//      - title: string (required, 1..200 chars)
+//      - subject: string (optional, 0..80 chars)
+//      - startTime: string (required, 1..10 chars)
+//      - endTime: string (required, 1..10 chars)
+//      - days: list (optional, max 7 items, ints 0..6 representing days of week)
+//      - color: string (optional, 0..30 chars)
+//      - completions: map (optional, max 3660 entries, YYYY-MM-DD -> bool)
+//      - notes: string (optional, 0..2000 chars)
+//      - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// 10. Collection: users/{userId}/healthMetrics/{metricId}
+//     Synced daily health & fitness metrics (Google Health / Google Fit / Takeout / manual)
+//     Fields:
+//       - id: string (required, immutable on update, 1..100 chars)
+//       - date: string (required, 1..20 chars)
+//       - steps: number (optional, 0..500000)
+//       - calories: number (optional, 0..50000)
+//       - activeMinutes: number (optional, 0..1440)
+//       - heartRateAvg: number (optional, 0..300)
+//       - heartRateResting: number (optional, 0..300)
+//       - sleepHours: number (optional, 0..24)
+//       - weightKg: number (optional, 0..500)
+//       - distanceKm: number (optional, 0..1000)
+//       - source: string (optional, 0..40 chars, enum: 'google_health' | 'google_fit' | 'takeout' | 'manual' | 'demo')
+//       - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
+// Note on subcollection writes:
+// Subcollections under users/{userId}/* do not require exists() on the parent
+// users/{userId} document so first-time parallel cloud syncs succeed before
+// user settings are explicitly saved, while avoiding extra billed read ops.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns this path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create (if present)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update (if present)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate optional boolean field
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // Validate list type and maximum length
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Validate optional list field
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || isValidList(data[field], maxSize);
+    }
+
+    // Validate optional map field with bounded entry count
+    function isValidOptionalMap(data, field, maxSize) {
+      return !(field in data) || (data[field] is map && data[field].size() <= maxSize);
+    }
+
+    // Validate optional number within range
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validate optional int within range
+    function isValidOptionalInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    // Validate optional updatedAt field (epoch int, bounded ISO string, or Firestore timestamp)
+    function isValidUpdatedAt(data) {
+      return !('updatedAt' in data) ||
+        (data.updatedAt is int && data.updatedAt >= 0) ||
+        (data.updatedAt is string && data.updatedAt.size() <= 40) ||
+        (data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    // 1. User profile & settings validator
+    function isValidUserProfile(data) {
+      return hasOnlyAllowedFields(['displayName', 'theme', 'weightUnit', 'heightCm', 'updatedAt']) &&
+        isValidOptionalString(data, 'displayName', 0, 100) &&
+        (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark', 'system'])) &&
+        (!('weightUnit' in data) || (data.weightUnit is string && data.weightUnit in ['kg', 'lbs'])) &&
+        isValidOptionalNumber(data, 'heightCm', 50, 300) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 2. Schedule / daily time-block validator
+    function isValidScheduleItem(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'dayOfWeek', 'date', 'startTime', 'endTime',
+          'category', 'color', 'recurring', 'completed', 'completedDates',
+          'notes', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title', 'startTime', 'endTime', 'category']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 1, 200) &&
+        (!('dayOfWeek' in data) ||
+          (data.dayOfWeek is int && data.dayOfWeek >= 0 && data.dayOfWeek <= 6) ||
+          isValidString(data.dayOfWeek, 0, 20)) &&
+        isValidOptionalString(data, 'date', 0, 20) &&
+        isValidString(data.startTime, 0, 10) &&
+        isValidString(data.endTime, 0, 10) &&
+        isValidString(data.category, 0, 50) &&
+        isValidOptionalString(data, 'color', 0, 30) &&
+        isValidOptionalBool(data, 'recurring') &&
+        isValidOptionalBool(data, 'completed') &&
+        isValidOptionalMap(data, 'completedDates', 3660) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 3. Workout log & template validator
+    function isValidWorkout(data) {
+      return hasOnlyAllowedFields([
+          'id', 'name', 'kind', 'split', 'date', 'durationMin',
+          'completed', 'notes', 'exercises', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'name', 'kind', 'exercises']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.name, 1, 200) &&
+        data.kind is string && data.kind in ['log', 'template'] &&
+        isValidOptionalString(data, 'split', 0, 60) &&
+        isValidOptionalString(data, 'date', 0, 20) &&
+        isValidOptionalNumber(data, 'durationMin', 0, 1440) &&
+        isValidOptionalBool(data, 'completed') &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidList(data.exercises, 50) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 4. Task validator
+    function isValidTask(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'status', 'priority', 'dueDate',
+          'tag', 'notes', 'completed', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title', 'status', 'priority']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 1, 300) &&
+        data.status is string && data.status in ['todo', 'in_progress', 'done'] &&
+        data.priority is string && data.priority in ['low', 'medium', 'high'] &&
+        isValidOptionalString(data, 'dueDate', 0, 20) &&
+        isValidOptionalString(data, 'tag', 0, 60) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidOptionalBool(data, 'completed') &&
+        isValidUpdatedAt(data);
+    }
+
+    // 5. Habit validator
+    function isValidHabit(data) {
+      return hasOnlyAllowedFields([
+          'id', 'name', 'icon', 'color', 'targetPerWeek',
+          'completions', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'name']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.name, 1, 150) &&
+        isValidOptionalString(data, 'icon', 0, 16) &&
+        isValidOptionalString(data, 'color', 0, 30) &&
+        isValidOptionalInt(data, 'targetPerWeek', 1, 7) &&
+        isValidOptionalMap(data, 'completions', 3660) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 6. Notion-style block page validator
+    function isValidPage(data, pageId) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'icon', 'cover', 'parentId',
+          'favorite', 'blocks', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title', 'blocks']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 0, 300) &&
+        isValidOptionalString(data, 'icon', 0, 16) &&
+        isValidOptionalString(data, 'cover', 0, 100) &&
+        (!('parentId' in data) ||
+          data.parentId == null ||
+          (isValidString(data.parentId, 0, 100) &&
+           data.parentId != pageId &&
+           !data.parentId.matches('.*[/].*'))) &&
+        isValidOptionalBool(data, 'favorite') &&
+        isValidList(data.blocks, 500) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 7. Goal & milestones validator
+    function isValidGoal(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'category', 'targetDate', 'currentValue',
+          'targetValue', 'unit', 'status', 'milestones', 'notes', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 1, 250) &&
+        isValidOptionalString(data, 'category', 0, 60) &&
+        isValidOptionalString(data, 'targetDate', 0, 20) &&
+        isValidOptionalNumber(data, 'currentValue', -1000000000, 1000000000) &&
+        isValidOptionalNumber(data, 'targetValue', -1000000000, 1000000000) &&
+        isValidOptionalString(data, 'unit', 0, 40) &&
+        (!('status' in data) || (data.status is string && data.status in ['active', 'completed', 'paused'])) &&
+        isValidOptionalList(data, 'milestones', 50) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 8. Calendar event validator
+    function isValidEvent(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'date', 'startTime', 'endTime',
+          'color', 'notes', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title', 'date']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 1, 250) &&
+        isValidString(data.date, 1, 20) &&
+        isValidOptionalString(data, 'startTime', 0, 10) &&
+        isValidOptionalString(data, 'endTime', 0, 10) &&
+        isValidOptionalString(data, 'color', 0, 30) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 9. Dedicated Study Schedule block validator
+    function isValidStudyBlock(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'subject', 'startTime', 'endTime',
+          'days', 'color', 'completions', 'notes', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'title', 'startTime', 'endTime']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.title, 1, 200) &&
+        isValidOptionalString(data, 'subject', 0, 80) &&
+        isValidString(data.startTime, 1, 10) &&
+        isValidString(data.endTime, 1, 10) &&
+        (!('days' in data) ||
+          (isValidList(data.days, 7) && data.days.hasOnly([0, 1, 2, 3, 4, 5, 6]))) &&
+        isValidOptionalString(data, 'color', 0, 30) &&
+        isValidOptionalMap(data, 'completions', 3660) &&
+        isValidOptionalString(data, 'notes', 0, 2000) &&
+        isValidUpdatedAt(data);
+    }
+
+    // 10. Synced daily health & fitness metrics validator
+    function isValidHealthMetric(data) {
+      return hasOnlyAllowedFields([
+          'id', 'date', 'steps', 'calories', 'activeMinutes',
+          'heartRateAvg', 'heartRateResting', 'sleepHours',
+          'weightKg', 'distanceKm', 'source', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'date']) &&
+        isValidString(data.id, 1, 100) &&
+        isValidString(data.date, 1, 20) &&
+        isValidOptionalNumber(data, 'steps', 0, 500000) &&
+        isValidOptionalNumber(data, 'calories', 0, 50000) &&
+        isValidOptionalNumber(data, 'activeMinutes', 0, 1440) &&
+        isValidOptionalNumber(data, 'heartRateAvg', 0, 300) &&
+        isValidOptionalNumber(data, 'heartRateResting', 0, 300) &&
+        isValidOptionalNumber(data, 'sleepHours', 0, 24) &&
+        isValidOptionalNumber(data, 'weightKg', 0, 500) &&
+        isValidOptionalNumber(data, 'distanceKm', 0, 1000) &&
+        (!('source' in data) ||
+          (isValidString(data.source, 0, 40) &&
+           data.source in ['google_health', 'google_fit', 'takeout', 'manual', 'demo'])) &&
+        isValidUpdatedAt(data);
+    }
+
+    // ===============================================================
+    // Collection Rules — Strictly Private Owner-Scoped Access
+    // ===============================================================
+
+    match /users/{userId} {
+      // Strictly owner-only read/write to prevent PII/settings leakage
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && uidUnchanged() && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && uidNotModified() && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      // Daily timetable / time-blocks
+      match /schedule/{itemId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidScheduleItem(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidScheduleItem(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Logged workouts & workout templates
+      match /workouts/{workoutId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWorkout(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidWorkout(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Tasks
+      match /tasks/{taskId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTask(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidTask(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Daily habits
+      match /habits/{habitId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHabit(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidHabit(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Notion-style block pages
+      match /pages/{pageId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPage(request.resource.data, pageId);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidPage(request.resource.data, pageId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Goals & milestones
+      match /goals/{goalId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidGoal(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidGoal(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Calendar events
+      match /events/{eventId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidEvent(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidEvent(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Dedicated Study Schedule blocks (separate from Fitness/Workouts)
+      match /studyBlocks/{blockId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidStudyBlock(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidStudyBlock(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      // Synced daily health & fitness metrics (Google Health / Google Fit / Takeout / manual)
+      match /healthMetrics/{metricId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHealthMetric(request.resource.data);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id']) &&
+          isValidHealthMetric(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

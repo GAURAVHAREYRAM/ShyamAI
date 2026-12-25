@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)" />
+  <title>Life OS — Personal Workspace</title>
+  <link rel="icon" type="image/jpeg" href="./assets/logo-app.jpg" />
+  <link rel="apple-touch-icon" href="./assets/logo-app.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Notion-Style Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-header">
+        <button id="workspace-switcher" class="workspace-btn" title="Workspace Settings & Cloud Sync">
+          <span class="workspace-avatar logo-avatar" id="workspace-avatar">
+            <img src="./assets/logo-app.jpg" alt="App Logo" />
+          </span>
+          <span class="workspace-meta">
+            <span class="workspace-name" id="workspace-name">Life OS</span>
+            <span class="workspace-sub" id="sidebar-sync-sub">Local Workspace</span>
+          </span>
+        </button>
+        <button id="sidebar-collapse-btn" class="icon-btn" title="Collapse sidebar (Ctrl+\)" aria-label="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Search Trigger -->
+      <div class="sidebar-quick-actions">
+        <button id="open-search-btn" class="nav-item search-trigger">
+          <span class="nav-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <span class="nav-label">Search</span>
+          <kbd class="kbd-hint">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <nav class="sidebar-scroll">
+        <!-- Main Modules: Strictly Study OS & Life OS (Workouts Only) -->
+        <div class="nav-section">
+          <button class="nav-item" data-route="home">
+            <span class="nav-icon"><img class="nav-logo-img" src="./assets/logo-app.jpg" alt="" /></span>
+            <span class="nav-label">Home</span>
+          </button>
+          <button class="nav-item" data-route="study">
+            <span class="nav-icon"><img class="nav-logo-img" src="./assets/logo-study.jpg" alt="" /></span>
+            <span class="nav-label">Study OS</span>
+          </button>
+          <button class="nav-item" data-route="workouts">
+            <span class="nav-icon"><img class="nav-logo-img" src="./assets/logo-life.jpg" alt="" /></span>
+            <span class="nav-label">Life OS · Workouts</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="open-sync-btn" class="nav-item sync-btn">
+          <span class="sync-dot" id="sidebar-sync-dot"></span>
+          <span class="nav-label" id="sidebar-sync-label">Connect Cloud Sync</span>
+        </button>
+        <div class="sidebar-footer-row">
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle theme">
+            <span id="theme-toggle-icon">🌙</span>
+          </button>
+          <button id="open-settings-btn" class="icon-btn" title="Settings & Backup" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="main-area">
+      <!-- Top Notion Breadcrumb Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-expand-btn" class="icon-btn" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div id="topbar-breadcrumbs" class="breadcrumbs"></div>
+        </div>
+
+        <div class="topbar-right">
+          <div id="rest-timer-pill" class="rest-timer-pill" hidden>
+            <span class="rest-timer-dot"></span>
+            <span id="rest-timer-display">01:30</span>
+            <button id="rest-timer-stop" class="icon-btn xs" title="Stop rest timer" aria-label="Stop rest timer">✕</button>
+          </div>
+          <button id="topbar-sync-pill" class="sync-pill" title="Cloud Sync Status">
+            <span class="sync-dot" id="topbar-sync-dot"></span>
+            <span id="topbar-sync-text">Local</span>
+          </button>
+          <button id="topbar-quick-add" class="btn btn-sm btn-ghost" title="Quick add">+ New</button>
+        </div>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <main id="view-container" class="view-container" tabindex="-1"></main>
+
+      <!-- Mobile Bottom Navigation (3 clean items) -->
+      <nav class="mobile-bottom-nav" style="grid-template-columns:repeat(3,1fr);" aria-label="Mobile Navigation">
+        <button class="mobile-nav-btn" data-route="home"><img class="nav-logo-img" src="./assets/logo-app.jpg" alt="" /><small>Home</small></button>
+        <button class="mobile-nav-btn" data-route="study"><img class="nav-logo-img" src="./assets/logo-study.jpg" alt="" /><small>Study OS</small></button>
+        <button class="mobile-nav-btn" data-route="workouts"><img class="nav-logo-img" src="./assets/logo-life.jpg" alt="" /><small>Life OS</small></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Native Dialog: Command Palette (Ctrl+K) -->
+  <dialog id="search-dialog" class="modal modal-search" aria-label="Quick search">
+    <div class="search-modal-inner">
+      <div class="search-input-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="global-search-input" type="search" placeholder="Search pages, tasks, workouts, schedule, or jump to..." autocomplete="off" />
+        <kbd class="kbd-hint">ESC</kbd>
+      </div>
+      <div id="global-search-results" class="search-results"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Generic Form / Editor Modal -->
+  <dialog id="editor-dialog" class="modal" aria-labelledby="editor-dialog-title">
+    <div class="modal-header">
+      <h2 id="editor-dialog-title" class="modal-title">Edit Item</h2>
+      <button class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <div id="editor-dialog-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- Native Dialog: Settings & Firebase Cloud Sync -->
+  <dialog id="settings-dialog" class="modal modal-wide" aria-labelledby="settings-dialog-title">
+    <div class="modal-header">
+      <h2 id="settings-dialog-title" class="modal-title">Workspace Settings & Cloud Sync</h2>
+      <button class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+    </div>
+    <div id="settings-dialog-body" class="modal-body"></div>
+  </dialog>
+
+  <!-- Floating Slash Command Menu (for Notion Block Editor) -->
+  <div id="slash-menu" class="slash-menu" role="listbox" hidden></div>
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
