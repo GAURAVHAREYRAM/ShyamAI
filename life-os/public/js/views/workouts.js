@@ -717,7 +717,7 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
           <h2 class="section-title">📋 Daily Weigh-In History</h2>
         </div>
         <div class="habit-table-wrap">
-          <table class="habit-table" style="min-width:360px;">
+          <table class="habit-table">
             <thead>
               <tr>
                 <th>Date</th>

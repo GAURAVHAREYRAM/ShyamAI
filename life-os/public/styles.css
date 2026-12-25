@@ -526,10 +526,13 @@ svg.volume-chart {
 .main-area {
   flex: 1;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   height: 100%;
   position: relative;
+  overflow: hidden;
 }
 
 .topbar {
@@ -584,6 +587,8 @@ svg.volume-chart {
   border-radius: 99px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--text-secondary);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -621,8 +626,15 @@ svg.volume-chart {
   padding: 28px 36px 86px;
 }
 
-.page-wrap { max-width: 980px; margin: 0 auto; }
-.page-wrap.wide { max-width: 1140px; }
+.page-wrap {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.page-wrap.wide {
+  width: 100%;
+  max-width: 1140px;
+}
 
 /* ==========================================================================
    Liquid Glass Cards, Buttons, Inputs, Tags
@@ -1063,7 +1075,12 @@ svg.volume-chart {
 
 @media (max-width: 768px) {
   .bmi-week-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bmi-day-card {
+    min-width: 0;
+    padding: 10px 8px;
   }
 }
 
@@ -2019,36 +2036,52 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
 }
 
 @media (max-width: 768px) {
-  .os-square-grid, .gh-cards-grid {
-    grid-template-columns: 1fr;
-    max-width: 100%;
+  .page-wrap, .page-wrap.wide {
     width: 100%;
-    gap: 16px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .dashboard-grid, .study-blocks-grid, .os-square-grid, .gh-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    gap: 14px;
   }
   .os-square-card {
-    aspect-ratio: auto;
-    min-height: 268px;
-    padding: 20px 18px;
-    border-radius: 24px;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    min-height: 0;
+    padding: 18px 16px;
+    border-radius: 22px;
     gap: 14px;
   }
   .os-sq-badge.logo-badge {
-    width: 54px;
-    height: 54px;
-    border-radius: 15px;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
   }
   .os-sq-title {
-    font-size: 25px;
+    font-size: 24px;
+  }
+  .os-sq-sub {
+    font-size: 13px;
   }
   .os-sq-middle {
     gap: 10px;
   }
+  .os-sq-middle svg {
+    width: 60px;
+    height: 60px;
+  }
   .os-sq-stats {
-    padding: 9px 10px;
+    padding: 9px 8px;
     gap: 6px;
   }
   .os-stat-val {
-    font-size: 15px;
+    font-size: 14.5px;
+  }
+  .os-stat-lbl {
+    font-size: 9.5px;
   }
 
   /* Sidebar & Topbar Mobile Fit */
@@ -2073,41 +2106,64 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
     backdrop-filter: blur(3px);
     z-index: 25;
   }
-  #sidebar-expand-btn { display: inline-flex; }
+  #sidebar-expand-btn { display: inline-flex; flex-shrink: 0; }
   .topbar {
     padding: 0 10px;
     gap: 6px;
+    height: 50px;
+  }
+  .topbar-left {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .topbar-right {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .breadcrumbs {
+    flex: 1;
+    min-width: 0;
   }
   .crumb-btn {
-    max-width: 140px;
-    padding: 3px 5px;
-    font-size: 12.5px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 3px 4px;
+    font-size: 13px;
   }
   .sync-pill {
-    padding: 4px 8px;
+    padding: 4px 9px;
     font-size: 11px;
+    white-space: nowrap;
   }
   #topbar-quick-add {
-    padding: 5px 8px;
-    font-size: 12px;
+    display: none;
   }
 
   /* Main Container & Typography Mobile Fit */
   .view-container {
-    padding: 16px 12px 86px;
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 12px 90px;
     overflow-x: hidden;
   }
-  .page-cover { margin: -16px -12px 16px -12px; height: 120px; }
-  .home-greeting { font-size: 28px; }
-  .view-title { font-size: 24px !important; }
-  .page-title-input { font-size: 24px; }
+  .page-cover { margin: -14px -12px 16px -12px; height: 120px; }
+  .home-greeting { font-size: 26px; }
+  .view-title { font-size: 23px !important; }
+  .page-title-input { font-size: 23px; }
   .home-date-row { font-size: 12px; padding: 4px 12px; }
-  .home-brand-crest { width: 52px; height: 52px; border-radius: 15px; margin-bottom: 10px; }
+  .home-brand-crest { width: 50px; height: 50px; border-radius: 14px; margin-bottom: 10px; }
 
   /* Hero Banners, Cards & Tabs Wrap Cleanly on Phone */
+  .card, .study-block-card, .bmi-quick-card, .lazy-zone-card, .study-hero-glass {
+    width: 100%;
+    max-width: 100%;
+    padding: 15px 13px;
+    border-radius: 18px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
   .study-hero-glass {
-    padding: 18px 15px;
-    border-radius: 20px;
     gap: 14px;
   }
   .hero-brand-logo {
@@ -2121,14 +2177,14 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
     gap: 14px;
   }
   .study-ring-box {
-    width: 82px;
-    height: 82px;
+    width: 80px;
+    height: 80px;
   }
   .study-ring-box svg {
-    width: 82px;
-    height: 82px;
+    width: 80px;
+    height: 80px;
   }
-  .study-ring-pct { font-size: 20px; }
+  .study-ring-pct { font-size: 19px; }
 
   .tabs {
     display: flex;
@@ -2138,25 +2194,22 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
     gap: 4px;
   }
   .tab-btn {
-    flex: 1 1 auto;
+    flex: 1 1 42%;
     text-align: center;
-    padding: 6px 8px;
+    padding: 7px 6px;
     font-size: 12px;
   }
 
-  /* Study Blocks & Workout Blocks Mobile Fit */
-  .card, .study-block-card, .bmi-quick-card, .lazy-zone-card {
-    padding: 15px 13px;
-    border-radius: 18px;
-  }
+  /* Study Pills Fit 7 Across Cleanly */
   .study-week-pills {
-    gap: 4px;
+    gap: 3px;
   }
   .study-day-pill {
     padding: 6px 1px;
-    border-radius: 10px;
+    border-radius: 9px;
+    min-width: 0;
   }
-  .study-day-pill .dp-lbl { font-size: 9px; }
+  .study-day-pill .dp-lbl { font-size: 8.5px; }
   .study-day-pill .dp-icon { font-size: 12px; }
 
   /* Workout Sets Table & BMI Tables Fit Inside 360px Phones */
@@ -2171,11 +2224,12 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
   .set-input {
     width: 100%;
     min-width: 0;
-    max-width: 72px;
+    max-width: 68px;
     padding: 5px 4px;
     font-size: 12.5px;
   }
   .habit-table-wrap {
+    width: 100%;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -2183,15 +2237,19 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
   .habit-table {
     min-width: 0 !important;
     width: 100%;
-    font-size: 12px;
+    table-layout: auto;
+    font-size: 11.5px;
   }
   .habit-table th, .habit-table td {
-    padding: 8px 5px;
+    padding: 7px 4px;
+  }
+  .habit-table th:first-child, .habit-table td:first-child {
+    padding-left: 8px;
   }
 
   /* Stack 2-column Forms & Wrap Buttons on Mobile */
   .form-row-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .btn {
@@ -2199,6 +2257,7 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
     text-align: center;
   }
   .day-strip {
+    width: 100%;
     max-width: 100%;
     gap: 5px;
     -webkit-overflow-scrolling: touch;

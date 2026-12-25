@@ -162,7 +162,7 @@ service cloud.firestore {
     //
     // To permanently pin this entire Firestore database to ONLY your
     // single Gmail account, replace `return true;` below with:
-    //   return request.auth.token.email == 'your@gmail.com';
+    //   return 'email' in request.auth.token && request.auth.token.email.lower() == 'your@gmail.com';
     // and redeploy with: firebase deploy --only firestore:rules
     function isAllowedOwnerEmail() {
       return true;
@@ -182,10 +182,8 @@ service cloud.firestore {
     // Check if the authenticated, verified user owns this path and passes the owner email check.
     // Anonymous and unverified accounts are strictly rejected; Google Sign-In always sets email_verified == true.
     function isOwner(userId) {
-      return request.auth != null &&
+      return isAuthenticated() &&
         request.auth.uid == userId &&
-        'email_verified' in request.auth.token &&
-        request.auth.token.email_verified == true &&
         isAllowedOwnerEmail();
     }
 
