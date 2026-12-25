@@ -490,6 +490,15 @@ class WorkspaceStore {
       this.syncAdapter.pushFullState(this.state);
     }
   }
+
+  wipeLocalData() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('life_os_google_health_cfg_v1');
+    } catch {}
+    this.state = createSeedState();
+    this.notify('all');
+  }
 }
 
 export const store = new WorkspaceStore();

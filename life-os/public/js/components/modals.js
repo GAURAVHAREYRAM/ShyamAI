@@ -745,9 +745,10 @@ export function openSettingsModal(ctx) {
                     <strong>Signed in as ${escapeHtml(user.displayName || user.email)}</strong>
                     <div class="muted" style="font-size:12px;">Real-time Firestore sync is active for your private account.</div>
                   </div>
-                  <div style="display:flex;gap:8px;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button id="fb-push-now" class="btn btn-secondary btn-sm">Sync Now</button>
-                    <button id="fb-signout" class="btn btn-danger btn-sm">Sign Out</button>
+                    <button id="fb-signout" class="btn btn-secondary btn-sm">Sign Out</button>
+                    <button id="fb-signout-wipe" class="btn btn-danger btn-sm" title="Sign out and erase local data from this browser">Sign Out & Wipe Device</button>
                   </div>
                 </div>
               `
@@ -771,7 +772,6 @@ export function openSettingsModal(ctx) {
                           </div>
                           <div style="grid-column:1 / -1;display:flex;gap:8px;">
                             <button type="submit" data-auth-mode="signin" class="btn btn-secondary btn-sm">Sign In with Email</button>
-                            <button type="button" id="fb-signup-btn" class="btn btn-ghost btn-sm">Create Account</button>
                           </div>
                         </form>
                       </div>
@@ -894,6 +894,13 @@ export function openSettingsModal(ctx) {
       openSettingsModal(ctx);
     });
 
+    body.querySelector('#fb-signout-wipe')?.addEventListener('click', async () => {
+      await syncEngine.signOutUser();
+      store.wipeLocalData();
+      showToast('Signed out & wiped local data from this device');
+      dialog.close();
+    });
+
     // Backup & Reset
     body.querySelector('#export-json-btn')?.addEventListener('click', () => {
       const blob = new Blob([store.exportJSON()], { type: 'application/json' });
@@ -909,6 +916,10 @@ export function openSettingsModal(ctx) {
     body.querySelector('#import-json-input')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Backup file too large (max 5 MB)');
+        return;
+      }
       try {
         const text = await file.text();
         store.importJSON(text);
