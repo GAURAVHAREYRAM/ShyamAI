@@ -752,22 +752,13 @@ export function openSettingsModal(ctx) {
                 </div>
               `
               : `
-                <div class="field" style="margin-bottom:10px;">
-                  <label for="fb-config-json">1. Paste Firebase Web Config JSON (from Firebase Console → Project Settings)</label>
-                  <textarea id="fb-config-json" class="textarea mono" style="font-size:12px;min-height:110px;" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'>${escapeHtml(cfgJson)}</textarea>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                  <button id="fb-save-cfg" class="btn btn-secondary btn-sm">Save Config & Connect</button>
-                  ${savedCfg ? `<button id="fb-clear-cfg" class="btn btn-ghost btn-sm">Disconnect Config</button>` : ''}
-                </div>
-
                 ${
                   savedCfg
                     ? `
-                      <div style="border-top:1px solid var(--border-hairline);padding-top:12px;">
-                        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">2. Sign in to start real-time cloud sync</div>
+                      <div style="margin-bottom:14px;">
+                        <div style="font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Sign in on both Phone & PC with the same account for instant live sync:</div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-                          <button id="fb-google-btn" class="btn btn-primary btn-sm">Continue with Google</button>
+                          <button id="fb-google-btn" class="btn btn-primary">Continue with Google</button>
                         </div>
                         <form id="fb-email-form" class="form-row-2" style="align-items:end;">
                           <div class="field">
@@ -784,8 +775,26 @@ export function openSettingsModal(ctx) {
                           </div>
                         </form>
                       </div>
+                      <details style="border-top:1px solid var(--border-hairline);padding-top:10px;">
+                        <summary class="muted" style="cursor:pointer;font-size:12px;">Advanced: View / override Firebase config (${escapeHtml(savedCfg.projectId)})</summary>
+                        <div class="field" style="margin:10px 0;">
+                          <textarea id="fb-config-json" class="textarea mono" style="font-size:12px;min-height:110px;">${escapeHtml(cfgJson)}</textarea>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                          <button id="fb-save-cfg" class="btn btn-secondary btn-sm">Update Config</button>
+                          <button id="fb-clear-cfg" class="btn btn-ghost btn-sm">Reset Override</button>
+                        </div>
+                      </details>
                     `
-                    : ''
+                    : `
+                      <div class="field" style="margin-bottom:10px;">
+                        <label for="fb-config-json">1. Paste Firebase Web Config JSON (from Firebase Console → Project Settings)</label>
+                        <textarea id="fb-config-json" class="textarea mono" style="font-size:12px;min-height:110px;" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'>${escapeHtml(cfgJson)}</textarea>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button id="fb-save-cfg" class="btn btn-secondary btn-sm">Save Config & Connect</button>
+                      </div>
+                    `
                 }
               `
           }
