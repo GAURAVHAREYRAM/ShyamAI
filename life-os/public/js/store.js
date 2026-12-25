@@ -10,6 +10,7 @@ const TIMETABLE_MIGRATION_VERSION = 4;
 export const COLLECTIONS = [
   'schedule',
   'studyBlocks',
+  'studyItems',
   'workouts',
   'healthMetrics',
   'tasks',
@@ -282,6 +283,75 @@ export function buildSharpWorkoutTemplates(now = Date.now()) {
   ];
 }
 
+export function buildStarterStudyItems(today = toISODate(), now = Date.now()) {
+  return [
+    {
+      id: 'top_transformers',
+      kind: 'topic',
+      subject: 'Deep Learning',
+      title: 'Transformers, Self-Attention & Tokenization',
+      status: 'revise',
+      revisions: 2,
+      lastRevised: addDays(today, -3),
+      nextReview: today,
+      notes: 'Review Q/K/V scaling and positional encoding',
+      updatedAt: now
+    },
+    {
+      id: 'top_rnn_lstm',
+      kind: 'topic',
+      subject: 'Deep Learning',
+      title: 'Vanilla RNN vs GRU (3 gates) vs LSTM (4 gates)',
+      status: 'weak',
+      revisions: 1,
+      lastRevised: addDays(today, -2),
+      nextReview: today,
+      notes: 'Compare hidden state vs cell state & vanishing gradients',
+      updatedAt: now
+    },
+    {
+      id: 'top_leakage',
+      kind: 'topic',
+      subject: 'Machine Learning',
+      title: 'Data Leakage & Train/Test Split Hygiene',
+      status: 'mastered',
+      revisions: 3,
+      lastRevised: addDays(today, -1),
+      nextReview: addDays(today, 6),
+      notes: 'Always fit scalers/imputers strictly on training fold',
+      updatedAt: now
+    },
+    {
+      id: 'fc_1',
+      kind: 'flashcard',
+      subject: 'Deep Learning',
+      front: 'Why do ResNets and Transformers use Skip Connections?',
+      back: 'Skip (residual) connections create a direct gradient highway during backpropagation, preventing vanishing gradients and making deep networks much easier to optimize.',
+      mastery: 'learning',
+      updatedAt: now
+    },
+    {
+      id: 'fc_2',
+      kind: 'flashcard',
+      subject: 'Deep Learning',
+      front: 'What is the main difference between GRU and LSTM?',
+      back: 'LSTM uses 4 gate/cell operations with separate hidden + cell states; GRU merges them into a single hidden state with fewer parameters (3x vs 4x weights) and trains faster.',
+      mastery: 'learning',
+      updatedAt: now
+    },
+    {
+      id: 'exm_1',
+      kind: 'exam',
+      title: 'Next Major Milestone / Exam',
+      subject: 'Target',
+      date: addDays(today, 21),
+      isMock: false,
+      notes: 'Edit this countdown to your exact exam or project deadline',
+      updatedAt: now
+    }
+  ];
+}
+
 export function createSeedState() {
   const today = toISODate();
   const now = Date.now();
@@ -297,6 +367,7 @@ export function createSeedState() {
     },
     healthMetrics: [],
     studyBlocks: buildUserStudyBlocks(now),
+    studyItems: buildStarterStudyItems(today, now),
     schedule: buildUserDailyTimetable(now),
     workouts: buildSharpWorkoutTemplates(now),
     tasks: [],
@@ -352,6 +423,7 @@ class WorkspaceStore {
           : Array.isArray(parsed.studyBlocks)
           ? parsed.studyBlocks
           : seed.studyBlocks,
+        studyItems: Array.isArray(parsed.studyItems) ? parsed.studyItems : seed.studyItems,
         workouts: needsTimetableUpgrade
           ? [...seed.workouts, ...existingLogs]
           : Array.isArray(parsed.workouts)
@@ -469,6 +541,7 @@ class WorkspaceStore {
       profile: { ...this.state.profile, ...(data.profile || {}) },
       schedule: Array.isArray(data.schedule) ? data.schedule : [],
       studyBlocks: Array.isArray(data.studyBlocks) ? data.studyBlocks : [],
+      studyItems: Array.isArray(data.studyItems) ? data.studyItems : [],
       workouts: Array.isArray(data.workouts) ? data.workouts : [],
       healthMetrics: Array.isArray(data.healthMetrics) ? data.healthMetrics : [],
       tasks: Array.isArray(data.tasks) ? data.tasks : [],

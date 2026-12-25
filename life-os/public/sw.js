@@ -2,7 +2,7 @@
  * Lightweight PWA Service Worker — enables "Install App" on Android/iOS
  * and offline access in the gym when mobile signal is weak.
  */
-const CACHE_NAME = 'life-os-pwa-v6';
+const CACHE_NAME = 'life-os-pwa-v7';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
   './js/components/modals.js',
   './js/views/home.js',
   './js/views/study.js',
+  './js/views/study-modules.js',
   './js/views/workouts.js'
 ];
 

@@ -334,6 +334,155 @@ export function openEditorModal(kind, initial = {}, ctx) {
       dialog.close();
       showToast('Event added to calendar');
     });
+  } else if (kind === 'studyTopic') {
+    titleEl.textContent = 'Add Syllabus Topic';
+    body.innerHTML = `
+      <form id="modal-form" class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="f-subj">Subject</label>
+            <input id="f-subj" class="input" required maxlength="80" placeholder="e.g., Deep Learning, ML, DSA" />
+          </div>
+          <div class="field">
+            <label for="f-status">Current Mastery</label>
+            <select id="f-status" class="select">
+              <option value="weak">🔴 Weak / Confused</option>
+              <option value="revise" selected>🟡 Needs Revision</option>
+              <option value="mastered">🟢 Mastered</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-title">Topic / Chapter Name</label>
+          <input id="f-title" class="input" required maxlength="250" placeholder="e.g., Backpropagation Through Time, Attention Mechanism" />
+        </div>
+        <div class="field">
+          <label for="f-notes">Key Notes / Formulas (optional)</label>
+          <textarea id="f-notes" class="textarea" maxlength="3000" placeholder="Key takeaways to recall during revision..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Topic</button>
+        </div>
+      </form>
+    `;
+    wireCommonCancel(body, dialog);
+    body.querySelector('#modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const today = toISODate();
+      store.upsert('studyItems', {
+        id: uid('top'),
+        kind: 'topic',
+        subject: body.querySelector('#f-subj').value.trim(),
+        title: body.querySelector('#f-title').value.trim(),
+        status: body.querySelector('#f-status').value,
+        revisions: 0,
+        lastRevised: '',
+        nextReview: today,
+        notes: body.querySelector('#f-notes').value.trim()
+      });
+      dialog.close();
+      showToast('Syllabus topic added!');
+    });
+  } else if (kind === 'studyFlashcard') {
+    titleEl.textContent = 'New Active-Recall Flashcard';
+    body.innerHTML = `
+      <form id="modal-form" class="form-grid">
+        <div class="field">
+          <label for="f-subj">Subject</label>
+          <input id="f-subj" class="input" required maxlength="80" placeholder="e.g., Deep Learning, Math, Python" />
+        </div>
+        <div class="field">
+          <label for="f-front">Front (Question / Concept)</label>
+          <textarea id="f-front" class="textarea" required maxlength="1500" placeholder="What question should test your recall?"></textarea>
+        </div>
+        <div class="field">
+          <label for="f-back">Back (Answer / Explanation)</label>
+          <textarea id="f-back" class="textarea" required maxlength="3000" placeholder="Write the clear concise answer..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Flashcard</button>
+        </div>
+      </form>
+    `;
+    wireCommonCancel(body, dialog);
+    body.querySelector('#modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      store.upsert('studyItems', {
+        id: uid('fc'),
+        kind: 'flashcard',
+        subject: body.querySelector('#f-subj').value.trim(),
+        front: body.querySelector('#f-front').value.trim(),
+        back: body.querySelector('#f-back').value.trim(),
+        mastery: 'learning'
+      });
+      dialog.close();
+      showToast('Flashcard saved!');
+    });
+  } else if (kind === 'studyExam') {
+    const isMock = Boolean(initial.isMock);
+    titleEl.textContent = isMock ? 'Log Mock Test Score' : 'Add Exam / Deadline Countdown';
+    body.innerHTML = `
+      <form id="modal-form" class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="f-title">${isMock ? 'Mock Test Name' : 'Exam / Milestone Name'}</label>
+            <input id="f-title" class="input" required maxlength="250" placeholder="${isMock ? 'e.g., Full Mock #3' : 'e.g., NPP2 Exam, Final Project'}" />
+          </div>
+          <div class="field">
+            <label for="f-subj">Subject / Tag</label>
+            <input id="f-subj" class="input" maxlength="80" placeholder="e.g., AI/ML, Gate, Finals" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-date">${isMock ? 'Test Date' : 'Target Exam Date'}</label>
+          <input id="f-date" class="input mono" type="date" required value="${escapeHtml(toISODate())}" />
+        </div>
+        ${
+          isMock
+            ? `<div class="form-row-2">
+                <div class="field">
+                  <label for="f-score">Score Obtained</label>
+                  <input id="f-score" class="input mono" type="number" step="any" min="0" required placeholder="e.g., 78" />
+                </div>
+                <div class="field">
+                  <label for="f-max">Max Score</label>
+                  <input id="f-max" class="input mono" type="number" step="any" min="1" required value="100" />
+                </div>
+              </div>`
+            : ''
+        }
+        <div class="field">
+          <label for="f-notes">Notes (optional)</label>
+          <textarea id="f-notes" class="textarea" maxlength="3000" placeholder="Target score, weak areas, or checklist..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+          <button type="submit" class="btn btn-primary">${isMock ? 'Save Mock Score' : 'Add Countdown'}</button>
+        </div>
+      </form>
+    `;
+    wireCommonCancel(body, dialog);
+    body.querySelector('#modal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const doc = {
+        id: uid('exm'),
+        kind: 'exam',
+        title: body.querySelector('#f-title').value.trim(),
+        subject: body.querySelector('#f-subj').value.trim(),
+        date: body.querySelector('#f-date').value,
+        isMock,
+        notes: body.querySelector('#f-notes').value.trim()
+      };
+      if (isMock) {
+        doc.score = Number(body.querySelector('#f-score').value) || 0;
+        doc.maxScore = Number(body.querySelector('#f-max').value) || 100;
+      }
+      store.upsert('studyItems', doc);
+      dialog.close();
+      showToast(isMock ? 'Mock test score logged!' : 'Countdown added!');
+    });
   } else if (kind === 'studyBlock') {
     titleEl.textContent = isEdit ? 'Edit Study Block' : 'New Study Block';
     const activeDays = new Set(

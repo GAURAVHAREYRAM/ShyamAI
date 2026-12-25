@@ -1467,6 +1467,150 @@ svg.volume-chart {
 }
 
 /* ==========================================================================
+   STUDY OS PRO MODULES (FOCUS TIMER, FLASHCARDS, RATING, EXAMS, REPORT CARD)
+   ========================================================================== */
+
+.focus-timer-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 20px;
+  border-radius: 26px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), var(--shadow-md);
+  margin-bottom: 20px;
+  text-align: center;
+}
+.focus-ring-wrap {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  display: grid;
+  place-items: center;
+}
+.focus-ring-center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.focus-time-big {
+  font-family: var(--font-num);
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rating-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.36);
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.14s;
+}
+:root[data-theme="dark"] .rating-pill { background: rgba(15, 20, 36, 0.45); }
+.rating-pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+.rating-pill.active {
+  background: var(--grad-study);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.reason-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.reason-pill {
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.34);
+  color: var(--text-secondary);
+  transition: all 0.12s;
+}
+:root[data-theme="dark"] .reason-pill { background: rgba(15, 20, 36, 0.42); }
+.reason-pill:hover { border-color: var(--danger); color: var(--danger); }
+.reason-pill.active {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Interactive Flip Flashcard */
+.flashcard-stage {
+  border-radius: 24px;
+  padding: 28px 22px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(168, 85, 247, 0.12), rgba(6, 182, 212, 0.14));
+  backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), var(--shadow-md);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.16s ease;
+}
+.flashcard-stage:hover { transform: translateY(-2px); }
+.flashcard-text {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: auto 0;
+}
+
+/* Weekly Grade Emblem */
+.report-grade-badge {
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-num);
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 14px 32px rgba(99, 102, 241, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.report-grade-badge.grade-S { background: linear-gradient(135deg, #10b981, #06b6d4, #6366f1); }
+.report-grade-badge.grade-A { background: linear-gradient(135deg, #6366f1, #a855f7); }
+.report-grade-badge.grade-B { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+.report-grade-badge.grade-C { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.report-grade-badge.grade-D { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+
+.countdown-days-big {
+  font-family: var(--font-num);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ==========================================================================
    SHARED LAYOUTS (DASHBOARD, TIMETABLE, WORKOUTS, TASKS, PAGES, CALENDAR)
    ========================================================================== */
 

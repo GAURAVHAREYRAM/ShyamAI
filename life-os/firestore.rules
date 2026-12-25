@@ -144,6 +144,33 @@ rules_version = '2';
 //       - source: string (optional, 0..40 chars, enum: 'google_health' | 'google_fit' | 'takeout' | 'manual' | 'demo')
 //       - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
 //
+// 11. Collection: users/{userId}/studyItems/{itemId}
+//     Document ID: itemId (must equal data.id)
+//     Study OS items (focus sessions, syllabus spaced-revision topics, exam countdowns & mock scores, flashcards, daily discipline check-ins)
+//     Fields:
+//       - id: string (required, == itemId, immutable on update, 1..100 chars)
+//       - kind: string (required, immutable on update, enum: 'session' | 'topic' | 'exam' | 'flashcard' | 'checkin')
+//       - date: string (optional, 0..20 chars)
+//       - blockId: string (optional, 0..100 chars)
+//       - title: string (optional, 0..250 chars)
+//       - subject: string (optional, 0..80 chars)
+//       - minutes: number (optional, 0..1440)
+//       - mode: string (optional, 0..40 chars)
+//       - status: string (optional, 0..30 chars, enum: 'weak' | 'revise' | 'mastered')
+//       - revisions: int (optional, 0..1000)
+//       - lastRevised: string (optional, 0..20 chars)
+//       - nextReview: string (optional, 0..20 chars)
+//       - score: number (optional, 0..100000)
+//       - maxScore: number (optional, 0..100000)
+//       - isMock: bool (optional)
+//       - front: string (optional, 0..1500 chars)
+//       - back: string (optional, 0..3000 chars)
+//       - mastery: string (optional, 0..30 chars, enum: 'learning' | 'known')
+//       - rating: int (optional, 0..10)
+//       - missedReasons: map (optional, max 50 keys)
+//       - notes: string (optional, 0..3000 chars)
+//       - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//
 // Note on subcollection writes:
 // Subcollections under users/{userId}/* do not require exists() on the parent
 // users/{userId} document so first-time parallel cloud syncs succeed before
@@ -479,6 +506,45 @@ service cloud.firestore {
         isValidUpdatedAt(data);
     }
 
+    // 11. Study OS items validator (sessions, syllabus topics, exams/mocks, flashcards, daily check-ins)
+    function isValidStudyItem(data, itemId) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'date', 'blockId', 'title', 'subject',
+          'minutes', 'mode', 'status', 'revisions', 'lastRevised',
+          'nextReview', 'score', 'maxScore', 'isMock', 'front',
+          'back', 'mastery', 'rating', 'missedReasons', 'notes', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['id', 'kind']) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == itemId &&
+        data.kind is string &&
+        data.kind in ['session', 'topic', 'exam', 'flashcard', 'checkin'] &&
+        isValidOptionalString(data, 'date', 0, 20) &&
+        isValidOptionalString(data, 'blockId', 0, 100) &&
+        isValidOptionalString(data, 'title', 0, 250) &&
+        isValidOptionalString(data, 'subject', 0, 80) &&
+        isValidOptionalNumber(data, 'minutes', 0, 1440) &&
+        isValidOptionalString(data, 'mode', 0, 40) &&
+        (!('status' in data) ||
+          (isValidString(data.status, 0, 30) &&
+           data.status in ['weak', 'revise', 'mastered'])) &&
+        isValidOptionalInt(data, 'revisions', 0, 1000) &&
+        isValidOptionalString(data, 'lastRevised', 0, 20) &&
+        isValidOptionalString(data, 'nextReview', 0, 20) &&
+        isValidOptionalNumber(data, 'score', 0, 100000) &&
+        isValidOptionalNumber(data, 'maxScore', 0, 100000) &&
+        isValidOptionalBool(data, 'isMock') &&
+        isValidOptionalString(data, 'front', 0, 1500) &&
+        isValidOptionalString(data, 'back', 0, 3000) &&
+        (!('mastery' in data) ||
+          (isValidString(data.mastery, 0, 30) &&
+           data.mastery in ['learning', 'known'])) &&
+        isValidOptionalInt(data, 'rating', 0, 10) &&
+        isValidOptionalMap(data, 'missedReasons', 50) &&
+        isValidOptionalString(data, 'notes', 0, 3000) &&
+        isValidUpdatedAt(data);
+    }
+
     // ===============================================================
     // Collection Rules — Strictly Private Owner-Scoped Access
     // ===============================================================
@@ -577,6 +643,16 @@ service cloud.firestore {
         allow update: if isOwner(userId) &&
           areImmutableFieldsUnchanged(['id', 'date']) &&
           isValidHealthMetric(request.resource.data, metricId);
+        allow delete: if isOwner(userId);
+      }
+
+      // Study OS items (focus sessions, syllabus topics, exams/mocks, flashcards, daily check-ins)
+      match /studyItems/{itemId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidStudyItem(request.resource.data, itemId);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id', 'kind']) &&
+          isValidStudyItem(request.resource.data, itemId);
         allow delete: if isOwner(userId);
       }
     }
