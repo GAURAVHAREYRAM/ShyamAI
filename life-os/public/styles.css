@@ -69,6 +69,10 @@
   --tag-red-bg: rgba(244, 63, 94, 0.16);     --tag-red-fg: #be123c;
   --tag-purple-bg: rgba(139, 92, 246, 0.17); --tag-purple-fg: #6d28d9;
   --tag-pink-bg: rgba(236, 72, 153, 0.16);   --tag-pink-fg: #be185d;
+  --tag-teal-bg: rgba(20, 184, 166, 0.17);   --tag-teal-fg: #0f766e;
+  --tag-rose-bg: rgba(244, 63, 94, 0.15);    --tag-rose-fg: #be123c;
+  --tag-indigo-bg: rgba(99, 102, 241, 0.16); --tag-indigo-fg: #4338ca;
+  --tag-amber-bg: rgba(245, 158, 11, 0.18);  --tag-amber-fg: #b45309;
 
   --shadow-sm: 0 4px 16px rgba(31, 41, 88, 0.06);
   --shadow-md: 0 12px 34px rgba(31, 41, 88, 0.11);
@@ -135,6 +139,10 @@
   --tag-red-bg: rgba(244, 63, 94, 0.22);     --tag-red-fg: #fda4af;
   --tag-purple-bg: rgba(139, 92, 246, 0.24); --tag-purple-fg: #d8b4fe;
   --tag-pink-bg: rgba(236, 72, 153, 0.22);   --tag-pink-fg: #f9a8d4;
+  --tag-teal-bg: rgba(20, 184, 166, 0.22);   --tag-teal-fg: #5eead4;
+  --tag-rose-bg: rgba(244, 63, 94, 0.22);    --tag-rose-fg: #fda4af;
+  --tag-indigo-bg: rgba(99, 102, 241, 0.24); --tag-indigo-fg: #a5b4fc;
+  --tag-amber-bg: rgba(245, 158, 11, 0.22);  --tag-amber-fg: #fcd34d;
 
   --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.34);
   --shadow-md: 0 14px 38px rgba(0, 0, 0, 0.46);
@@ -1419,35 +1427,164 @@ body::after {
   border-radius: 22px;
   padding: 20px;
   background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(205%);
+  -webkit-backdrop-filter: blur(26px) saturate(205%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.study-block-card > * {
+  position: relative;
+  z-index: 1;
 }
 .study-block-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--glass-specular), var(--shadow-md);
 }
 
-/* Colored luminous top edge per study block */
+/* Colored luminous top edge + delicate ambient corner glow per block */
 .study-block-card::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 4px;
   background: var(--grad-study);
+  z-index: 2;
 }
-.study-block-card.accent-blue::before   { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
-.study-block-card.accent-purple::before { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
-.study-block-card.accent-yellow::before { background: linear-gradient(90deg, #f59e0b, #f97316); }
-.study-block-card.accent-green::before  { background: linear-gradient(90deg, #10b981, #14b8a6); }
-.study-block-card.accent-orange::before { background: linear-gradient(90deg, #f97316, #ef4444); }
+.study-block-card::after {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  top: -95px;
+  right: -75px;
+  border-radius: 50%;
+  filter: blur(36px);
+  opacity: 0.34;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 1. Ocean Sapphire Glass (5:00–7:00 AM GS Morning) */
+.study-block-card.accent-blue {
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(224, 242, 254, 0.62) 100%);
+  border-color: rgba(59, 130, 246, 0.34);
+}
+.study-block-card.accent-blue::before { background: linear-gradient(90deg, #2563eb, #0ea5e9, #38bdf8); }
+.study-block-card.accent-blue::after  { background: radial-gradient(circle, rgba(59, 130, 246, 0.55), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-blue {
+  background: linear-gradient(145deg, rgba(30, 58, 138, 0.44) 0%, rgba(15, 23, 42, 0.54) 58%, rgba(12, 74, 110, 0.38) 100%);
+  border-color: rgba(96, 165, 250, 0.34);
+}
+
+/* 2. Royal Amethyst Glass (7:30–10:20 AM Maths Optional) */
+.study-block-card.accent-purple {
+  background: linear-gradient(145deg, rgba(237, 233, 254, 0.76) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(250, 232, 255, 0.62) 100%);
+  border-color: rgba(139, 92, 246, 0.36);
+}
+.study-block-card.accent-purple::before { background: linear-gradient(90deg, #7c3aed, #a855f7, #ec4899); }
+.study-block-card.accent-purple::after  { background: radial-gradient(circle, rgba(168, 85, 247, 0.55), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-purple {
+  background: linear-gradient(145deg, rgba(76, 29, 149, 0.44) 0%, rgba(19, 18, 42, 0.54) 58%, rgba(112, 26, 117, 0.34) 100%);
+  border-color: rgba(192, 132, 252, 0.34);
+}
+
+/* 3. Lagoon Teal Glass (10:40–12:00 PM Class IInd) */
+.study-block-card.accent-teal {
+  background: linear-gradient(145deg, rgba(204, 251, 241, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(207, 250, 254, 0.62) 100%);
+  border-color: rgba(20, 184, 166, 0.36);
+}
+.study-block-card.accent-teal::before { background: linear-gradient(90deg, #0d9488, #06b6d4, #2dd4bf); }
+.study-block-card.accent-teal::after  { background: radial-gradient(circle, rgba(20, 184, 166, 0.52), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-teal {
+  background: linear-gradient(145deg, rgba(17, 94, 89, 0.44) 0%, rgba(14, 24, 38, 0.54) 58%, rgba(22, 78, 99, 0.38) 100%);
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+/* 4. Rose Quartz Glass (1:20–3:30 PM GS Afternoon) */
+.study-block-card.accent-rose {
+  background: linear-gradient(145deg, rgba(255, 228, 230, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(252, 231, 243, 0.64) 100%);
+  border-color: rgba(244, 63, 94, 0.32);
+}
+.study-block-card.accent-rose::before { background: linear-gradient(90deg, #e11d48, #ec4899, #fb7185); }
+.study-block-card.accent-rose::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.46), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-rose {
+  background: linear-gradient(145deg, rgba(136, 19, 55, 0.42) 0%, rgba(26, 16, 36, 0.54) 58%, rgba(131, 24, 67, 0.34) 100%);
+  border-color: rgba(251, 113, 133, 0.34);
+}
+
+/* 5. Champagne Amber Glass (3:50–5:45 PM Revision) */
+.study-block-card.accent-yellow {
+  background: linear-gradient(145deg, rgba(254, 243, 199, 0.76) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 237, 213, 0.64) 100%);
+  border-color: rgba(245, 158, 11, 0.36);
+}
+.study-block-card.accent-yellow::before { background: linear-gradient(90deg, #d97706, #f59e0b, #fb923c); }
+.study-block-card.accent-yellow::after  { background: radial-gradient(circle, rgba(245, 158, 11, 0.48), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-yellow {
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.42) 0%, rgba(26, 22, 34, 0.54) 58%, rgba(124, 45, 18, 0.34) 100%);
+  border-color: rgba(251, 191, 36, 0.34);
+}
+
+/* 6. Emerald Jade Glass (8:00–10:30 PM Night Class) */
+.study-block-card.accent-green {
+  background: linear-gradient(145deg, rgba(209, 250, 229, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(204, 251, 241, 0.60) 100%);
+  border-color: rgba(16, 185, 129, 0.36);
+}
+.study-block-card.accent-green::before { background: linear-gradient(90deg, #059669, #10b981, #34d399); }
+.study-block-card.accent-green::after  { background: radial-gradient(circle, rgba(16, 185, 129, 0.50), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-green {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.44) 0%, rgba(14, 24, 34, 0.54) 58%, rgba(17, 94, 89, 0.34) 100%);
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+/* 7. Royal Indigo & 8. Sunset Coral Glass (Extra Topics / Custom Blocks) */
+.study-block-card.accent-indigo {
+  background: linear-gradient(145deg, rgba(224, 231, 255, 0.76) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(237, 233, 254, 0.62) 100%);
+  border-color: rgba(99, 102, 241, 0.36);
+}
+.study-block-card.accent-indigo::before { background: linear-gradient(90deg, #4338ca, #6366f1, #818cf8); }
+.study-block-card.accent-indigo::after  { background: radial-gradient(circle, rgba(99, 102, 241, 0.52), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-indigo {
+  background: linear-gradient(145deg, rgba(49, 46, 129, 0.46) 0%, rgba(16, 20, 42, 0.54) 58%, rgba(67, 56, 202, 0.32) 100%);
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+.study-block-card.accent-orange {
+  background: linear-gradient(145deg, rgba(255, 237, 213, 0.76) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(254, 226, 226, 0.60) 100%);
+  border-color: rgba(249, 115, 22, 0.36);
+}
+.study-block-card.accent-orange::before { background: linear-gradient(90deg, #ea580c, #f97316, #fb7185); }
+.study-block-card.accent-orange::after  { background: radial-gradient(circle, rgba(249, 115, 22, 0.48), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-orange {
+  background: linear-gradient(145deg, rgba(124, 45, 18, 0.44) 0%, rgba(26, 18, 32, 0.54) 58%, rgba(136, 19, 55, 0.32) 100%);
+  border-color: rgba(251, 146, 60, 0.34);
+}
+
+.study-block-card.accent-red {
+  background: linear-gradient(145deg, rgba(255, 228, 230, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(254, 226, 226, 0.62) 100%);
+  border-color: rgba(244, 63, 94, 0.34);
+}
+.study-block-card.accent-red::before { background: linear-gradient(90deg, #e11d48, #f43f5e, #fb7185); }
+.study-block-card.accent-red::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.48), transparent 70%); }
+:root[data-theme="dark"] .study-block-card.accent-red {
+  background: linear-gradient(145deg, rgba(136, 19, 55, 0.42) 0%, rgba(26, 16, 32, 0.54) 58%, rgba(127, 29, 29, 0.32) 100%);
+  border-color: rgba(251, 113, 133, 0.34);
+}
+
 .study-block-card.accent-gray::before   { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.study-block-card.accent-gray::after    { background: radial-gradient(circle, rgba(148, 163, 184, 0.36), transparent 70%); }
+
+/* Per-Tab Signature Jewel Gradients in Study OS */
+.study-hero-glass [data-stab="blocks"].active   { background: linear-gradient(135deg, #2563eb, #0ea5e9) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32); }
+.study-hero-glass [data-stab="upsc"].active     { background: linear-gradient(135deg, #7c3aed, #ec4899) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.32); }
+.study-hero-glass [data-stab="focus"].active    { background: linear-gradient(135deg, #0d9488, #10b981) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32); }
+.study-hero-glass [data-stab="syllabus"].active { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32); }
+.study-hero-glass [data-stab="exams"].active    { background: linear-gradient(135deg, #db2777, #6366f1) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(219, 39, 119, 0.32); }
+.study-hero-glass [data-stab="report"].active   { background: linear-gradient(135deg, #059669, #3b82f6) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32); }
 
 .study-block-card.is-lazy {
   border-color: rgba(244, 63, 94, 0.36);
@@ -1726,15 +1863,60 @@ body::after {
   margin-bottom: 20px;
 }
 .kpi-card {
+  position: relative;
+  overflow: hidden;
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-specular), var(--shadow-sm);
   border-radius: var(--radius-md);
   padding: 16px;
-  transition: transform 0.14s, box-shadow 0.14s;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
   cursor: pointer;
   text-align: left;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi-grid .kpi-card:nth-child(4n+1) {
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.68), rgba(255, 255, 255, 0.44));
+  border-color: rgba(59, 130, 246, 0.30);
+}
+.kpi-grid .kpi-card:nth-child(4n+1)::before { background: linear-gradient(90deg, #2563eb, #0ea5e9); }
+.kpi-grid .kpi-card:nth-child(4n+2) {
+  background: linear-gradient(145deg, rgba(237, 233, 254, 0.70), rgba(255, 255, 255, 0.44));
+  border-color: rgba(139, 92, 246, 0.30);
+}
+.kpi-grid .kpi-card:nth-child(4n+2)::before { background: linear-gradient(90deg, #7c3aed, #ec4899); }
+.kpi-grid .kpi-card:nth-child(4n+3) {
+  background: linear-gradient(145deg, rgba(209, 250, 229, 0.68), rgba(255, 255, 255, 0.44));
+  border-color: rgba(16, 185, 129, 0.30);
+}
+.kpi-grid .kpi-card:nth-child(4n+3)::before { background: linear-gradient(90deg, #059669, #14b8a6); }
+.kpi-grid .kpi-card:nth-child(4n+4) {
+  background: linear-gradient(145deg, rgba(254, 243, 199, 0.70), rgba(255, 255, 255, 0.44));
+  border-color: rgba(245, 158, 11, 0.32);
+}
+.kpi-grid .kpi-card:nth-child(4n+4)::before { background: linear-gradient(90deg, #d97706, #f43f5e); }
+
+:root[data-theme="dark"] .kpi-grid .kpi-card:nth-child(4n+1) {
+  background: linear-gradient(145deg, rgba(30, 58, 138, 0.38), rgba(15, 23, 42, 0.50));
+  border-color: rgba(96, 165, 250, 0.28);
+}
+:root[data-theme="dark"] .kpi-grid .kpi-card:nth-child(4n+2) {
+  background: linear-gradient(145deg, rgba(76, 29, 149, 0.38), rgba(19, 18, 42, 0.50));
+  border-color: rgba(192, 132, 252, 0.28);
+}
+:root[data-theme="dark"] .kpi-grid .kpi-card:nth-child(4n+3) {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.38), rgba(14, 24, 34, 0.50));
+  border-color: rgba(52, 211, 153, 0.28);
+}
+:root[data-theme="dark"] .kpi-grid .kpi-card:nth-child(4n+4) {
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.38), rgba(26, 20, 34, 0.50));
+  border-color: rgba(251, 191, 36, 0.28);
 }
 .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--glass-specular), var(--shadow-md); }
 .kpi-label {
@@ -2452,12 +2634,33 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
 .upsc-home-slot {
   padding: 11px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.44);
   border: 1px solid var(--glass-border);
   min-width: 0;
 }
-:root[data-theme="dark"] .upsc-home-slot {
-  background: rgba(12, 16, 32, 0.46);
+.upsc-home-slot:nth-child(1) {
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.65), rgba(255, 255, 255, 0.42));
+  border-color: rgba(59, 130, 246, 0.30);
+}
+.upsc-home-slot:nth-child(2) {
+  background: linear-gradient(145deg, rgba(237, 233, 254, 0.68), rgba(255, 255, 255, 0.42));
+  border-color: rgba(139, 92, 246, 0.32);
+}
+.upsc-home-slot:nth-child(3) {
+  background: linear-gradient(145deg, rgba(255, 228, 230, 0.66), rgba(255, 255, 255, 0.42));
+  border-color: rgba(244, 63, 94, 0.30);
+}
+:root[data-theme="dark"] .upsc-home-slot:nth-child(1) {
+  background: linear-gradient(145deg, rgba(30, 58, 138, 0.40), rgba(15, 23, 42, 0.50));
+  border-color: rgba(96, 165, 250, 0.30);
+}
+:root[data-theme="dark"] .upsc-home-slot:nth-child(2) {
+  background: linear-gradient(145deg, rgba(76, 29, 149, 0.40), rgba(19, 18, 42, 0.50));
+  border-color: rgba(192, 132, 252, 0.30);
+}
+:root[data-theme="dark"] .upsc-home-slot:nth-child(3) {
+  background: linear-gradient(145deg, rgba(136, 19, 55, 0.38), rgba(26, 16, 36, 0.50));
+  border-color: rgba(251, 113, 133, 0.30);
 }
 .upsc-home-metrics {
   display: grid;
@@ -2479,6 +2682,49 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
 }
 .upsc-home-metrics span { font-size: 10px; font-weight: 600; }
 .upsc-home-metrics strong { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+/* Official UPSC CSE Syllabus Explorer — Per-Paper Classy Glass Accents */
+.upsc-syl-paper-card {
+  position: relative;
+  overflow: hidden;
+}
+.upsc-syl-paper-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--grad-study);
+}
+.upsc-syl-paper-card.paper-accent-blue    { background: linear-gradient(145deg, rgba(219, 234, 254, 0.55), rgba(255, 255, 255, 0.42)); border-color: rgba(59, 130, 246, 0.32); }
+.upsc-syl-paper-card.paper-accent-blue::before { background: linear-gradient(90deg, #2563eb, #0ea5e9); }
+.upsc-syl-paper-card.paper-accent-cyan    { background: linear-gradient(145deg, rgba(207, 250, 254, 0.55), rgba(255, 255, 255, 0.42)); border-color: rgba(6, 182, 212, 0.32); }
+.upsc-syl-paper-card.paper-accent-cyan::before { background: linear-gradient(90deg, #0891b2, #2dd4bf); }
+.upsc-syl-paper-card.paper-accent-orange  { background: linear-gradient(145deg, rgba(255, 237, 213, 0.58), rgba(255, 255, 255, 0.42)); border-color: rgba(249, 115, 22, 0.32); }
+.upsc-syl-paper-card.paper-accent-orange::before { background: linear-gradient(90deg, #ea580c, #f59e0b); }
+.upsc-syl-paper-card.paper-accent-indigo  { background: linear-gradient(145deg, rgba(224, 231, 255, 0.58), rgba(255, 255, 255, 0.42)); border-color: rgba(99, 102, 241, 0.32); }
+.upsc-syl-paper-card.paper-accent-indigo::before { background: linear-gradient(90deg, #4338ca, #6366f1); }
+.upsc-syl-paper-card.paper-accent-emerald { background: linear-gradient(145deg, rgba(209, 250, 229, 0.58), rgba(255, 255, 255, 0.42)); border-color: rgba(16, 185, 129, 0.32); }
+.upsc-syl-paper-card.paper-accent-emerald::before { background: linear-gradient(90deg, #059669, #10b981); }
+.upsc-syl-paper-card.paper-accent-pink    { background: linear-gradient(145deg, rgba(252, 231, 243, 0.58), rgba(255, 255, 255, 0.42)); border-color: rgba(236, 72, 153, 0.32); }
+.upsc-syl-paper-card.paper-accent-pink::before { background: linear-gradient(90deg, #db2777, #fb7185); }
+.upsc-syl-paper-card.paper-accent-purple  { background: linear-gradient(145deg, rgba(237, 233, 254, 0.60), rgba(255, 255, 255, 0.42)); border-color: rgba(139, 92, 246, 0.34); }
+.upsc-syl-paper-card.paper-accent-purple::before { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+.upsc-syl-paper-card.paper-accent-violet  { background: linear-gradient(145deg, rgba(243, 232, 255, 0.60), rgba(255, 255, 255, 0.42)); border-color: rgba(168, 85, 247, 0.34); }
+.upsc-syl-paper-card.paper-accent-violet::before { background: linear-gradient(90deg, #6d28d9, #ec4899); }
+
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-blue    { background: linear-gradient(145deg, rgba(30, 58, 138, 0.34), rgba(15, 23, 42, 0.52)); border-color: rgba(96, 165, 250, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-cyan    { background: linear-gradient(145deg, rgba(22, 78, 99, 0.34), rgba(14, 24, 38, 0.52)); border-color: rgba(34, 211, 238, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-orange  { background: linear-gradient(145deg, rgba(124, 45, 18, 0.34), rgba(24, 18, 32, 0.52)); border-color: rgba(251, 146, 60, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-indigo  { background: linear-gradient(145deg, rgba(49, 46, 129, 0.36), rgba(16, 20, 42, 0.52)); border-color: rgba(129, 140, 248, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-emerald { background: linear-gradient(145deg, rgba(6, 78, 59, 0.34), rgba(14, 24, 34, 0.52)); border-color: rgba(52, 211, 153, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-pink    { background: linear-gradient(145deg, rgba(131, 24, 67, 0.34), rgba(26, 16, 36, 0.52)); border-color: rgba(244, 114, 182, 0.30); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-purple  { background: linear-gradient(145deg, rgba(76, 29, 149, 0.36), rgba(19, 18, 42, 0.52)); border-color: rgba(192, 132, 252, 0.32); }
+:root[data-theme="dark"] .upsc-syl-paper-card.paper-accent-violet  { background: linear-gradient(145deg, rgba(88, 28, 135, 0.36), rgba(22, 16, 40, 0.52)); border-color: rgba(216, 180, 254, 0.30); }
+
+.tag-teal   { background: var(--tag-teal-bg);   color: var(--tag-teal-fg); }
+.tag-rose   { background: var(--tag-rose-bg);   color: var(--tag-rose-fg); }
+.tag-indigo { background: var(--tag-indigo-bg); color: var(--tag-indigo-fg); }
+.tag-amber  { background: var(--tag-amber-bg);  color: var(--tag-amber-fg); }
 
 /* Official UPSC CSE Syllabus Explorer */
 .upsc-syl-list {

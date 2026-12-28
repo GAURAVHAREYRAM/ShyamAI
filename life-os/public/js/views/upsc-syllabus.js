@@ -187,7 +187,7 @@ export function renderOfficialSyllabusExplorer(containerEl, store, rerender, pre
                 const pt = paperTotals.get(paperKey) || { total: items.length, covered: items.filter((x) => x.covered).length };
                 const pct = pt.total ? Math.round((pt.covered / pt.total) * 100) : 0;
                 return `
-                  <section class="card upsc-syl-paper-card">
+                  <section class="card upsc-syl-paper-card paper-accent-${escapeHtml(pMeta.accent || 'blue')}">
                     <div class="section-head" style="margin-bottom:8px;">
                       <div style="min-width:0;">
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">

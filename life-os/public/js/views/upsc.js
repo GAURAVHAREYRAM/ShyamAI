@@ -183,7 +183,7 @@ function renderScheduleSubTab(el, { store, summary, nowIst }, { rerender, launch
     const pct = Math.min(100, Math.round((actual / Math.max(1, planned)) * 100));
     const thresholdMin = Math.ceil(planned * 0.5);
     const isExpanded = expandedSessionId === item.id;
-    const accent = item.stream === 'Maths' ? 'purple' : item.slot === 'gs_am' ? 'blue' : 'green';
+    const accent = item.stream === 'Maths' ? 'purple' : item.slot === 'gs_am' ? 'blue' : 'rose';
     const remainingMin = Math.max(0, planned - actual);
 
     return `
@@ -894,18 +894,30 @@ function renderTopicsSubTab(el, { store, summary, nowIst }, { rerender }) {
   });
 }
 
+const TOPIC_GS_PALETTE = ['blue', 'teal', 'indigo', 'green', 'yellow', 'rose', 'orange'];
+const TOPIC_MATHS_PALETTE = ['purple', 'indigo', 'teal', 'rose', 'blue'];
+
+function getTopicAccent(t) {
+  let h = 0;
+  const s = String(t.name || t.key || '');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const pal = t.stream === 'Maths' ? TOPIC_MATHS_PALETTE : TOPIC_GS_PALETTE;
+  return pal[h % pal.length];
+}
+
 function renderTopicCard(t, nowIst) {
   const showHistory = expandedTopicKey === t.key;
   const showReqEdit = editingReqTopicKey === t.key;
   const accuracy = t.pyqsAttempted > 0 ? Math.round((t.pyqsCorrect / t.pyqsAttempted) * 100) : null;
   const revDue = t.nextRevisionDate && t.nextRevisionDate <= nowIst.isoDate;
+  const tAccent = getTopicAccent(t);
 
   return `
-    <article class="study-block-card accent-${t.stream === 'Maths' ? 'purple' : 'blue'}">
+    <article class="study-block-card accent-${tAccent}">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div style="min-width:0;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
-            <span class="tag tag-${t.stream === 'Maths' ? 'purple' : 'blue'}">${escapeHtml(t.stream)}</span>
+            <span class="tag tag-${tAccent}">${escapeHtml(t.stream)}</span>
             <span class="tag tag-${t.statusTag}">${escapeHtml(t.statusLabel)}</span>
             ${revDue ? `<span class="tag tag-orange">Revision Due</span>` : ''}
           </div>

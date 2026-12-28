@@ -55,7 +55,7 @@ export function buildUserStudyBlocks(now = Date.now()) {
       startTime: '10:40',
       endTime: '12:00',
       days: allDays,
-      color: 'blue',
+      color: 'teal',
       completions: {},
       notes: 'Second class session — 10:40 AM to 12:00 PM',
       updatedAt: now
@@ -67,7 +67,7 @@ export function buildUserStudyBlocks(now = Date.now()) {
       startTime: '13:20',
       endTime: '15:30',
       days: allDays,
-      color: 'purple',
+      color: 'rose',
       completions: {},
       notes: 'Post-rest afternoon class — 1:20 PM to 3:30 PM',
       updatedAt: now

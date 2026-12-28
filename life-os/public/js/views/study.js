@@ -48,6 +48,23 @@ import { uiIcon } from '../components/icons.js';
 
 const MISSED_REASONS = ['📱 Phone', '😴 Tired', '🌀 Overwhelmed', '🏠 Busy'];
 
+// Curated distinct classy Liquid Glass themes for each of the 6 Study Blocks
+const BLOCK_DISTINCT_COLORS = {
+  std_topic1: 'blue',     // 5:00–7:00 AM GS Morning -> Ocean Sapphire Glass
+  std_class1: 'purple',   // 7:30–10:20 AM Maths Optional -> Royal Amethyst Glass
+  std_class2: 'teal',     // 10:40–12:00 PM Class IInd -> Lagoon Teal Glass
+  std_class3: 'rose',     // 1:20–3:30 PM GS Afternoon -> Rose Quartz Glass
+  std_revision: 'yellow', // 3:50–5:45 PM Revision -> Champagne Amber Glass
+  std_class4: 'green'     // 8:00–10:30 PM Night Class -> Emerald Jade Glass
+};
+const FALLBACK_BLOCK_PALETTE = ['blue', 'purple', 'teal', 'rose', 'yellow', 'green', 'indigo', 'orange'];
+
+function resolveBlockAccent(block, idx) {
+  if (BLOCK_DISTINCT_COLORS[block.id]) return BLOCK_DISTINCT_COLORS[block.id];
+  if (block.color && FALLBACK_BLOCK_PALETTE.includes(block.color)) return block.color;
+  return FALLBACK_BLOCK_PALETTE[idx % FALLBACK_BLOCK_PALETTE.length];
+}
+
 let activeStudyTab = 'blocks'; // 'blocks' | 'upsc' | 'focus' | 'syllabus' | 'exams' | 'report'
 let weekOffset = 0;
 let blocksUpscDate = ''; // Defaults to Today (IST) or Day 1 (2027-01-20) when before plan start
@@ -209,7 +226,7 @@ export function renderStudyView(container, ctx) {
               <button class="tab-btn ${activeStudyTab === 'blocks' ? 'active' : ''}" data-stab="blocks">${uiIcon('blocks', 16)}<span>Blocks</span></button>
               <button class="tab-btn ${activeStudyTab === 'upsc' ? 'active' : ''}" data-stab="upsc">${uiIcon('upsc', 16)}<span>UPSC Tracker</span></button>
               <button class="tab-btn ${activeStudyTab === 'focus' ? 'active' : ''}" data-stab="focus">${uiIcon('focus', 16)}<span>Focus</span></button>
-              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Cards${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
+              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Syllabus${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
               <button class="tab-btn ${activeStudyTab === 'exams' ? 'active' : ''}" data-stab="exams">${uiIcon('exams', 16)}<span>Exams</span></button>
               <button class="tab-btn ${activeStudyTab === 'report' ? 'active' : ''}" data-stab="report">${uiIcon('report', 16)}<span>Report</span></button>
             </div>
@@ -494,13 +511,14 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
           const displayTitle = upscItem
             ? `${upscItem.subject}${upscItem.lectureRef && !upscItem.topic.includes(upscItem.lectureRef) ? ` · ${upscItem.lectureRef}` : ''}: ${upscItem.topic}`
             : b.title;
+          const cardAccent = resolveBlockAccent(b, idx);
 
           return `
-            <article class="study-block-card accent-${escapeHtml(b.color || 'blue')} ${upscItem?.flaggedAttention ? 'upsc-attention-border' : ''}">
+            <article class="study-block-card accent-${escapeHtml(cardAccent)} ${upscItem?.flaggedAttention ? 'upsc-attention-border' : ''}">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
                 <div style="min-width:0;flex:1;">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
-                    <span class="tag tag-${escapeHtml(b.color || 'blue')} mono">${escapeHtml(formatTime12h(b.startTime))} – ${escapeHtml(formatTime12h(b.endTime))}</span>
+                    <span class="tag tag-${escapeHtml(cardAccent)} mono">${escapeHtml(formatTime12h(b.startTime))} – ${escapeHtml(formatTime12h(b.endTime))}</span>
                     <span class="tag mono">${plannedMin}m slot</span>
                     ${
                       upscItem
