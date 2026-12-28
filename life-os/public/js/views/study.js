@@ -448,7 +448,6 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
                 ${uiIcon('clock', 18)}
                 <div>
                   <div style="font-size:13.5px;font-weight:700;">Today's Study Time Logged</div>
-                  <div class="muted" style="font-size:11.5px;">Single-tap tick & minutes sync directly with UPSC Topics, Carryover & Report averages. Entering &lt;50% on UPSC slots carries remaining minutes to next day.</div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -463,12 +462,11 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
           <div class="card ca-mini-strip" style="margin-bottom:16px;padding:12px 15px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:15px;">📰</span>
+                <span class="emoji-glass-badge emoji-teal">📰</span>
                 <strong style="font-size:13.5px;">Daily Current Affairs &amp; CSAT</strong>
                 <span class="tag tag-teal mono">${caDoneCount}/${CA_ITEMS.length} today</span>
                 <span class="tag tag-blue mono">${caWeekDays}/7d active</span>
               </div>
-              <span class="muted" style="font-size:11.5px;">Covers official syllabus areas outside timetable PDF</span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               ${CA_ITEMS.map((ci) => {

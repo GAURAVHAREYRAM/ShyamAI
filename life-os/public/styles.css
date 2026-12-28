@@ -2956,6 +2956,164 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--tag-green-fg);
 }
 
+/* ==========================================================================
+   JEWEL-GLASS SMALL BOXES (EMOJIS, DATES, SKIPPED-WHY, RATING 1-10, CHIPS)
+   Subtle, classy, eye-pleasing pastel glass differentiation in Light & Dark
+   ========================================================================== */
+
+/* Emoji & Icon Glass Capsules */
+.emoji-glass-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 14px;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 8px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.emoji-glass-badge.emoji-teal { background: linear-gradient(135deg, rgba(20, 184, 166, 0.24), rgba(6, 182, 212, 0.16)); border-color: rgba(20, 184, 166, 0.36); }
+.tab-btn.active .ui-icon-chip {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* 1. Skipped? Why Pills — 4 Distinct Soft Glass Tints */
+.reason-pill {
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.reason-row .reason-pill:nth-of-type(1) { background: rgba(244, 63, 94, 0.11);  border-color: rgba(244, 63, 94, 0.26);  color: #be123c; }
+.reason-row .reason-pill:nth-of-type(2) { background: rgba(139, 92, 246, 0.11); border-color: rgba(139, 92, 246, 0.26); color: #6d28d9; }
+.reason-row .reason-pill:nth-of-type(3) { background: rgba(14, 165, 233, 0.11); border-color: rgba(14, 165, 233, 0.26); color: #0369a1; }
+.reason-row .reason-pill:nth-of-type(4) { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.28); color: #b45309; }
+:root[data-theme="dark"] .reason-row .reason-pill:nth-of-type(1) { background: rgba(244, 63, 94, 0.18);  color: #fda4af; }
+:root[data-theme="dark"] .reason-row .reason-pill:nth-of-type(2) { background: rgba(139, 92, 246, 0.18); color: #d8b4fe; }
+:root[data-theme="dark"] .reason-row .reason-pill:nth-of-type(3) { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; }
+:root[data-theme="dark"] .reason-row .reason-pill:nth-of-type(4) { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.reason-pill.active {
+  background: linear-gradient(135deg, #e11d48, #f43f5e) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.30);
+}
+
+/* 2. Mon–Sun Weekly Date Boxes — Whisper-Soft 7-Tone Aurora Glass */
+.study-day-pill:not(.followed):not(.missed) {
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.study-week-pills .study-day-pill:nth-child(1):not(.followed):not(.missed) { background: rgba(59, 130, 246, 0.10);  border-color: rgba(59, 130, 246, 0.22); }
+.study-week-pills .study-day-pill:nth-child(2):not(.followed):not(.missed) { background: rgba(6, 182, 212, 0.10);   border-color: rgba(6, 182, 212, 0.22); }
+.study-week-pills .study-day-pill:nth-child(3):not(.followed):not(.missed) { background: rgba(16, 185, 129, 0.10);  border-color: rgba(16, 185, 129, 0.22); }
+.study-week-pills .study-day-pill:nth-child(4):not(.followed):not(.missed) { background: rgba(245, 158, 11, 0.11);  border-color: rgba(245, 158, 11, 0.24); }
+.study-week-pills .study-day-pill:nth-child(5):not(.followed):not(.missed) { background: rgba(249, 115, 22, 0.10);  border-color: rgba(249, 115, 22, 0.22); }
+.study-week-pills .study-day-pill:nth-child(6):not(.followed):not(.missed) { background: rgba(236, 72, 153, 0.10);  border-color: rgba(236, 72, 153, 0.22); }
+.study-week-pills .study-day-pill:nth-child(7):not(.followed):not(.missed) { background: rgba(139, 92, 246, 0.11);  border-color: rgba(139, 92, 246, 0.24); }
+
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(1):not(.followed):not(.missed) { background: rgba(59, 130, 246, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(2):not(.followed):not(.missed) { background: rgba(6, 182, 212, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(3):not(.followed):not(.missed) { background: rgba(16, 185, 129, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(4):not(.followed):not(.missed) { background: rgba(245, 158, 11, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(5):not(.followed):not(.missed) { background: rgba(249, 115, 22, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(6):not(.followed):not(.missed) { background: rgba(236, 72, 153, 0.16); }
+:root[data-theme="dark"] .study-week-pills .study-day-pill:nth-child(7):not(.followed):not(.missed) { background: rgba(139, 92, 246, 0.16); }
+
+/* 3. Date Picker Inputs & Prev/Next Arrow Glass Buttons */
+input[type="date"].input {
+  background: linear-gradient(135deg, rgba(224, 231, 255, 0.65), rgba(240, 249, 255, 0.72));
+  border-color: rgba(99, 102, 241, 0.30);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+:root[data-theme="dark"] input[type="date"].input {
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.42), rgba(15, 23, 42, 0.62));
+  border-color: rgba(129, 140, 248, 0.34);
+}
+#blk-upsc-prev, #blk-upsc-next, #u-prev-day, #u-next-day {
+  background: linear-gradient(135deg, rgba(224, 231, 255, 0.72), rgba(237, 233, 254, 0.62));
+  border-color: rgba(99, 102, 241, 0.28);
+}
+:root[data-theme="dark"] #blk-upsc-prev,
+:root[data-theme="dark"] #blk-upsc-next,
+:root[data-theme="dark"] #u-prev-day,
+:root[data-theme="dark"] #u-next-day {
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.46), rgba(30, 41, 59, 0.56));
+  border-color: rgba(129, 140, 248, 0.32);
+}
+
+/* 4. Rate Today's Discipline 1–10 Pills — Smooth Rose → Amber → Sky → Emerald Glass Scale */
+.rating-pill {
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.70);
+}
+.rating-strip .rating-pill:nth-child(-n+3):not(.active) { background: rgba(244, 63, 94, 0.11);  border-color: rgba(244, 63, 94, 0.26);  color: #be123c; }
+.rating-strip .rating-pill:nth-child(n+4):nth-child(-n+6):not(.active) { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.28); color: #b45309; }
+.rating-strip .rating-pill:nth-child(n+7):nth-child(-n+8):not(.active) { background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.26); color: #0369a1; }
+.rating-strip .rating-pill:nth-child(n+9):not(.active) { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.28); color: #047857; }
+:root[data-theme="dark"] .rating-strip .rating-pill:nth-child(-n+3):not(.active) { background: rgba(244, 63, 94, 0.18);  color: #fda4af; }
+:root[data-theme="dark"] .rating-strip .rating-pill:nth-child(n+4):nth-child(-n+6):not(.active) { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+:root[data-theme="dark"] .rating-strip .rating-pill:nth-child(n+7):nth-child(-n+8):not(.active) { background: rgba(14, 165, 233, 0.18); color: #7dd3fc; }
+:root[data-theme="dark"] .rating-strip .rating-pill:nth-child(n+9):not(.active) { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+/* 5. Daily Current Affairs & CSAT 4 Chips — Individual Jewel Tints */
+.ca-chip-btn[data-ca-toggle="ca_news"]:not(.done)      { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.28); }
+.ca-chip-btn[data-ca-toggle="ca_editorial"]:not(.done) { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.28); }
+.ca-chip-btn[data-ca-toggle="ca_mcqs"]:not(.done)      { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.28); }
+.ca-chip-btn[data-ca-toggle="ca_csat"]:not(.done)      { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.30); }
+
+/* 6. Syllabus Paper Filter Pills & Sub-Topic Glass Chips */
+[data-syl-paper="all"]:not(.active)                      { background: rgba(99, 102, 241, 0.10); border-color: rgba(99, 102, 241, 0.24); }
+[data-syl-paper="Prelims Paper I"]:not(.active)          { background: rgba(59, 130, 246, 0.11); border-color: rgba(59, 130, 246, 0.25); }
+[data-syl-paper="Prelims Paper II (CSAT)"]:not(.active)  { background: rgba(6, 182, 212, 0.11);  border-color: rgba(6, 182, 212, 0.25); }
+[data-syl-paper="Mains GS Paper I"]:not(.active)         { background: rgba(249, 115, 22, 0.11); border-color: rgba(249, 115, 22, 0.25); }
+[data-syl-paper="Mains GS Paper II"]:not(.active)        { background: rgba(99, 102, 241, 0.11); border-color: rgba(99, 102, 241, 0.25); }
+[data-syl-paper="Mains GS Paper III"]:not(.active)       { background: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.25); }
+[data-syl-paper="Mains GS Paper IV"]:not(.active)        { background: rgba(236, 72, 153, 0.11); border-color: rgba(236, 72, 153, 0.25); }
+[data-syl-paper="Maths Optional Paper I"]:not(.active)   { background: rgba(139, 92, 246, 0.11); border-color: rgba(139, 92, 246, 0.25); }
+[data-syl-paper="Maths Optional Paper II"]:not(.active)  { background: rgba(168, 85, 247, 0.11); border-color: rgba(168, 85, 247, 0.25); }
+[data-syl-paper="gaps"]:not(.active)                     { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.28); }
+
+.upsc-syl-subchips .upsc-syl-chip:nth-child(5n+1) { background: rgba(59, 130, 246, 0.11); border-color: rgba(59, 130, 246, 0.24); }
+.upsc-syl-subchips .upsc-syl-chip:nth-child(5n+2) { background: rgba(139, 92, 246, 0.11); border-color: rgba(139, 92, 246, 0.24); }
+.upsc-syl-subchips .upsc-syl-chip:nth-child(5n+3) { background: rgba(20, 184, 166, 0.11); border-color: rgba(20, 184, 166, 0.24); }
+.upsc-syl-subchips .upsc-syl-chip:nth-child(5n+4) { background: rgba(236, 72, 153, 0.10); border-color: rgba(236, 72, 153, 0.22); }
+.upsc-syl-subchips .upsc-syl-chip:nth-child(5n+5) { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.24); }
+
+/* 7. Focus Presets, Ambient Sound Pills & Life OS Mon–Sun / BMI Day Boxes */
+[data-preset-min="25"]:not(.btn-primary)  { background: rgba(59, 130, 246, 0.11); border-color: rgba(59, 130, 246, 0.24); }
+[data-preset-min="50"]:not(.btn-primary)  { background: rgba(139, 92, 246, 0.11); border-color: rgba(139, 92, 246, 0.24); }
+[data-preset-min="90"]:not(.btn-primary)  { background: rgba(20, 184, 166, 0.11); border-color: rgba(20, 184, 166, 0.24); }
+[data-preset-min="120"]:not(.btn-primary) { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.26); }
+
+[data-amb-mode="brown"]:not(.btn-primary) { background: rgba(245, 158, 11, 0.11); border: 1px solid rgba(245, 158, 11, 0.24); }
+[data-amb-mode="rain"]:not(.btn-primary)  { background: rgba(14, 165, 233, 0.11); border: 1px solid rgba(14, 165, 233, 0.24); }
+[data-amb-mode="hum"]:not(.btn-primary)   { background: rgba(139, 92, 246, 0.11); border: 1px solid rgba(139, 92, 246, 0.24); }
+
+.bmi-week-grid .bmi-day-card:nth-child(1) { background: linear-gradient(145deg, rgba(219, 234, 254, 0.56), rgba(255, 255, 255, 0.44)); border-color: rgba(59, 130, 246, 0.26); }
+.bmi-week-grid .bmi-day-card:nth-child(2) { background: linear-gradient(145deg, rgba(204, 251, 241, 0.56), rgba(255, 255, 255, 0.44)); border-color: rgba(20, 184, 166, 0.26); }
+.bmi-week-grid .bmi-day-card:nth-child(3) { background: linear-gradient(145deg, rgba(209, 250, 229, 0.56), rgba(255, 255, 255, 0.44)); border-color: rgba(16, 185, 129, 0.26); }
+.bmi-week-grid .bmi-day-card:nth-child(4) { background: linear-gradient(145deg, rgba(254, 243, 199, 0.58), rgba(255, 255, 255, 0.44)); border-color: rgba(245, 158, 11, 0.28); }
+.bmi-week-grid .bmi-day-card:nth-child(5) { background: linear-gradient(145deg, rgba(255, 228, 230, 0.56), rgba(255, 255, 255, 0.44)); border-color: rgba(244, 63, 94, 0.26); }
+.bmi-week-grid .bmi-day-card:nth-child(6) { background: linear-gradient(145deg, rgba(237, 233, 254, 0.58), rgba(255, 255, 255, 0.44)); border-color: rgba(139, 92, 246, 0.26); }
+
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(1) { background: rgba(30, 58, 138, 0.34); }
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(2) { background: rgba(17, 94, 89, 0.34); }
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(3) { background: rgba(6, 78, 59, 0.34); }
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(4) { background: rgba(120, 53, 15, 0.34); }
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(5) { background: rgba(136, 19, 55, 0.34); }
+:root[data-theme="dark"] .bmi-week-grid .bmi-day-card:nth-child(6) { background: rgba(76, 29, 149, 0.34); }
+
+/* 8. UPSC Home 6 Mini Metric Boxes — Soft Varied Glass Tints */
+.upsc-home-metrics > div:nth-child(1) { background: rgba(16, 185, 129, 0.11); border-color: rgba(16, 185, 129, 0.24); }
+.upsc-home-metrics > div:nth-child(2) { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.24); }
+.upsc-home-metrics > div:nth-child(3) { background: rgba(244, 63, 94, 0.10);  border-color: rgba(244, 63, 94, 0.22); }
+.upsc-home-metrics > div:nth-child(4) { background: rgba(249, 115, 22, 0.10); border-color: rgba(249, 115, 22, 0.22); }
+.upsc-home-metrics > div:nth-child(5) { background: rgba(139, 92, 246, 0.11); border-color: rgba(139, 92, 246, 0.24); }
+.upsc-home-metrics > div:nth-child(6) { background: rgba(59, 130, 246, 0.11); border-color: rgba(59, 130, 246, 0.24); }
+
 /* Official UPSC CSE Syllabus Explorer */
 .upsc-syl-list {
   display: flex;

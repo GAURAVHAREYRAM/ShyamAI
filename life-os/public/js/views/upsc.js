@@ -86,9 +86,6 @@ export function renderUpscPlannerView(el, ctx, { switchToFocusTab, rerenderStudy
           <h2 style="margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;gap:9px;">
             ${uiIcon('upsc', 20)} <span>UPSC Combined GS + Maths Optional Plan</span>
           </h2>
-          <div class="muted" style="font-size:12.5px;margin-top:4px;">
-            GS Morning 5:00–7:00 AM · Maths Optional 7:30–10:20 AM · GS Afternoon 1:20–3:30 PM · Milestones: Maths 1st Pass (25 May 2028) & Horizon (29 Oct 2028)
-          </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <div class="upsc-mini-stat">

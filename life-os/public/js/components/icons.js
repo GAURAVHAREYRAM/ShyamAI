@@ -123,5 +123,5 @@ export function uiIcon(name, size = 18) {
   const def = ICON_DEFS[name] || ICON_DEFS.blocks;
   const gid = `ico_${name}_${++uidCounter}`;
   const body = def.svg.replaceAll('__G__', gid);
-  return `<span class="ui-icon-chip" style="--ico-size:${size}px;"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${def.grad[0]}"/><stop offset="100%" stop-color="${def.grad[1]}"/></linearGradient></defs>${body}</svg></span>`;
+  return `<span class="ui-icon-chip" data-ico="${name}" style="--ico-size:${size}px;background:linear-gradient(135deg,${def.grad[0]}24,${def.grad[1]}1c);border-color:${def.grad[0]}45;"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${def.grad[0]}"/><stop offset="100%" stop-color="${def.grad[1]}"/></linearGradient></defs>${body}</svg></span>`;
 }

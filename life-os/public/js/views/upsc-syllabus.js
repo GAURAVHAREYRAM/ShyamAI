@@ -96,35 +96,24 @@ export function renderOfficialSyllabusExplorer(containerEl, store, rerender, pre
       <div class="kpi-card">
         <div class="kpi-label">Prelims + Mains GS</div>
         <div class="kpi-value mono">${gsCovered}/${gsAreas.length}</div>
-        <div class="kpi-sub">Drishti IAS Prelims I/II & GS I–IV</div>
+        <div class="kpi-sub">Prelims &amp; GS Papers I–IV</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Maths Optional</div>
         <div class="kpi-value mono">${mathsCovered}/${mathsAreas.length}</div>
-        <div class="kpi-sub">NEXT IAS Paper I (6) & Paper II (7 units)</div>
+        <div class="kpi-sub">Paper I &amp; Paper II</div>
       </div>
-      <div class="kpi-card" style="cursor:pointer;" id="upsc-syl-gaps-kpi" title="Filter to syllabus areas not in timetable PDF">
-        <div class="kpi-label">Not in Timetable PDF</div>
+      <div class="kpi-card" style="cursor:pointer;" id="upsc-syl-gaps-kpi" title="Filter to syllabus areas not in timetable">
+        <div class="kpi-label">Self-Study Areas</div>
         <div class="kpi-value mono" style="color:var(--warning);">${syllabus.unmappedCount}</div>
         <div class="kpi-sub">CSAT, CA, Art, World, IR, Comp Prog</div>
       </div>
     </div>
 
-    <!-- Honest Gap Callout -->
-    <div class="callout" style="margin-bottom:14px;">
-      <div style="flex-shrink:0;">${uiIcon('exams', 20)}</div>
-      <div style="flex:1;min-width:0;">
-        <strong>Complete Official UPSC CSE Syllabus (Prelims + Mains GS I–IV + Maths Optional I &amp; II)</strong>
-        <div class="muted" style="font-size:12.5px;margin-top:2px;">
-          Linked areas automatically show your day-wise timetable progress. Areas tagged <span class="tag tag-orange">Not in PDF Plan</span> (such as Current Affairs, CSAT, Art &amp; Culture, World History, IR, and Maths Computer Programming) need dedicated self-study blocks.
-        </div>
-      </div>
-    </div>
-
-    <!-- Collapsible Strategy Notes from Drishti IAS PDF (pp. 16–18) -->
+    <!-- Collapsible Strategy Notes -->
     <details class="card upsc-syl-strategy" style="margin-bottom:14px;">
       <summary style="cursor:pointer;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;">
-        <span>📌 Prelims &amp; Mains Preparation Strategy Reference (from Syllabus PDF)</span>
+        <span>📌 Prelims &amp; Mains Strategy Reference</span>
         <span class="tag tag-blue">Tap to expand</span>
       </summary>
       <div class="dashboard-grid" style="margin-top:12px;">
@@ -192,7 +181,6 @@ export function renderOfficialSyllabusExplorer(containerEl, store, rerender, pre
                       <div style="min-width:0;">
                         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                           <h3 class="section-title" style="margin:0;">${escapeHtml(paperKey)}</h3>
-                          ${pMeta.source ? `<span class="tag">${escapeHtml(pMeta.source)}</span>` : ''}
                         </div>
                         ${pMeta.subtitle ? `<div class="muted" style="font-size:12px;margin-top:3px;">${escapeHtml(pMeta.subtitle)}</div>` : ''}
                       </div>
