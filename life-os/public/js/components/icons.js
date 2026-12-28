@@ -89,6 +89,31 @@ const ICON_DEFS = {
       <circle cx="12" cy="12" r="8.5" fill="url(#__G__)" opacity="0.2" stroke="url(#__G__)" stroke-width="1.9"/>
       <path d="M12 7.5V12l3.2 2" stroke="url(#__G__)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     `
+  },
+  upsc: {
+    grad: ['#6366f1', '#10b981'],
+    svg: `
+      <path d="M12 3L3 7.5l9 4.5 9-4.5L12 3Z" fill="url(#__G__)" opacity="0.28" stroke="url(#__G__)" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M5.5 10.5v5.5c0 1.6 2.9 3 6.5 3s6.5-1.4 6.5-3v-5.5" fill="none" stroke="url(#__G__)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20.5 8.5v5.5" stroke="url(#__G__)" stroke-width="1.9" stroke-linecap="round"/>
+    `
+  },
+  forecast: {
+    grad: ['#06b6d4', '#8b5cf6'],
+    svg: `
+      <path d="M3.5 17.5l5-5 4 3.5 7.5-8.5" fill="none" stroke="url(#__G__)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M15.5 7.5H20V12" fill="none" stroke="url(#__G__)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="8.5" cy="12.5" r="1.6" fill="url(#__G__)"/>
+      <circle cx="12.5" cy="16" r="1.6" fill="url(#__G__)"/>
+    `
+  },
+  carryover: {
+    grad: ['#f59e0b', '#ec4899'],
+    svg: `
+      <path d="M4 12a8 8 0 0 1 13.6-5.7L20 8.5" fill="none" stroke="url(#__G__)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 4.5v4h-4" fill="none" stroke="url(#__G__)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 12a8 8 0 0 1-13.6 5.7L4 15.5" fill="none" stroke="url(#__G__)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    `
   }
 };
 

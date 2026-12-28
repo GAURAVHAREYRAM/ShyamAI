@@ -2273,6 +2273,213 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
 }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+/* ==========================================================================
+   UPSC COMBINED PLANNER (LIQUID GLASS STYLES)
+   ========================================================================== */
+
+.upsc-mini-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--glass-border);
+  min-width: 78px;
+}
+:root[data-theme="dark"] .upsc-mini-stat {
+  background: rgba(15, 20, 38, 0.52);
+}
+.upsc-mini-stat span { font-size: 10.5px; font-weight: 600; }
+.upsc-mini-stat strong { font-size: 16px; font-weight: 800; }
+
+.upsc-next-action {
+  align-items: center;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(16, 185, 129, 0.12));
+  border-color: rgba(99, 102, 241, 0.34);
+}
+.upsc-confirm-banner {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--glass-bg));
+}
+.upsc-confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--glass-border);
+}
+:root[data-theme="dark"] .upsc-confirm-row {
+  background: rgba(12, 16, 32, 0.48);
+}
+
+.upsc-window-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upsc-window-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+.upsc-attention-border {
+  border-color: rgba(245, 158, 11, 0.48) !important;
+}
+.upsc-note-strip {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  color: var(--text-primary);
+}
+.upsc-progress-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.upsc-half-marker {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--text-secondary);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.upsc-inline-editor {
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+:root[data-theme="dark"] .upsc-inline-editor {
+  background: rgba(10, 14, 28, 0.55);
+}
+
+.upsc-topic-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid var(--glass-border);
+}
+:root[data-theme="dark"] .upsc-topic-meta-grid {
+  background: rgba(12, 16, 32, 0.44);
+}
+.upsc-topic-meta-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.upsc-topic-meta-grid span { font-size: 10.5px; font-weight: 600; }
+.upsc-topic-meta-grid strong { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+
+.upsc-stages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.upsc-stage-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.38);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: all 0.14s ease;
+}
+:root[data-theme="dark"] .upsc-stage-pill {
+  background: rgba(15, 20, 36, 0.45);
+}
+.upsc-stage-pill:hover { border-color: var(--accent); color: var(--text-primary); }
+.upsc-stage-pill.done {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.16));
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--success);
+}
+
+.upsc-focus-banner {
+  width: 100%;
+  max-width: 620px;
+  text-align: left;
+  padding: 12px 15px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.12));
+  border: 1px solid rgba(99, 102, 241, 0.35);
+}
+
+.upsc-home-next-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.13), rgba(16, 185, 129, 0.11));
+  border: 1px solid var(--glass-border);
+  margin-bottom: 12px;
+}
+.upsc-home-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.upsc-home-slot {
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--glass-border);
+  min-width: 0;
+}
+:root[data-theme="dark"] .upsc-home-slot {
+  background: rgba(12, 16, 32, 0.46);
+}
+.upsc-home-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.upsc-home-metrics > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+:root[data-theme="dark"] .upsc-home-metrics > div {
+  background: rgba(12, 16, 32, 0.42);
+}
+.upsc-home-metrics span { font-size: 10px; font-weight: 600; }
+.upsc-home-metrics strong { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
 .mobile-bottom-nav { display: none; }
 
 /* ==========================================================================
@@ -2517,6 +2724,15 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
   }
 
   /* Mobile Bottom Nav */
+  .upsc-home-slots-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .upsc-home-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .upsc-topic-meta-grid, .upsc-stages-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .mobile-bottom-nav {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

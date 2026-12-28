@@ -171,6 +171,73 @@ rules_version = '2';
 //       - notes: string (optional, 0..3000 chars)
 //       - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
 //
+// 12. Collection: users/{userId}/upscRecords/{recordId}
+//     Document ID: recordId (must equal data.id)
+//     UPSC Combined GS + Mathematics Optional tracker records (discriminated union on `kind`)
+//     Common Fields:
+//       - id: string (required, == recordId, immutable on update, 1..100 chars)
+//       - kind: string (required, immutable on update, enum: 'meta' | 'session' | 'topic' | 'syllabus')
+//       - updatedAt: int (>= 0) | string (<= 40 chars) | timestamp (optional)
+//     Meta Fields (kind == 'meta'):
+//       - sourceFile: string (optional, 0..200 chars)
+//       - timezone: string (optional, 0..60 chars)
+//       - planVersion: string (optional, 0..40 chars)
+//       - imported: bool (optional)
+//       - importedAt: int (>= 0) | string (<= 40 chars) (optional)
+//       - lastImportedAt: int (>= 0) | string (<= 40 chars) (optional)
+//       - importCount: int (optional, 0..10000)
+//     Session Fields (kind == 'session'):
+//       - baseId: string (optional, 0..100 chars)
+//       - date: string (optional, 0..20 chars)
+//       - originalDate: string (optional, 0..20 chars)
+//       - slot: string (optional, 0..20 chars, enum: 'gs_am' | 'maths' | 'gs_pm')
+//       - stream: string (optional, 0..20 chars, enum: 'GS' | 'Maths')
+//       - startTime: string (optional, 0..10 chars)
+//       - endTime: string (optional, 0..10 chars)
+//       - subject: string (optional, 0..120 chars)
+//       - topic: string (optional, 0..300 chars)
+//       - lectureRef: string (optional, 0..120 chars)
+//       - partTag: string (optional, 0..40 chars)
+//       - activityType: string (optional, 0..40 chars)
+//       - plannedMinutes: number (optional, 0..1440)
+//       - plannedWork: string (optional, 0..2000 chars)
+//       - actualMinutes: number (optional, 0..1440)
+//       - status: string (optional, 0..30 chars, enum: 'not_started' | 'in_progress' | 'partial' | 'completed' | 'missed' | 'rescheduled')
+//       - flaggedAttention: bool (optional)
+//       - isCarryover: bool (optional)
+//       - carryoverMinutes: number (optional, 0..1440)
+//       - carriedToId: string (optional, 0..100 chars)
+//       - carriedFromDate: string (optional, 0..20 chars)
+//       - confirmedAt: number (optional, 0..9999999999999)
+//       - completedAt: string (optional, 0..20 chars)
+//       - notes: string (optional, 0..3000 chars)
+//       - questionsSolved: int (optional, 0..5000)
+//       - questionsCorrect: int (optional, 0..5000)
+//       - mistakes: string (optional, 0..3000 chars)
+//     Topic Fields (kind == 'topic'):
+//       - topicKey: string (optional, 0..160 chars)
+//       - stream: string (optional, 0..20 chars)
+//       - name: string (optional, 0..160 chars)
+//       - firstPassDone: bool (optional)
+//       - firstPassDate: string (optional, 0..20 chars)
+//       - practiceDone: bool (optional)
+//       - pyqsAttempted: int (optional, 0..50000)
+//       - pyqsCorrect: int (optional, 0..50000)
+//       - revisionDone: bool (optional)
+//       - revisions: list (optional, max 200 items)
+//       - nextRevisionDate: string (optional, 0..20 chars)
+//       - examReady: bool (optional)
+//       - confidence: string (optional, 0..20 chars, enum: 'low' | 'medium' | 'high')
+//       - requirements: map (optional, max 20 entries)
+//       - history: list (optional, max 300 items)
+//       - notes: string (optional, 0..3000 chars)
+//     Syllabus Fields (kind == 'syllabus'):
+//       - paper: string (optional, 0..80 chars)
+//       - area: string (optional, 0..200 chars)
+//       - covered: bool (optional)
+//       - status: string (optional, 0..30 chars, enum: 'not_started' | 'in_progress' | 'covered' | 'revised')
+//       - notes: string (optional, 0..2000 chars)
+//
 // Note on subcollection writes:
 // Subcollections under users/{userId}/* do not require exists() on the parent
 // users/{userId} document so first-time parallel cloud syncs succeed before
@@ -300,6 +367,13 @@ service cloud.firestore {
         (data.updatedAt is int && data.updatedAt >= 0) ||
         (data.updatedAt is string && data.updatedAt.size() <= 40) ||
         (data.updatedAt is timestamp);
+    }
+
+    // Validate optional epoch int (>= 0) or bounded ISO string (<= 40 chars)
+    function isValidOptionalEpochOrString(data, field) {
+      return !(field in data) ||
+        (data[field] is int && data[field] >= 0) ||
+        (data[field] is string && data[field].size() <= 40);
     }
 
     // ===============================================================
@@ -545,6 +619,129 @@ service cloud.firestore {
         isValidUpdatedAt(data);
     }
 
+    // 12a. UPSC Record — meta variant validator
+    function isValidUpscMeta(data) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'updatedAt',
+          'sourceFile', 'timezone', 'planVersion',
+          'imported', 'importedAt', 'lastImportedAt', 'importCount'
+        ]) &&
+        isValidOptionalString(data, 'sourceFile', 0, 200) &&
+        isValidOptionalString(data, 'timezone', 0, 60) &&
+        isValidOptionalString(data, 'planVersion', 0, 40) &&
+        isValidOptionalBool(data, 'imported') &&
+        isValidOptionalEpochOrString(data, 'importedAt') &&
+        isValidOptionalEpochOrString(data, 'lastImportedAt') &&
+        isValidOptionalInt(data, 'importCount', 0, 10000);
+    }
+
+    // 12b. UPSC Record — session variant validator
+    function isValidUpscSession(data) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'updatedAt',
+          'baseId', 'date', 'originalDate', 'slot', 'stream',
+          'startTime', 'endTime', 'subject', 'topic', 'lectureRef',
+          'partTag', 'activityType', 'plannedMinutes', 'plannedWork',
+          'actualMinutes', 'status', 'flaggedAttention', 'isCarryover',
+          'carryoverMinutes', 'carriedToId', 'carriedFromDate',
+          'confirmedAt', 'completedAt', 'notes',
+          'questionsSolved', 'questionsCorrect', 'mistakes'
+        ]) &&
+        isValidOptionalString(data, 'baseId', 0, 100) &&
+        isValidOptionalString(data, 'date', 0, 20) &&
+        isValidOptionalString(data, 'originalDate', 0, 20) &&
+        (!('slot' in data) ||
+          (isValidString(data.slot, 0, 20) &&
+           data.slot in ['gs_am', 'maths', 'gs_pm'])) &&
+        (!('stream' in data) ||
+          (isValidString(data.stream, 0, 20) &&
+           data.stream in ['GS', 'Maths'])) &&
+        isValidOptionalString(data, 'startTime', 0, 10) &&
+        isValidOptionalString(data, 'endTime', 0, 10) &&
+        isValidOptionalString(data, 'subject', 0, 120) &&
+        isValidOptionalString(data, 'topic', 0, 300) &&
+        isValidOptionalString(data, 'lectureRef', 0, 120) &&
+        isValidOptionalString(data, 'partTag', 0, 40) &&
+        isValidOptionalString(data, 'activityType', 0, 40) &&
+        isValidOptionalNumber(data, 'plannedMinutes', 0, 1440) &&
+        isValidOptionalString(data, 'plannedWork', 0, 2000) &&
+        isValidOptionalNumber(data, 'actualMinutes', 0, 1440) &&
+        (!('status' in data) ||
+          (isValidString(data.status, 0, 30) &&
+           data.status in ['not_started', 'in_progress', 'partial', 'completed', 'missed', 'rescheduled'])) &&
+        isValidOptionalBool(data, 'flaggedAttention') &&
+        isValidOptionalBool(data, 'isCarryover') &&
+        isValidOptionalNumber(data, 'carryoverMinutes', 0, 1440) &&
+        isValidOptionalString(data, 'carriedToId', 0, 100) &&
+        isValidOptionalString(data, 'carriedFromDate', 0, 20) &&
+        isValidOptionalNumber(data, 'confirmedAt', 0, 9999999999999) &&
+        isValidOptionalString(data, 'completedAt', 0, 20) &&
+        isValidOptionalString(data, 'notes', 0, 3000) &&
+        isValidOptionalInt(data, 'questionsSolved', 0, 5000) &&
+        isValidOptionalInt(data, 'questionsCorrect', 0, 5000) &&
+        isValidOptionalString(data, 'mistakes', 0, 3000);
+    }
+
+    // 12c. UPSC Record — topic variant validator
+    function isValidUpscTopic(data) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'updatedAt',
+          'topicKey', 'stream', 'name',
+          'firstPassDone', 'firstPassDate', 'practiceDone',
+          'pyqsAttempted', 'pyqsCorrect', 'revisionDone',
+          'revisions', 'nextRevisionDate', 'examReady',
+          'confidence', 'requirements', 'history', 'notes'
+        ]) &&
+        isValidOptionalString(data, 'topicKey', 0, 160) &&
+        isValidOptionalString(data, 'stream', 0, 20) &&
+        isValidOptionalString(data, 'name', 0, 160) &&
+        isValidOptionalBool(data, 'firstPassDone') &&
+        isValidOptionalString(data, 'firstPassDate', 0, 20) &&
+        isValidOptionalBool(data, 'practiceDone') &&
+        isValidOptionalInt(data, 'pyqsAttempted', 0, 50000) &&
+        isValidOptionalInt(data, 'pyqsCorrect', 0, 50000) &&
+        isValidOptionalBool(data, 'revisionDone') &&
+        isValidOptionalList(data, 'revisions', 200) &&
+        isValidOptionalString(data, 'nextRevisionDate', 0, 20) &&
+        isValidOptionalBool(data, 'examReady') &&
+        (!('confidence' in data) ||
+          (isValidString(data.confidence, 0, 20) &&
+           data.confidence in ['low', 'medium', 'high'])) &&
+        isValidOptionalMap(data, 'requirements', 20) &&
+        isValidOptionalList(data, 'history', 300) &&
+        isValidOptionalString(data, 'notes', 0, 3000);
+    }
+
+    // 12d. UPSC Record — syllabus variant validator
+    function isValidUpscSyllabus(data) {
+      return hasOnlyAllowedFields([
+          'id', 'kind', 'updatedAt',
+          'paper', 'area', 'covered', 'status', 'notes'
+        ]) &&
+        isValidOptionalString(data, 'paper', 0, 80) &&
+        isValidOptionalString(data, 'area', 0, 200) &&
+        isValidOptionalBool(data, 'covered') &&
+        (!('status' in data) ||
+          (isValidString(data.status, 0, 30) &&
+           data.status in ['not_started', 'in_progress', 'covered', 'revised'])) &&
+        isValidOptionalString(data, 'notes', 0, 2000);
+    }
+
+    // 12. UPSC Combined GS + Mathematics Optional records validator (discriminated union)
+    function isValidUpscRecord(data, recordId) {
+      return hasRequiredFields(['id', 'kind']) &&
+        isValidString(data.id, 1, 100) &&
+        data.id == recordId &&
+        data.kind is string &&
+        isValidUpdatedAt(data) &&
+        (
+          (data.kind == 'meta' && isValidUpscMeta(data)) ||
+          (data.kind == 'session' && isValidUpscSession(data)) ||
+          (data.kind == 'topic' && isValidUpscTopic(data)) ||
+          (data.kind == 'syllabus' && isValidUpscSyllabus(data))
+        );
+    }
+
     // ===============================================================
     // Collection Rules — Strictly Private Owner-Scoped Access
     // ===============================================================
@@ -653,6 +850,16 @@ service cloud.firestore {
         allow update: if isOwner(userId) &&
           areImmutableFieldsUnchanged(['id', 'kind']) &&
           isValidStudyItem(request.resource.data, itemId);
+        allow delete: if isOwner(userId);
+      }
+
+      // UPSC Combined GS + Mathematics Optional records (meta, sessions, topics, syllabus)
+      match /upscRecords/{recordId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidUpscRecord(request.resource.data, recordId);
+        allow update: if isOwner(userId) &&
+          areImmutableFieldsUnchanged(['id', 'kind']) &&
+          isValidUpscRecord(request.resource.data, recordId);
         allow delete: if isOwner(userId);
       }
     }

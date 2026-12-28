@@ -14,6 +14,14 @@ import {
   timeToMinutes,
   computeWorkoutStreak
 } from '../utils.js';
+import { uiIcon } from '../components/icons.js';
+import {
+  ensureUpscPlanImported,
+  computeUpscDashboardSummary,
+  formatShortDate
+} from '../upsc-engine.js';
+import { setActiveStudyTab } from './study.js';
+import { startFocusForUpscSession } from './study-modules.js';
 
 function miniRingDash(radius, pct) {
   const c = 2 * Math.PI * radius;
@@ -101,6 +109,35 @@ export function renderHomeView(container, ctx) {
     month: 'long',
     day: 'numeric'
   });
+
+  // UPSC Combined GS + Maths Summary for Main Dashboard
+  ensureUpscPlanImported(store);
+  const upsc = computeUpscDashboardSummary(store);
+  const gsTopics = upsc.topics.filter((t) => t.stream === 'GS' && t.name !== 'GS Consolidation');
+  const mathTopics = upsc.topics.filter((t) => t.stream === 'Maths' && t.name !== 'Maths Consolidation');
+  const gsAvgPct = gsTopics.length ? Math.round(gsTopics.reduce((s, t) => s + t.planPct, 0) / gsTopics.length) : 0;
+  const mathAvgPct = mathTopics.length ? Math.round(mathTopics.reduce((s, t) => s + t.planPct, 0) / mathTopics.length) : 0;
+
+  const homeWindowRow = (label, timeRange, items) => {
+    const first = items[0];
+    return `
+      <div class="upsc-home-slot">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+          <span class="tag tag-purple mono" style="font-size:10.5px;">${escapeHtml(timeRange)}</span>
+          <span class="muted" style="font-size:11px;font-weight:700;">${escapeHtml(label)}</span>
+        </div>
+        <div style="font-size:13px;font-weight:700;line-height:1.3;">
+          ${first ? `${escapeHtml(first.subject)}: ${escapeHtml(first.lectureRef || first.topic)}` : 'No item scheduled'}
+        </div>
+        ${
+          first?.partTag
+            ? `<div class="muted mono" style="font-size:11px;margin-top:2px;">${escapeHtml(first.partTag)} · ${first.actualMinutes}/${first.plannedMinutes}m</div>`
+            : first
+            ? `<div class="muted mono" style="font-size:11px;margin-top:2px;">${first.actualMinutes}/${first.plannedMinutes}m</div>`
+            : ''
+        }
+      </div>`;
+  };
 
   container.innerHTML = `
     <div class="page-wrap">
@@ -240,6 +277,64 @@ export function renderHomeView(container, ctx) {
           </div>
         </button>
       </div>
+
+      <!-- UPSC Combined Planner Summary on Main Gaurav OS Dashboard -->
+      <section class="card upsc-home-summary" style="margin-top:22px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+            ${uiIcon('upsc', 19)}
+            <h2 class="section-title" style="font-size:17px;">UPSC Planner Summary</h2>
+            <span class="tag tag-${upsc.overallTag}">${escapeHtml(upsc.overallStatus)}</span>
+            ${
+              upsc.isBeforeStart
+                ? `<span class="tag tag-blue mono">Starts 20 Jan 2027 (in ${upsc.daysUntilStart}d)</span>`
+                : `<span class="tag mono">${escapeHtml(formatShortDate(upsc.activeDate))} (IST)</span>`
+            }
+          </div>
+          <button class="btn btn-secondary btn-sm" id="home-open-upsc-plan">Open UPSC Plan →</button>
+        </div>
+
+        <!-- What Should I Do Next? + Start Button -->
+        <div class="upsc-home-next-bar">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">What should I do next?</div>
+            <div style="font-size:14px;font-weight:700;margin-top:2px;">${escapeHtml(upsc.nextAction.title)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="home-upsc-start-next">${escapeHtml(upsc.nextAction.buttonLabel)}</button>
+        </div>
+
+        <!-- Today's 3 Study Windows -->
+        <div class="upsc-home-slots-grid">
+          ${homeWindowRow('GS Morning', '5:00–7:00 AM', upsc.todayPlan.gs_am)}
+          ${homeWindowRow('Maths Optional', '7:30–10:20 AM', upsc.todayPlan.maths)}
+          ${homeWindowRow('GS Afternoon', '1:20–3:30 PM', upsc.todayPlan.gs_pm)}
+        </div>
+
+        <!-- Status Counts + Forecast Milestones -->
+        <div class="upsc-home-metrics">
+          <div><span class="muted">Completed</span><strong class="mono">${upsc.counts.completed}</strong></div>
+          <div><span class="muted">Partial</span><strong class="mono">${upsc.counts.partial}</strong></div>
+          <div><span class="muted">Missed (Due)</span><strong class="mono">${upsc.counts.missed}</strong></div>
+          <div><span class="muted">Carried Over</span><strong class="mono">${upsc.counts.carriedOver}</strong></div>
+          <div><span class="muted">Revisions Due</span><strong class="mono">${upsc.counts.revisionsDue}</strong></div>
+          <div><span class="muted">GS / Maths Plan</span><strong class="mono">${gsAvgPct}% / ${mathAvgPct}%</strong></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-hairline);font-size:12px;">
+          <div>
+            <span class="muted">Maths 1st Pass:</span>
+            <strong class="mono">25 May 2028</strong>
+            <span class="muted">· Projected:</span>
+            <strong class="mono">${upsc.forecasts.mathsFirstPass.hasEnoughData ? escapeHtml(formatShortDate(upsc.forecasts.mathsFirstPass.projectedFinish)) : 'Not enough data yet'}</strong>
+          </div>
+          <div>
+            <span class="muted">Combined Horizon:</span>
+            <strong class="mono">29 Oct 2028</strong>
+            <span class="muted">· Official UPSC:</span>
+            <strong class="mono">${upsc.syllabus.coveragePct}%</strong>
+          </div>
+        </div>
+      </section>
     </div>
   `;
 
@@ -249,5 +344,24 @@ export function renderHomeView(container, ctx) {
 
   container.querySelector('#launch-life-os')?.addEventListener('click', () => {
     navigate('workouts');
+  });
+
+  container.querySelector('#home-open-upsc-plan')?.addEventListener('click', () => {
+    setActiveStudyTab('upsc', 'schedule');
+    navigate('study');
+  });
+
+  container.querySelector('#home-upsc-start-next')?.addEventListener('click', () => {
+    if (upsc.nextAction.actionType === 'start_focus' && upsc.nextSession) {
+      startFocusForUpscSession(upsc.nextSession);
+      setActiveStudyTab('focus');
+      navigate('study');
+    } else if (upsc.nextAction.actionType === 'open_topics') {
+      setActiveStudyTab('upsc', 'topics');
+      navigate('study');
+    } else {
+      setActiveStudyTab('upsc', 'schedule', upsc.activeDate);
+      navigate('study');
+    }
   });
 }

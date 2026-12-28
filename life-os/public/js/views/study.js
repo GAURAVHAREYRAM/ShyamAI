@@ -25,12 +25,18 @@ import {
   renderExamsTab,
   renderWeeklyReportTab
 } from './study-modules.js';
+import { renderUpscPlannerView, jumpToUpscSubTab } from './upsc.js';
 import { uiIcon } from '../components/icons.js';
 
 const MISSED_REASONS = ['📱 Phone', '😴 Tired', '🌀 Overwhelmed', '🏠 Busy'];
 
-let activeStudyTab = 'blocks'; // 'blocks' | 'focus' | 'syllabus' | 'exams' | 'report'
+let activeStudyTab = 'upsc'; // 'upsc' | 'blocks' | 'focus' | 'syllabus' | 'exams' | 'report'
 let weekOffset = 0;
+
+export function setActiveStudyTab(tab, upscSubTab = '', upscDate = '') {
+  if (tab) activeStudyTab = tab;
+  if (upscSubTab || upscDate) jumpToUpscSubTab(upscSubTab, upscDate);
+}
 
 function getMondayOfWeek(referenceIso, offsetWeeks = 0) {
   const [y, m, d] = referenceIso.split('-').map(Number);
@@ -164,6 +170,7 @@ export function renderStudyView(container, ctx) {
 
           <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
             <div class="tabs">
+              <button class="tab-btn ${activeStudyTab === 'upsc' ? 'active' : ''}" data-stab="upsc">${uiIcon('upsc', 16)}<span>UPSC Plan</span></button>
               <button class="tab-btn ${activeStudyTab === 'blocks' ? 'active' : ''}" data-stab="blocks">${uiIcon('blocks', 16)}<span>Blocks</span></button>
               <button class="tab-btn ${activeStudyTab === 'focus' ? 'active' : ''}" data-stab="focus">${uiIcon('focus', 16)}<span>Focus</span></button>
               <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Syllabus${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
@@ -220,7 +227,15 @@ export function renderStudyView(container, ctx) {
   const body = container.querySelector('#study-tab-content');
   const rerender = () => renderStudyView(container, ctx);
 
-  if (activeStudyTab === 'blocks') {
+  if (activeStudyTab === 'upsc') {
+    renderUpscPlannerView(body, ctx, {
+      switchToFocusTab: () => {
+        activeStudyTab = 'focus';
+        rerender();
+      },
+      rerenderStudy: rerender
+    });
+  } else if (activeStudyTab === 'blocks') {
     renderDailyBlocksTab(body, { blocks, curStats, prevStats, selectedMonday, today }, ctx, rerender);
   } else if (activeStudyTab === 'focus') {
     renderFocusTimerTab(body, ctx, rerender);

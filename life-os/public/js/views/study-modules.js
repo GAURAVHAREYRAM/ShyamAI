@@ -19,14 +19,24 @@ import {
   showToast
 } from '../utils.js';
 import { uiIcon } from '../components/icons.js';
+import {
+  getAllMergedSessions,
+  logFocusTimeToUpscSession,
+  carryForwardSession,
+  formatShortDate
+} from '../upsc-engine.js';
 
 // Persistent in-memory Focus Timer state so ticking survives re-renders cleanly
 export const focusTimer = {
   blockId: '',
+  upscSessionId: '',
+  upscLabel: '',
+  upscPlannedMin: 0,
   mode: '50/10 Deep',
   totalSeconds: 50 * 60,
   remainingSeconds: 50 * 60,
   running: false,
+  hasStarted: false,
   intervalId: null
 };
 
@@ -57,11 +67,31 @@ function playFocusChime() {
 
 export function startFocusForBlock(blockId, minutes = 50, mode = '50/10 Deep') {
   stopFocusInterval();
+  focusTimer.upscSessionId = '';
+  focusTimer.upscLabel = '';
+  focusTimer.upscPlannedMin = 0;
   focusTimer.blockId = blockId || '';
   focusTimer.mode = mode;
   focusTimer.totalSeconds = minutes * 60;
   focusTimer.remainingSeconds = minutes * 60;
   focusTimer.running = false;
+  focusTimer.hasStarted = false;
+}
+
+export function startFocusForUpscSession(session) {
+  if (!session) return;
+  stopFocusInterval();
+  const remainingPlan = Math.max(15, (Number(session.plannedMinutes) || 120) - (Number(session.actualMinutes) || 0));
+  const timerMins = Math.min(180, remainingPlan);
+  focusTimer.upscSessionId = session.id;
+  focusTimer.upscLabel = `${session.subject}: ${session.lectureRef || session.topic}`;
+  focusTimer.upscPlannedMin = Number(session.plannedMinutes) || 120;
+  focusTimer.blockId = '';
+  focusTimer.mode = `${session.slotLabel || session.stream} (${timerMins}m)`;
+  focusTimer.totalSeconds = timerMins * 60;
+  focusTimer.remainingSeconds = timerMins * 60;
+  focusTimer.running = false;
+  focusTimer.hasStarted = false;
 }
 
 function stopFocusInterval() {
@@ -72,11 +102,56 @@ function stopFocusInterval() {
   focusTimer.running = false;
 }
 
-function logFocusSession(store, minutesOverride = null) {
+function getTimerElapsedMinutes(fallbackFull = false) {
+  const elapsedSec = Math.max(0, focusTimer.totalSeconds - focusTimer.remainingSeconds);
+  if (elapsedSec >= 30) return Math.max(1, Math.round(elapsedSec / 60));
+  return fallbackFull ? Math.round(focusTimer.totalSeconds / 60) : 0;
+}
+
+function logFocusSession(store, minutesOverride = null, { markUpscCompleted = true, markUpscPartial = false, offerCarryover = false } = {}) {
   const today = toISODate();
   const elapsedMin =
-    minutesOverride ??
-    Math.max(1, Math.round((focusTimer.totalSeconds - focusTimer.remainingSeconds) / 60) || Math.round(focusTimer.totalSeconds / 60));
+    minutesOverride !== null
+      ? Math.max(0, Math.round(Number(minutesOverride) || 0))
+      : Math.max(1, getTimerElapsedMinutes(true));
+
+  // If bound to a UPSC Plan session, save directly to upscRecords (never auto-completes at 50%!)
+  if (focusTimer.upscSessionId) {
+    const updated = logFocusTimeToUpscSession(store, focusTimer.upscSessionId, elapsedMin, {
+      markCompleted: markUpscCompleted,
+      markPartial: markUpscPartial
+    });
+    if (elapsedMin > 0) {
+      store.upsert('studyItems', {
+        id: uid('ses'),
+        kind: 'session',
+        date: today,
+        blockId: '',
+        title: `UPSC · ${focusTimer.upscLabel || 'Study Session'}`,
+        minutes: Math.min(1440, elapsedMin),
+        mode: markUpscPartial ? 'UPSC Partial' : 'UPSC Focus'
+      });
+    }
+    if (updated && offerCarryover && markUpscPartial && !updated.carriedToId) {
+      const rem = Math.max(0, updated.plannedMinutes - updated.actualMinutes);
+      if (rem > 0) {
+        const res = carryForwardSession(store, updated, { mode: 'partial', actualMinutes: updated.actualMinutes });
+        showToast(
+          `Logged ${elapsedMin}m partial time (${updated.actualMinutes}/${updated.plannedMinutes}m). ${res.carried ? `Carried ${res.remainingMin}m forward.` : ''}`,
+          4000
+        );
+        return updated;
+      }
+    }
+    showToast(
+      markUpscCompleted
+        ? `Saved ${elapsedMin}m and marked UPSC session Completed ✓`
+        : `Logged ${elapsedMin}m partial time to UPSC session (total ${updated?.actualMinutes || elapsedMin}m)`,
+      3500
+    );
+    return updated;
+  }
+
   const linkedBlock = (store.state.studyBlocks || []).find((b) => b.id === focusTimer.blockId);
 
   store.upsert('studyItems', {
@@ -150,26 +225,58 @@ export function renderFocusTimerTab(el, ctx, rerender) {
     })
     .join('');
 
+  const activeUpscSession = focusTimer.upscSessionId
+    ? getAllMergedSessions(store).find((s) => s.id === focusTimer.upscSessionId) || null
+    : null;
+  const elapsedMinLive = getTimerElapsedMinutes(false);
+  const upscProjectedTotalMin = activeUpscSession
+    ? (Number(activeUpscSession.actualMinutes) || 0) + elapsedMinLive
+    : 0;
+  const upscThresholdMin = activeUpscSession
+    ? Math.ceil((Number(activeUpscSession.plannedMinutes) || 120) * 0.5)
+    : 0;
+  const upscReachedHalf = Boolean(activeUpscSession && upscProjectedTotalMin >= upscThresholdMin);
+
   el.innerHTML = `
     <div class="focus-timer-stage">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;">
-        <select id="focus-block-select" class="select" style="max-width:290px;">
-          ${blocks
-            .map(
-              (b) =>
-                `<option value="${escapeHtml(b.id)}" ${focusTimer.blockId === b.id ? 'selected' : ''}>${escapeHtml(b.title)} (${escapeHtml(formatTime12h(b.startTime))})</option>`
-            )
-            .join('')}
-          <option value="" ${!focusTimer.blockId ? 'selected' : ''}>Free Focus Session</option>
-        </select>
-      </div>
+      ${
+        activeUpscSession
+          ? `
+            <div class="upsc-focus-banner">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="tag tag-purple">UPSC Session Linked · ${escapeHtml(formatShortDate(activeUpscSession.date))} (${escapeHtml(activeUpscSession.slotLabel || activeUpscSession.stream)})</span>
+                <button class="btn btn-ghost btn-sm" id="focus-clear-upsc" style="padding:2px 8px;font-size:11px;">Switch to Regular Block</button>
+              </div>
+              <div style="font-size:15px;font-weight:800;">${escapeHtml(activeUpscSession.subject)} — ${escapeHtml(activeUpscSession.lectureRef || activeUpscSession.topic)}</div>
+              <div class="muted mono" style="font-size:11.5px;margin-top:2px;">
+                Previously logged: ${activeUpscSession.actualMinutes || 0} / ${activeUpscSession.plannedMinutes} min · 50% threshold: ${upscThresholdMin}m (warning/carryover point only — confirm Finish to complete)
+              </div>
+              ${
+                upscReachedHalf
+                  ? `<div style="margin-top:6px;"><span class="tag tag-blue">50% threshold reached (${upscProjectedTotalMin}m) — continue or click Finish when work is done</span></div>`
+                  : ''
+              }
+            </div>`
+          : `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;">
+              <select id="focus-block-select" class="select" style="max-width:290px;">
+                ${blocks
+                  .map(
+                    (b) =>
+                      `<option value="${escapeHtml(b.id)}" ${focusTimer.blockId === b.id ? 'selected' : ''}>${escapeHtml(b.title)} (${escapeHtml(formatTime12h(b.startTime))})</option>`
+                  )
+                  .join('')}
+                <option value="" ${!focusTimer.blockId ? 'selected' : ''}>Free Focus Session</option>
+              </select>
+            </div>`
+      }
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
         ${[
           ['25/5 Pomodoro', 25],
           ['50/10 Deep', 50],
           ['90m Ultra', 90],
-          ['15m Sprint', 15]
+          ['120m GS Block', 120]
         ]
           .map(
             ([lbl, m]) =>
@@ -199,9 +306,10 @@ export function renderFocusTimerTab(el, ctx, rerender) {
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-        <button id="focus-start-pause" class="btn btn-primary">${focusTimer.running ? '⏸ Pause' : '▶ Start Focus'}</button>
+        <button id="focus-start-pause" class="btn btn-primary">${focusTimer.running ? '⏸ Pause' : focusTimer.hasStarted && focusTimer.remainingSeconds < focusTimer.totalSeconds ? '▶ Resume' : '▶ Start Focus'}</button>
         <button id="focus-reset" class="btn btn-secondary">↺ Reset</button>
-        <button id="focus-complete-now" class="btn btn-secondary">✓ Finish & Log Block</button>
+        <button id="focus-log-partial" class="btn btn-secondary">◑ Log Partial Time</button>
+        <button id="focus-complete-now" class="btn btn-primary">✓ Finish & Mark Complete</button>
       </div>
     </div>
 
@@ -249,6 +357,14 @@ export function renderFocusTimerTab(el, ctx, rerender) {
     </div>
   `;
 
+  el.querySelector('#focus-clear-upsc')?.addEventListener('click', () => {
+    stopFocusInterval();
+    focusTimer.upscSessionId = '';
+    focusTimer.upscLabel = '';
+    focusTimer.upscPlannedMin = 0;
+    rerender();
+  });
+
   el.querySelector('#focus-block-select')?.addEventListener('change', (e) => {
     focusTimer.blockId = e.target.value;
   });
@@ -260,6 +376,7 @@ export function renderFocusTimerTab(el, ctx, rerender) {
       focusTimer.mode = btn.dataset.presetMode;
       focusTimer.totalSeconds = m * 60;
       focusTimer.remainingSeconds = m * 60;
+      focusTimer.hasStarted = false;
       rerender();
     });
   });
@@ -271,6 +388,7 @@ export function renderFocusTimerTab(el, ctx, rerender) {
       return;
     }
     focusTimer.running = true;
+    focusTimer.hasStarted = true;
     focusTimer.intervalId = setInterval(() => {
       focusTimer.remainingSeconds -= 1;
       const disp = document.getElementById('focus-time-display');
@@ -287,8 +405,16 @@ export function renderFocusTimerTab(el, ctx, rerender) {
       if (focusTimer.remainingSeconds <= 0) {
         stopFocusInterval();
         playFocusChime();
-        logFocusSession(store, Math.round(focusTimer.totalSeconds / 60));
+        if (focusTimer.upscSessionId) {
+          // Do NOT auto-complete UPSC session silently — log time as partial/in_progress and ask user to confirm!
+          const minsDone = Math.round(focusTimer.totalSeconds / 60);
+          logFocusSession(store, minsDone, { markUpscCompleted: false, markUpscPartial: true });
+          showToast(`Timer finished (${minsDone}m saved). Click "Finish & Mark Complete" if you completed the planned work.`, 5000);
+        } else {
+          logFocusSession(store, Math.round(focusTimer.totalSeconds / 60));
+        }
         focusTimer.remainingSeconds = focusTimer.totalSeconds;
+        focusTimer.hasStarted = false;
         rerender();
       }
     }, 1000);
@@ -298,13 +424,35 @@ export function renderFocusTimerTab(el, ctx, rerender) {
   el.querySelector('#focus-reset')?.addEventListener('click', () => {
     stopFocusInterval();
     focusTimer.remainingSeconds = focusTimer.totalSeconds;
+    focusTimer.hasStarted = false;
+    rerender();
+  });
+
+  el.querySelector('#focus-log-partial')?.addEventListener('click', () => {
+    stopFocusInterval();
+    const elapsed = getTimerElapsedMinutes(false);
+    const entered = elapsed > 0
+      ? String(elapsed)
+      : window.prompt('Enter partial minutes studied to log:', '30');
+    if (entered === null) return;
+    const mins = Math.max(1, Math.min(1440, Math.round(Number(entered) || 0)));
+    if (!mins) return;
+    const carry = focusTimer.upscSessionId
+      ? window.confirm(`Logged ${mins} min as Partial. Carry the remaining unfinished work forward safely?`)
+      : false;
+    logFocusSession(store, mins, { markUpscCompleted: false, markUpscPartial: true, offerCarryover: carry });
+    focusTimer.remainingSeconds = focusTimer.totalSeconds;
+    focusTimer.hasStarted = false;
     rerender();
   });
 
   el.querySelector('#focus-complete-now')?.addEventListener('click', () => {
     stopFocusInterval();
-    logFocusSession(store);
+    const elapsed = getTimerElapsedMinutes(false);
+    const minsToSave = elapsed > 0 ? elapsed : Math.round(focusTimer.totalSeconds / 60);
+    logFocusSession(store, minsToSave, { markUpscCompleted: true, markUpscPartial: false });
     focusTimer.remainingSeconds = focusTimer.totalSeconds;
+    focusTimer.hasStarted = false;
     rerender();
   });
 

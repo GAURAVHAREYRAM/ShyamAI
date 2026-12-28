@@ -11,6 +11,7 @@ export const COLLECTIONS = [
   'schedule',
   'studyBlocks',
   'studyItems',
+  'upscRecords',
   'workouts',
   'healthMetrics',
   'tasks',
@@ -368,6 +369,7 @@ export function createSeedState() {
     healthMetrics: [],
     studyBlocks: buildUserStudyBlocks(now),
     studyItems: buildStarterStudyItems(today, now),
+    upscRecords: [],
     schedule: buildUserDailyTimetable(now),
     workouts: buildSharpWorkoutTemplates(now),
     tasks: [],
@@ -424,6 +426,7 @@ class WorkspaceStore {
           ? parsed.studyBlocks
           : seed.studyBlocks,
         studyItems: Array.isArray(parsed.studyItems) ? parsed.studyItems : seed.studyItems,
+        upscRecords: Array.isArray(parsed.upscRecords) ? parsed.upscRecords : [],
         workouts: needsTimetableUpgrade
           ? [...seed.workouts, ...existingLogs]
           : Array.isArray(parsed.workouts)
@@ -542,6 +545,7 @@ class WorkspaceStore {
       schedule: Array.isArray(data.schedule) ? data.schedule : [],
       studyBlocks: Array.isArray(data.studyBlocks) ? data.studyBlocks : [],
       studyItems: Array.isArray(data.studyItems) ? data.studyItems : [],
+      upscRecords: Array.isArray(data.upscRecords) ? data.upscRecords : [],
       workouts: Array.isArray(data.workouts) ? data.workouts : [],
       healthMetrics: Array.isArray(data.healthMetrics) ? data.healthMetrics : [],
       tasks: Array.isArray(data.tasks) ? data.tasks : [],
