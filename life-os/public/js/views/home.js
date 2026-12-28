@@ -172,12 +172,12 @@ export function renderHomeView(container, ctx) {
             <div>
               <h2 class="os-sq-title">Study OS</h2>
               <p class="os-sq-sub">
-                6 daily study blocks, tick discipline, weekly progress & lazy-hour radar.
+                6 daily study blocks with live UPSC GS &amp; Maths topics, Focus timer &amp; progress reports.
               </p>
               ${
                 weakest && weakest.pct < 65
                   ? `<div style="margin-top:8px;">
-                      <span class="tag tag-red">⚠️ Weak: ${escapeHtml(formatTime12h(weakest.startTime))}</span>
+                      <span class="tag tag-yellow">Needs attention: ${escapeHtml(formatTime12h(weakest.startTime))}</span>
                     </div>`
                   : ''
               }
@@ -339,6 +339,7 @@ export function renderHomeView(container, ctx) {
   `;
 
   container.querySelector('#launch-study-os')?.addEventListener('click', () => {
+    setActiveStudyTab('blocks');
     navigate('study');
   });
 
@@ -347,7 +348,7 @@ export function renderHomeView(container, ctx) {
   });
 
   container.querySelector('#home-open-upsc-plan')?.addEventListener('click', () => {
-    setActiveStudyTab('upsc', 'schedule');
+    setActiveStudyTab('blocks', '', upsc.activeDate);
     navigate('study');
   });
 
@@ -360,7 +361,7 @@ export function renderHomeView(container, ctx) {
       setActiveStudyTab('upsc', 'topics');
       navigate('study');
     } else {
-      setActiveStudyTab('upsc', 'schedule', upsc.activeDate);
+      setActiveStudyTab('blocks', '', upsc.activeDate);
       navigate('study');
     }
   });

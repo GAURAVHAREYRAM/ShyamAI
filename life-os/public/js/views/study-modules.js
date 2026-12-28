@@ -115,19 +115,20 @@ function logFocusSession(store, minutesOverride = null, { markUpscCompleted = tr
       ? Math.max(0, Math.round(Number(minutesOverride) || 0))
       : Math.max(1, getTimerElapsedMinutes(true));
 
-  // If bound to a UPSC Plan session, save directly to upscRecords (never auto-completes at 50%!)
+  // If bound to a UPSC Plan session, save directly to upscRecords (which auto-syncs the matching Study Block & Report minutes!)
   if (focusTimer.upscSessionId) {
     const updated = logFocusTimeToUpscSession(store, focusTimer.upscSessionId, elapsedMin, {
       markCompleted: markUpscCompleted,
       markPartial: markUpscPartial
     });
-    if (elapsedMin > 0) {
+    // Only add separate studyItems entry for carryovers (primary UPSC sessions already sync via blklog_ in saveUpscSessionUpdate, preventing double-counting!)
+    if (elapsedMin > 0 && updated?.isCarryover) {
       store.upsert('studyItems', {
         id: uid('ses'),
         kind: 'session',
         date: today,
         blockId: '',
-        title: `UPSC · ${focusTimer.upscLabel || 'Study Session'}`,
+        title: `UPSC Carryover · ${focusTimer.upscLabel || 'Study Session'}`,
         minutes: Math.min(1440, elapsedMin),
         mode: markUpscPartial ? 'UPSC Partial' : 'UPSC Focus'
       });

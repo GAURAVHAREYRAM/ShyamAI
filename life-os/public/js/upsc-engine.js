@@ -22,6 +22,19 @@ export const UPSC_PLAN_START = '2027-01-20';
 export const UPSC_MATHS_FIRST_PASS_MILESTONE = '2028-05-25';
 export const UPSC_PLAN_END = '2028-10-29';
 
+// Direct 1-to-1 mapping between Gaurav OS Study Blocks and the 3 daily UPSC PDF windows
+export const BLOCK_TO_UPSC_SLOT = {
+  std_topic1: 'gs_am',  // 05:00–07:00 AM  (was Topic Ist)
+  std_class1: 'maths',  // 07:30–10:20 AM  (was Class Ist)
+  std_class3: 'gs_pm'   // 13:20–15:30 PM  (was Class IIIrd)
+};
+
+export const UPSC_SLOT_TO_BLOCK = {
+  gs_am: 'std_topic1',
+  maths: 'std_class1',
+  gs_pm: 'std_class3'
+};
+
 export const UPSC_STATUS_META = {
   not_started: { label: 'Not started', tag: 'gray' },
   in_progress: { label: 'In progress', tag: 'blue' },
@@ -356,6 +369,41 @@ export function saveUpscSessionUpdate(store, item, patch = {}) {
   const clean = sanitizeSessionForStore(merged);
   store.upsert('upscRecords', clean);
 
+  // Two-way sync with the matching Study OS Block (Topic Ist / Class Ist / Class IIIrd) & Report minutes
+  // so you NEVER have to tick twice!
+  const linkedBlockId = UPSC_SLOT_TO_BLOCK[clean.slot];
+  if (linkedBlockId && clean.date && !clean.isCarryover) {
+    const block = (store.state.studyBlocks || []).find((b) => b.id === linkedBlockId);
+    if (block) {
+      const completions = { ...(block.completions || {}) };
+      const shouldBeTicked = clean.status === 'completed';
+      const currentlyTicked = Boolean(completions[clean.date]);
+      if (shouldBeTicked && !currentlyTicked) {
+        completions[clean.date] = true;
+        store.upsert('studyBlocks', { ...block, completions });
+      } else if (!shouldBeTicked && currentlyTicked && (clean.status === 'not_started' || clean.status === 'missed')) {
+        delete completions[clean.date];
+        store.upsert('studyBlocks', { ...block, completions });
+      }
+    }
+    // Sync logged minutes to Report's studyItems log (idempotent per day+block)
+    const reportDocId = `blklog_${clean.date}_${linkedBlockId}`;
+    if (clean.actualMinutes > 0) {
+      store.upsert('studyItems', {
+        id: reportDocId,
+        kind: 'session',
+        date: clean.date,
+        blockId: linkedBlockId,
+        title: `${clean.subject}: ${clean.lectureRef || clean.topic}`.slice(0, 200),
+        minutes: Math.min(1440, clean.actualMinutes),
+        mode: 'UPSC Block'
+      });
+    } else {
+      const exists = (store.state.studyItems || []).some((x) => x.id === reportDocId);
+      if (exists) store.remove('studyItems', reportDocId);
+    }
+  }
+
   // If completed, check if topic first pass is now complete (never auto-marks examReady!)
   if (clean.status === 'completed') {
     maybeRecordTopicFirstPass(store, `${clean.stream}::${clean.subject}`, clean);
@@ -439,27 +487,30 @@ export function carryForwardSession(store, item, { mode = 'partial', actualMinut
 
   if (targetDate && targetDate !== 'auto' && targetDate !== 'backlog') {
     chosenDate = targetDate;
-    placementNote = `Scheduled carryover on ${formatShortDate(targetDate)}`;
+    placementNote = `Carried forward to ${formatShortDate(targetDate)} (${item.slotLabel || item.stream} block).`;
   } else if (targetDate === 'backlog') {
     chosenDate = '';
     placementNote = 'Placed in Carryover Backlog so you can pick a date or catch-up slot.';
   } else {
     // Auto safe placement:
-    // 1. Check if tomorrow has an explicit catch-up / buffer slot for GS
+    // Place carryover on tomorrow's nearest same-subject slot (or Monday if tomorrow is Sunday for Maths,
+    // so Sunday Maths revision is never replaced unless you explicitly choose Sunday!).
+    // Tomorrow's scheduled lecture is NEVER deleted or overwritten — both show cleanly side-by-side inside that block!
     const tomorrowHasGsCatchup = item.stream === 'GS' && tomorrowSlots.all.some((x) => x.hasCatchUp || x.isBuffer);
     if (tomorrowHasGsCatchup) {
       chosenDate = tomorrow;
       targetSlot = 'gs_pm';
-      placementNote = `Placed in tomorrow's planned GS catch-up / buffer slot (${formatShortDate(tomorrow)}).`;
-    } else if (!streamTomorrow.length && !(item.stream === 'Maths' && tomorrowIsSunday)) {
-      // Tomorrow's same-stream slot is genuinely free (and never touches Sunday Maths revision automatically)
-      chosenDate = tomorrow;
-      placementNote = `Placed in tomorrow's open ${item.stream} window (${formatShortDate(tomorrow)}).`;
+      placementNote = `Carried into tomorrow's planned GS catch-up slot (${formatShortDate(tomorrow)}) without overwriting scheduled work.`;
+    } else if (item.stream === 'Maths' && tomorrowIsSunday) {
+      // Keep Sunday Maths revision intact — place on Monday's Maths block!
+      const monday = addDays(tomorrow, 1);
+      chosenDate = monday;
+      targetSlot = 'maths';
+      placementNote = `Preserved Sunday Maths revision; carried forward to ${formatShortDate(monday)} Maths block (tomorrow's plan untouched).`;
     } else {
-      // Tomorrow already has full scheduled work! Do NOT overwrite or overload it:
-      // Put into Carryover Backlog (date='') so the user can choose catch-up slot, custom date, or shift forward!
-      chosenDate = '';
-      placementNote = `Tomorrow (${formatShortDate(tomorrow)}) already has scheduled ${item.stream} work. Added safely to Carryover Backlog so nothing is overwritten.`;
+      chosenDate = tomorrow;
+      targetSlot = item.slot;
+      placementNote = `Carried forward to ${formatShortDate(tomorrow)} (${item.slotLabel || item.stream} block) alongside tomorrow's scheduled topic — nothing overwritten.`;
     }
   }
 

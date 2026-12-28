@@ -39,13 +39,13 @@ export function buildUserStudyBlocks(now = Date.now()) {
     {
       id: 'std_class1',
       title: 'Class Ist',
-      subject: 'Class 1',
+      subject: 'UPSC Maths Optional',
       startTime: '07:30',
-      endTime: '10:15',
+      endTime: '10:20',
       days: allDays,
       color: 'purple',
       completions: {},
-      notes: 'First main class session — 7:30 AM to 10:15 AM',
+      notes: 'UPSC Mathematics Optional window — 7:30 AM to 10:20 AM',
       updatedAt: now
     },
     {

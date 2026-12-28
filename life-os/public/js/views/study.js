@@ -1,11 +1,14 @@
 /**
- * Ultra-Modern Liquid Glass Study OS (Full Pro Suite)
+ * Ultra-Modern Liquid Glass Study OS (Unified with UPSC Combined GS + Maths Optional Plan)
  * Tabs:
- *   1. Daily Blocks — 6 daily blocks, 1-tap tick, ▶ Focus launch, Missed-Reason logger & 0-10 Daily Rating
- *   2. Focus Timer — Pomodoro / Deep Work circular countdown + Study Hours tracker
- *   3. Syllabus & Cards — Spaced-Revision Mastery + Tap-to-Flip Flashcards
- *   4. Exams & Mocks — Live Days Left Countdowns + Mock Score Progression Chart
- *   5. Weekly Report — Auto-graded S/A/B/C/D report + Distraction Killer + 6-Week Trend
+ *   1. Blocks    — Your 6 daily study blocks; Slots 1 (5:00–7:00 AM), 2 (7:30–10:20 AM) & 4 (1:20–3:30 PM)
+ *                  automatically display that day's exact UPSC PDF Subject, Topic & Lecture No.,
+ *                  50% attention/carryover rule, and single-tap sync (zero double-ticking!).
+ *   2. UPSC Plan — Topics & Official UPSC Syllabus, Pace Forecasts, Backlog Queue & PDF Import Review
+ *   3. Focus     — Pomodoro / Deep Work circular timer linked directly to UPSC or regular blocks
+ *   4. Syllabus  — Spaced-Revision cards & Active-Recall Flashcards
+ *   5. Exams     — Exam Countdowns & Mock Score Progression
+ *   6. Report    — Total Hours, Weekly Average, Monthly Average & 6-Week Trend
  */
 
 import {
@@ -20,21 +23,39 @@ import {
 } from '../utils.js';
 import {
   startFocusForBlock,
+  startFocusForUpscSession,
   renderFocusTimerTab,
   renderSyllabusAndCardsTab,
   renderExamsTab,
   renderWeeklyReportTab
 } from './study-modules.js';
 import { renderUpscPlannerView, jumpToUpscSubTab } from './upsc.js';
+import {
+  BLOCK_TO_UPSC_SLOT,
+  UPSC_PLAN_START,
+  UPSC_PLAN_END,
+  UPSC_STATUS_META,
+  getIstNow,
+  formatShortDate,
+  ensureUpscPlanImported,
+  getSessionsForDate,
+  saveUpscSessionUpdate,
+  carryForwardSession,
+  findNextCatchUpDate,
+  getPendingWindowConfirmations
+} from '../upsc-engine.js';
 import { uiIcon } from '../components/icons.js';
 
 const MISSED_REASONS = ['📱 Phone', '😴 Tired', '🌀 Overwhelmed', '🏠 Busy'];
 
-let activeStudyTab = 'upsc'; // 'upsc' | 'blocks' | 'focus' | 'syllabus' | 'exams' | 'report'
+let activeStudyTab = 'blocks'; // 'blocks' | 'upsc' | 'focus' | 'syllabus' | 'exams' | 'report'
 let weekOffset = 0;
+let blocksUpscDate = ''; // Defaults to Today (IST) or Day 1 (2027-01-20) when before plan start
+let expandedUpscBlockId = '';
 
 export function setActiveStudyTab(tab, upscSubTab = '', upscDate = '') {
   if (tab) activeStudyTab = tab;
+  if (upscDate) blocksUpscDate = upscDate;
   if (upscSubTab || upscDate) jumpToUpscSubTab(upscSubTab, upscDate);
 }
 
@@ -115,8 +136,23 @@ function formatWeekRange(mondayIso) {
 }
 
 export function renderStudyView(container, ctx) {
-  const { store, openModal } = ctx;
-  const today = toISODate();
+  const { store } = ctx;
+  ensureUpscPlanImported(store);
+
+  const nowIst = getIstNow();
+  const today = nowIst.isoDate;
+  const isBeforePlanStart = today < UPSC_PLAN_START;
+  if (!blocksUpscDate) {
+    blocksUpscDate = isBeforePlanStart ? UPSC_PLAN_START : (today > UPSC_PLAN_END ? UPSC_PLAN_END : today);
+  }
+
+  // Upgrade Class Ist endTime smoothly to 10:20 (matching UPSC Maths 7:30-10:20 window) if still 10:15
+  const rawBlocks = store.state.studyBlocks || [];
+  const cls1 = rawBlocks.find((b) => b.id === 'std_class1' && b.endTime === '10:15');
+  if (cls1) {
+    store.upsert('studyBlocks', { ...cls1, endTime: '10:20', subject: 'UPSC Maths Optional' });
+  }
+
   const blocks = [...(store.state.studyBlocks || [])].sort(
     (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
   );
@@ -162,7 +198,7 @@ export function renderStudyView(container, ctx) {
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <span class="tag tag-orange">🔥 “Do it tired, Do it bored.”</span>
-                <span class="tag tag-${delta >= 0 ? 'green' : 'red'} mono">${delta >= 0 ? `↗ +${delta}%` : `↘ ${delta}%`} WoW</span>
+                <span class="tag tag-${delta >= 0 ? 'green' : 'yellow'} mono">${delta >= 0 ? `↗ +${delta}%` : `↘ ${delta}%`} WoW</span>
               </div>
               <h1 class="view-title gradient-title-study" style="font-size:34px;">Study OS</h1>
             </div>
@@ -170,10 +206,10 @@ export function renderStudyView(container, ctx) {
 
           <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
             <div class="tabs">
-              <button class="tab-btn ${activeStudyTab === 'upsc' ? 'active' : ''}" data-stab="upsc">${uiIcon('upsc', 16)}<span>UPSC Plan</span></button>
               <button class="tab-btn ${activeStudyTab === 'blocks' ? 'active' : ''}" data-stab="blocks">${uiIcon('blocks', 16)}<span>Blocks</span></button>
+              <button class="tab-btn ${activeStudyTab === 'upsc' ? 'active' : ''}" data-stab="upsc">${uiIcon('upsc', 16)}<span>UPSC Tracker</span></button>
               <button class="tab-btn ${activeStudyTab === 'focus' ? 'active' : ''}" data-stab="focus">${uiIcon('focus', 16)}<span>Focus</span></button>
-              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Syllabus${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
+              <button class="tab-btn ${activeStudyTab === 'syllabus' ? 'active' : ''}" data-stab="syllabus">${uiIcon('syllabus', 16)}<span>Cards${dueTopicsCount ? ` (${dueTopicsCount})` : ''}</span></button>
               <button class="tab-btn ${activeStudyTab === 'exams' ? 'active' : ''}" data-stab="exams">${uiIcon('exams', 16)}<span>Exams</span></button>
               <button class="tab-btn ${activeStudyTab === 'report' ? 'active' : ''}" data-stab="report">${uiIcon('report', 16)}<span>Report</span></button>
             </div>
@@ -227,7 +263,9 @@ export function renderStudyView(container, ctx) {
   const body = container.querySelector('#study-tab-content');
   const rerender = () => renderStudyView(container, ctx);
 
-  if (activeStudyTab === 'upsc') {
+  if (activeStudyTab === 'blocks') {
+    renderDailyBlocksTab(body, { blocks, curStats, prevStats, selectedMonday, today, nowIst, isBeforePlanStart }, ctx, rerender);
+  } else if (activeStudyTab === 'upsc') {
     renderUpscPlannerView(body, ctx, {
       switchToFocusTab: () => {
         activeStudyTab = 'focus';
@@ -235,8 +273,6 @@ export function renderStudyView(container, ctx) {
       },
       rerenderStudy: rerender
     });
-  } else if (activeStudyTab === 'blocks') {
-    renderDailyBlocksTab(body, { blocks, curStats, prevStats, selectedMonday, today }, ctx, rerender);
   } else if (activeStudyTab === 'focus') {
     renderFocusTimerTab(body, ctx, rerender);
   } else if (activeStudyTab === 'syllabus') {
@@ -248,13 +284,18 @@ export function renderStudyView(container, ctx) {
   }
 }
 
-function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday, today }, ctx, rerender) {
+function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday, today, nowIst, isBeforePlanStart }, ctx, rerender) {
   const { store, openModal } = ctx;
+
+  // Fetch the UPSC PDF sessions (primary + any carried-forward work!) for the active UPSC date
+  const upscDay = getSessionsForDate(store, blocksUpscDate);
+  const pendingConf = getPendingWindowConfirmations(store, nowIst);
+
   const rankedBlocks = curStats.perBlock
     .filter((x) => x.scheduled > 0)
     .sort((a, b) => a.pct - b.pct || b.missed - a.missed);
   const weakestBlock = rankedBlocks[0] || null;
-  const lazyBlocks = rankedBlocks.filter((x) => x.pct < 60);
+  const attentionBlocks = rankedBlocks.filter((x) => x.pct < 60);
 
   const evaluatedDays = curStats.perDay.filter((d) => d.scheduled > 0);
   const weakestDay = evaluatedDays.length
@@ -277,6 +318,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     notes: ''
   };
 
+  const activeDateSessions = (store.state.studyItems || []).filter((i) => i.kind === 'session' && i.date === blocksUpscDate);
   const todaySessions = (store.state.studyItems || []).filter((i) => i.kind === 'session' && i.date === today);
   const totalTodayLoggedMins = todaySessions.reduce((s, x) => s + (Number(x.minutes) || 0), 0);
   const totalTodayPlannedMins = blocks
@@ -286,16 +328,81 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     ? Math.min(100, Math.round((totalTodayLoggedMins / totalTodayPlannedMins) * 100))
     : 0;
 
+  // Map each UPSC slot to primary session + carryovers for blocksUpscDate
+  const upscBySlot = {
+    gs_am: {
+      primary: upscDay.gs_am.find((s) => !s.isCarryover) || upscDay.gs_am[0] || null,
+      carryovers: upscDay.gs_am.filter((s) => s.isCarryover)
+    },
+    maths: {
+      primary: upscDay.maths.find((s) => !s.isCarryover) || upscDay.maths[0] || null,
+      carryovers: upscDay.maths.filter((s) => s.isCarryover)
+    },
+    gs_pm: {
+      primary: upscDay.gs_pm.find((s) => !s.isCarryover) || upscDay.gs_pm[0] || null,
+      carryovers: upscDay.gs_pm.filter((s) => s.isCarryover)
+    }
+  };
+
   el.innerHTML = `
-    <!-- Week Navigator + Add Study Block -->
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-      <div class="tabs" style="width:auto;">
-        <button class="tab-btn" id="study-prev-wk" style="flex:0 0 auto;">←</button>
-        <button class="tab-btn active" id="study-this-wk" style="flex:1 1 auto;">${escapeHtml(weekLabel)}</button>
-        <button class="tab-btn" id="study-next-wk" style="flex:0 0 auto;${weekOffset >= 0 ? 'opacity:0.4;cursor:not-allowed;' : ''}" ${weekOffset >= 0 ? 'disabled' : ''}>→</button>
+    <!-- Unified UPSC Date Navigator + Week Navigator -->
+    <div class="card" style="margin-bottom:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        ${uiIcon('upsc', 18)}
+        <strong style="font-size:13.5px;">UPSC Day Schedule:</strong>
+        <button class="btn btn-secondary btn-sm" id="blk-upsc-prev">←</button>
+        <input type="date" id="blk-upsc-date" class="input mono" style="width:auto;padding:4px 9px;font-size:12.5px;" min="${UPSC_PLAN_START}" max="${UPSC_PLAN_END}" value="${escapeHtml(blocksUpscDate)}" />
+        <button class="btn btn-secondary btn-sm" id="blk-upsc-next">→</button>
+        ${
+          isBeforePlanStart && blocksUpscDate === UPSC_PLAN_START
+            ? `<span class="tag tag-blue">Day 1 Preview (Starts 20 Jan 2027)</span>`
+            : `<button class="btn btn-ghost btn-sm" id="blk-upsc-reset">${isBeforePlanStart ? 'Day 1 (20 Jan 2027)' : 'Today (IST)'}</button>`
+        }
       </div>
-      <button class="btn btn-primary btn-sm" id="add-study-block-btn">+ Add Study Block</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="tabs" style="width:auto;">
+          <button class="tab-btn" id="study-prev-wk" style="flex:0 0 auto;">←</button>
+          <button class="tab-btn active" id="study-this-wk" style="flex:1 1 auto;">${escapeHtml(weekLabel)}</button>
+          <button class="tab-btn" id="study-next-wk" style="flex:0 0 auto;${weekOffset >= 0 ? 'opacity:0.4;cursor:not-allowed;' : ''}" ${weekOffset >= 0 ? 'disabled' : ''}>→</button>
+        </div>
+        <button class="btn btn-primary btn-sm" id="add-study-block-btn">+ Add Block</button>
+      </div>
     </div>
+
+    <!-- Persistent End-of-Window UPSC Confirmation Banner -->
+    ${
+      pendingConf.length
+        ? `
+          <section class="card upsc-confirm-banner" style="margin-bottom:16px;">
+            <div class="section-head" style="margin-bottom:8px;">
+              <h3 class="section-title">${uiIcon('clock', 16)} End-of-Window Check-In (${pendingConf.length} due)</h3>
+              <span class="tag tag-yellow">Confirm completion or carry unfinished work to next day</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${pendingConf
+                .slice(0, 3)
+                .map((p) => {
+                  const rem = Math.max(15, (Number(p.plannedMinutes) || 120) - (Number(p.actualMinutes) || 0));
+                  return `
+                    <div class="upsc-confirm-row">
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:13px;font-weight:700;">
+                          ${escapeHtml(formatShortDate(p.date))} · ${escapeHtml(p.subject)} — ${escapeHtml(p.lectureRef || p.topic)}
+                        </div>
+                        <div class="muted mono" style="font-size:11px;">${p.startTime}–${p.endTime} · Logged ${p.actualMinutes || 0}/${p.plannedMinutes}m</div>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" data-blk-conf-done="${escapeHtml(p.id)}">✓ Completed</button>
+                        <button class="btn btn-secondary btn-sm" data-blk-conf-partial="${escapeHtml(p.id)}">◑ Carry ${rem}m</button>
+                        <button class="btn btn-ghost btn-sm" data-blk-conf-missed="${escapeHtml(p.id)}">Missed</button>
+                      </div>
+                    </div>`;
+                })
+                .join('')}
+            </div>
+          </section>`
+        : ''
+    }
 
     <!-- Today's Study Hours Summary Strip -->
     ${
@@ -307,7 +414,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
                 ${uiIcon('clock', 18)}
                 <div>
                   <div style="font-size:13.5px;font-weight:700;">Today's Study Time Logged</div>
-                  <div class="muted" style="font-size:11.5px;">Enter minutes studied in each block below · totals & weekly/monthly averages auto-update in Report</div>
+                  <div class="muted" style="font-size:11.5px;">Single-tap tick & minutes sync directly with UPSC Topics, Carryover & Report averages. Entering &lt;50% on UPSC slots carries remaining minutes to next day.</div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -320,101 +427,265 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
         : ''
     }
 
-    <!-- Lazy Zone Radar -->
+    <!-- Calm Schedule Attention Radar -->
     ${
       weakestBlock && weakestBlock.pct < 75
         ? `
-          <div class="lazy-zone-card">
-            <div style="display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0;">
-              <span style="font-size:22px;line-height:1.1;">⚠️</span>
+          <div class="card" style="margin-bottom:16px;border-color:rgba(245,158,11,0.36);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;">
+              ${uiIcon('carryover', 20)}
               <div>
-                <strong style="font-size:14.5px;">Lazy Zone Radar — Weakest Study Slot</strong>
-                <div style="margin-top:4px;font-size:13px;">
-                  You skipped <strong>${escapeHtml(weakestBlock.block.title)}</strong>
-                  (<span class="mono">${escapeHtml(formatTime12h(weakestBlock.block.startTime))}</span>)
-                  <strong>${weakestBlock.missed}/${weakestBlock.scheduled}</strong> days (${weakestBlock.pct}%).
-                  ${weakestDay && weakestDay.pct < 75 ? ` Weakest day: <strong>${DAY_NAMES[weakestDay.dow]}</strong> (${weakestDay.pct}%).` : ''}
+                <strong style="font-size:14px;">Needs Attention — Lowest Consistency Slot This Week</strong>
+                <div class="muted" style="margin-top:2px;font-size:12.5px;">
+                  <strong>${escapeHtml(weakestBlock.block.title)}</strong> (<span class="mono">${escapeHtml(formatTime12h(weakestBlock.block.startTime))}</span>):
+                  ${weakestBlock.followed}/${weakestBlock.scheduled} days completed (${weakestBlock.pct}%).
+                  ${weakestDay && weakestDay.pct < 75 ? ` Quietest day: <strong>${DAY_NAMES[weakestDay.dow]}</strong> (${weakestDay.pct}%).` : ''}
                 </div>
               </div>
             </div>
-            <span class="tag tag-red">${lazyBlocks.length} weak slot${lazyBlocks.length === 1 ? '' : 's'}</span>
-          </div>`
-        : blocks.length
-        ? `
-          <div class="lazy-zone-card strong">
-            <div style="display:flex;gap:10px;align-items:center;">
-              <span style="font-size:20px;">🔥</span>
-              <div><strong>Strong Discipline!</strong> Every block is above 75% this week (${curStats.overallPct}%).</div>
-            </div>
+            <span class="tag tag-yellow">${attentionBlocks.length} slot${attentionBlocks.length === 1 ? '' : 's'} need attention</span>
           </div>`
         : ''
     }
 
-    <!-- 6 Daily Study Block Cards -->
+    <!-- 6 Daily Study Block Cards (Slots 1, 2 & 4 powered live by UPSC PDF Plan!) -->
     <div class="study-blocks-grid">
       ${curStats.perBlock
         .map((entry, idx) => {
           const b = entry.block;
+          const upscSlotKey = BLOCK_TO_UPSC_SLOT[b.id] || null;
+          const upscSlotData = upscSlotKey ? upscBySlot[upscSlotKey] : null;
+          const upscItem = upscSlotData?.primary || null;
+          const upscCarryovers = upscSlotData?.carryovers || [];
+
           const prevEntry = prevStats.perBlock[idx];
           const bDelta =
             entry.pct !== null && prevEntry && prevEntry.pct !== null ? entry.pct - prevEntry.pct : null;
-          const isLazy = entry.pct !== null && entry.pct < 55;
           const isTodaySched = isBlockScheduledOnDate(b, today);
-          const isTodayDone = Boolean(b.completions && b.completions[today]);
+          const isTodayDone = upscItem
+            ? upscItem.status === 'completed'
+            : Boolean(b.completions && b.completions[today]);
           const currentReason = (todayCheckin.missedReasons || {})[b.id] || '';
           const barCls =
             entry.pct === null ? '' : entry.pct >= 80 ? 'green' : entry.pct >= 55 ? 'orange' : 'red';
-          const plannedMin = Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
+
+          const plannedMin = upscItem
+            ? Number(upscItem.plannedMinutes) || 120
+            : Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
+
+          // Logged minutes: for UPSC block read directly from upscItem; for regular block read from studyItems
           const manualLogId = `blklog_${today}_${b.id}`;
           const manualDoc = todaySessions.find((s) => s.id === manualLogId);
-          const manualMin = manualDoc ? Number(manualDoc.minutes) || 0 : 0;
-          const timerMin = todaySessions
-            .filter((s) => s.blockId === b.id && s.id !== manualLogId)
-            .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
-          const loggedTodayMin = manualMin + timerMin;
+          const manualMin = upscItem
+            ? Number(upscItem.actualMinutes) || 0
+            : (manualDoc ? Number(manualDoc.minutes) || 0 : 0);
+          const timerMin = upscItem
+            ? 0
+            : todaySessions
+                .filter((s) => s.blockId === b.id && s.id !== manualLogId)
+                .reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
+          const loggedMin = manualMin + timerMin;
+          const halfThreshold = Math.ceil(plannedMin * 0.5);
+          const upscStatusMeta = upscItem ? (UPSC_STATUS_META[upscItem.status] || UPSC_STATUS_META.not_started) : null;
+          const upscPct = upscItem ? Math.min(100, Math.round((loggedMin / Math.max(1, plannedMin)) * 100)) : 0;
+          const isExpanded = upscItem && expandedUpscBlockId === upscItem.id;
+
+          // Build headline: exact UPSC Subject + Lecture No. + Topic for linked slots!
+          const displayTitle = upscItem
+            ? `${upscItem.subject}${upscItem.lectureRef && !upscItem.topic.includes(upscItem.lectureRef) ? ` · ${upscItem.lectureRef}` : ''}: ${upscItem.topic}`
+            : b.title;
 
           return `
-            <article class="study-block-card accent-${escapeHtml(b.color || 'blue')} ${isLazy ? 'is-lazy' : ''}">
+            <article class="study-block-card accent-${escapeHtml(b.color || 'blue')} ${upscItem?.flaggedAttention ? 'upsc-attention-border' : ''}">
               <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-                <div style="min-width:0;cursor:pointer;" data-edit-study="${escapeHtml(b.id)}">
+                <div style="min-width:0;flex:1;">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
                     <span class="tag tag-${escapeHtml(b.color || 'blue')} mono">${escapeHtml(formatTime12h(b.startTime))} – ${escapeHtml(formatTime12h(b.endTime))}</span>
                     <span class="tag mono">${plannedMin}m slot</span>
-                    ${b.subject ? `<span class="tag">${escapeHtml(b.subject)}</span>` : ''}
+                    ${
+                      upscItem
+                        ? `<span class="tag tag-${upscStatusMeta.tag}">${escapeHtml(upscStatusMeta.label)}</span>
+                           <span class="tag tag-purple">${escapeHtml(upscItem.slotLabel)} · ${escapeHtml(formatShortDate(upscItem.date).replace(/ \d{4}$/, ''))}</span>
+                           ${upscItem.partTag ? `<span class="tag tag-blue mono">${escapeHtml(upscItem.partTag)}</span>` : ''}
+                           ${upscItem.flaggedAttention ? `<span class="tag tag-yellow">&lt;50% attention</span>` : ''}`
+                        : b.subject
+                        ? `<span class="tag">${escapeHtml(b.subject)}</span>`
+                        : ''
+                    }
                   </div>
-                  <h3 style="margin:0;font-size:17px;font-weight:700;">${escapeHtml(b.title)}</h3>
+                  <h3 style="margin:0;font-size:16.5px;font-weight:800;line-height:1.3;">${escapeHtml(displayTitle)}</h3>
+                  ${
+                    upscItem
+                      ? `<p class="muted" style="margin:5px 0 0;font-size:12px;line-height:1.45;">${escapeHtml(upscItem.plannedWork)}</p>`
+                      : ''
+                  }
+                  ${
+                    upscItem?.needsReview
+                      ? `<div class="upsc-note-strip" style="margin-top:6px;">Review note (p.${upscItem.page}): ${escapeHtml(upscItem.reviewReason)}</div>`
+                      : ''
+                  }
                 </div>
                 <div style="display:flex;gap:4px;flex-shrink:0;">
-                  <button class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11.5px;" data-launch-focus="${escapeHtml(b.id)}" title="Start Focus Timer for this block">▶ Focus</button>
-                  <button class="icon-btn xs" data-edit-study="${escapeHtml(b.id)}" title="Edit">✎</button>
-                  <button class="icon-btn xs danger" data-del-study="${escapeHtml(b.id)}" title="Delete">✕</button>
+                  <button class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11.5px;" ${
+                    upscItem
+                      ? `data-launch-upsc-focus="${escapeHtml(upscItem.id)}"`
+                      : `data-launch-focus="${escapeHtml(b.id)}"`
+                  } title="Start Focus Timer">▶ Focus</button>
+                  ${
+                    upscItem
+                      ? `<button class="icon-btn xs" data-toggle-upsc-edit="${escapeHtml(upscItem.id)}" title="Edit topic, PYQs & mistakes">✎</button>`
+                      : `<button class="icon-btn xs" data-edit-study="${escapeHtml(b.id)}" title="Edit">✎</button>
+                         <button class="icon-btn xs danger" data-del-study="${escapeHtml(b.id)}" title="Delete">✕</button>`
+                  }
                 </div>
               </div>
 
+              <!-- Carried Forward from Previous Day (Shown right inside this same block without overwriting today!) -->
               ${
-                weekOffset === 0 && isTodaySched
+                upscCarryovers.length
+                  ? upscCarryovers
+                      .map((co) => {
+                        const nextCatch = findNextCatchUpDate(store, co.stream, co.date || blocksUpscDate);
+                        return `
+                          <div class="upsc-confirm-row" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.10);">
+                            <div style="min-width:0;flex:1;">
+                              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+                                <span class="tag tag-orange">Carried Forward (${escapeHtml(formatShortDate(co.carriedFromDate).replace(/ \d{4}$/, ''))})</span>
+                                <span class="tag tag-${co.status === 'completed' ? 'green' : 'yellow'} mono">${co.status === 'completed' ? 'Done ✓' : `${co.plannedMinutes}m left`}</span>
+                              </div>
+                              <div style="font-size:12.5px;font-weight:700;">${escapeHtml(co.subject)}: ${escapeHtml(co.topic)}</div>
+                            </div>
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                              ${
+                                co.status !== 'completed'
+                                  ? `<button class="btn btn-primary btn-sm" style="padding:4px 8px;font-size:11px;" data-launch-upsc-focus="${escapeHtml(co.id)}">▶ Resume</button>
+                                     <button class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:11px;" data-blk-co-done="${escapeHtml(co.id)}">✓ Done</button>
+                                     <button class="btn btn-ghost btn-sm" style="padding:4px 7px;font-size:10.5px;" data-blk-co-move="${escapeHtml(co.id)}::${nextCatch.date}::${nextCatch.slot}" title="Move to next catch-up slot">Catch-up</button>`
+                                  : ''
+                              }
+                            </div>
+                          </div>`;
+                      })
+                      .join('')
+                  : ''
+              }
+
+              <!-- Single-Tap Complete / Tick Toggle -->
+              ${
+                upscItem
+                  ? `<button class="study-today-toggle ${isTodayDone ? 'done' : ''}" data-upsc-toggle-done="${escapeHtml(upscItem.id)}">
+                      <span>${isTodayDone ? '✓ Completed (Synced with UPSC & Week)' : '○ Mark this scheduled topic completed'}</span>
+                      <span class="tag tag-${isTodayDone ? 'green' : 'blue'}">${isTodayDone ? 'Completed' : 'Tick ✓'}</span>
+                    </button>`
+                  : weekOffset === 0 && isTodaySched
                   ? `<button class="study-today-toggle ${isTodayDone ? 'done' : ''}" data-tick-study="${escapeHtml(b.id)}:${today}">
                       <span>${isTodayDone ? '✓ Followed Today!' : '○ Did you follow this block today?'}</span>
                       <span class="tag tag-${isTodayDone ? 'green' : 'blue'}">${isTodayDone ? 'Done' : 'Tick ✓'}</span>
-                    </button>
-                    <form class="block-minutes-bar" data-min-form="${escapeHtml(b.id)}" data-planned="${plannedMin}">
+                    </button>`
+                  : ''
+              }
+
+              <!-- Minutes Logged + 50% Rule Carryover Input Bar -->
+              ${
+                upscItem || (weekOffset === 0 && isTodaySched)
+                  ? `<form class="block-minutes-bar" ${
+                      upscItem
+                        ? `data-upsc-min-form="${escapeHtml(upscItem.id)}" data-planned="${plannedMin}"`
+                        : `data-min-form="${escapeHtml(b.id)}" data-planned="${plannedMin}"`
+                    }>
                       <div style="display:flex;align-items:center;gap:7px;min-width:0;">
                         ${uiIcon('clock', 15)}
                         <div style="min-width:0;">
                           <div style="font-size:12px;font-weight:700;line-height:1.2;">Studied (min)</div>
-                          <div class="muted mono" style="font-size:10.5px;">${loggedTodayMin} / ${plannedMin}m${timerMin > 0 ? ` (+${timerMin}m timer)` : ''}</div>
+                          <div class="muted mono" style="font-size:10.5px;">
+                            ${loggedMin} / ${plannedMin}m${upscItem ? ` · 50% = ${halfThreshold}m` : timerMin > 0 ? ` (+${timerMin}m timer)` : ''}
+                          </div>
                         </div>
                       </div>
                       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                        <input class="block-min-input" type="number" min="0" max="600" step="5" placeholder="${plannedMin}" value="${manualMin || ''}" aria-label="Minutes studied for ${escapeHtml(b.title)}" />
+                        <input class="block-min-input" type="number" min="0" max="600" step="5" placeholder="${plannedMin}" value="${manualMin || ''}" aria-label="Minutes studied" />
                         <button type="submit" class="btn btn-primary btn-sm" style="padding:5px 10px;font-size:11.5px;">Save</button>
-                        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 8px;font-size:11px;" data-fill-full="${escapeHtml(b.id)}:${plannedMin}" title="Log full ${plannedMin} min">Full</button>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 8px;font-size:11px;" ${
+                          upscItem
+                            ? `data-upsc-fill-full="${escapeHtml(upscItem.id)}:${plannedMin}"`
+                            : `data-fill-full="${escapeHtml(b.id)}:${plannedMin}"`
+                        } title="Log full ${plannedMin} min & mark complete">Full</button>
                       </div>
                     </form>`
                   : ''
               }
 
-              <!-- 1-Tap Missed Reason Logger (shown when today's block isn't ticked yet) -->
+              <!-- UPSC Quick Carryover Actions & 50% Marker -->
+              ${
+                upscItem
+                  ? `
+                    <div class="upsc-progress-wrap">
+                      <div class="progress-track" style="position:relative;">
+                        <div class="progress-fill ${isTodayDone ? 'green' : upscPct >= 50 ? '' : 'orange'}" style="width:${upscPct}%"></div>
+                        <span class="upsc-half-marker" title="50% threshold (${halfThreshold}m) — below 50% carries remaining minutes to next day"></span>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        ${
+                          !isTodayDone && !upscItem.carriedToId
+                            ? `<button class="btn btn-secondary btn-sm" style="padding:4px 9px;font-size:11px;" data-blk-carry-partial="${escapeHtml(upscItem.id)}">◑ Carry Remaining (${Math.max(15, plannedMin - loggedMin)}m)</button>
+                               <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:11px;" data-blk-carry-missed="${escapeHtml(upscItem.id)}">Missed → Tomorrow</button>`
+                            : upscItem.carriedToId
+                            ? `<span class="tag tag-purple">Remaining carried forward →</span>`
+                            : `<span class="tag tag-green">No carryover needed</span>`
+                        }
+                      </div>
+                      <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:11px;" data-toggle-upsc-edit="${escapeHtml(upscItem.id)}">${isExpanded ? '▲ Close' : '✎ PYQs / Mistakes / Edit'}</button>
+                    </div>`
+                  : ''
+              }
+
+              <!-- Collapsible UPSC Inline Editor right inside this Block -->
+              ${
+                isExpanded
+                  ? `
+                    <form class="upsc-inline-editor" data-blk-upsc-edit-form="${escapeHtml(upscItem.id)}">
+                      <div class="form-row-2">
+                        <div class="field">
+                          <label>Topic / Lecture Title</label>
+                          <input class="input" name="topic" value="${escapeHtml(upscItem.topic)}" />
+                        </div>
+                        <div class="field">
+                          <label>Status</label>
+                          <select class="select" name="status">
+                            ${Object.entries(UPSC_STATUS_META)
+                              .map(([k, v]) => `<option value="${k}" ${upscItem.status === k ? 'selected' : ''}>${v.label}</option>`)
+                              .join('')}
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row-2">
+                        <div class="field">
+                          <label>PYQs / Questions Solved</label>
+                          <input class="input mono" type="number" name="questionsSolved" min="0" max="5000" value="${upscItem.questionsSolved || 0}" />
+                        </div>
+                        <div class="field">
+                          <label>Questions Correct</label>
+                          <input class="input mono" type="number" name="questionsCorrect" min="0" max="5000" value="${upscItem.questionsCorrect || 0}" />
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label>Mistakes / Error Log</label>
+                        <textarea class="textarea" rows="2" name="mistakes" placeholder="Log conceptual mistakes or weak points...">${escapeHtml(upscItem.mistakes || '')}</textarea>
+                      </div>
+                      <div class="field">
+                        <label>Notes / Course Player Video Title</label>
+                        <textarea class="textarea" rows="2" name="notes" placeholder="Notes or exact course player video title...">${escapeHtml(upscItem.notes || '')}</textarea>
+                      </div>
+                      <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="submit" class="btn btn-primary btn-sm">✓ Save Details</button>
+                      </div>
+                    </form>`
+                  : ''
+              }
+
+              <!-- 1-Tap Skipped Reason Logger (shown when block isn't completed yet) -->
               ${
                 weekOffset === 0 && isTodaySched && !isTodayDone
                   ? `<div class="reason-row">
@@ -487,11 +758,76 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     </section>
   `;
 
+  const findUpscOnPage = (id) =>
+    upscDay.all.find((x) => x.id === id) || pendingConf.find((x) => x.id === id) || null;
+
+  // UPSC Date Bar Controls
+  el.querySelector('#blk-upsc-prev')?.addEventListener('click', () => {
+    const prev = addDays(blocksUpscDate, -1);
+    blocksUpscDate = prev < UPSC_PLAN_START ? UPSC_PLAN_START : prev;
+    rerender();
+  });
+  el.querySelector('#blk-upsc-next')?.addEventListener('click', () => {
+    const nxt = addDays(blocksUpscDate, 1);
+    blocksUpscDate = nxt > UPSC_PLAN_END ? UPSC_PLAN_END : nxt;
+    rerender();
+  });
+  el.querySelector('#blk-upsc-date')?.addEventListener('change', (e) => {
+    if (e.target.value) {
+      blocksUpscDate = e.target.value;
+      rerender();
+    }
+  });
+  el.querySelector('#blk-upsc-reset')?.addEventListener('click', () => {
+    blocksUpscDate = isBeforePlanStart ? UPSC_PLAN_START : today;
+    rerender();
+  });
+
+  // Week Navigator & Add Block
   el.querySelector('#study-prev-wk')?.addEventListener('click', () => { weekOffset -= 1; rerender(); });
   el.querySelector('#study-this-wk')?.addEventListener('click', () => { weekOffset = 0; rerender(); });
   el.querySelector('#study-next-wk')?.addEventListener('click', () => { if (weekOffset < 0) { weekOffset += 1; rerender(); } });
   el.querySelector('#add-study-block-btn')?.addEventListener('click', () => openModal('studyBlock', {}));
 
+  // End-of-window confirmation actions
+  el.querySelectorAll('[data-blk-conf-done]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.blkConfDone);
+      if (!item) return;
+      saveUpscSessionUpdate(store, item, { status: 'completed', confirmedAt: Date.now() });
+      showToast(`Confirmed completed: ${item.subject}`);
+      rerender();
+    });
+  });
+  el.querySelectorAll('[data-blk-conf-partial]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.blkConfPartial);
+      if (!item) return;
+      const res = carryForwardSession(store, item, { mode: 'partial', actualMinutes: item.actualMinutes || 0 });
+      showToast(res.carried ? `Carried ${res.remainingMin}m forward. ${res.placementNote}` : res.reason, 4000);
+      rerender();
+    });
+  });
+  el.querySelectorAll('[data-blk-conf-missed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.blkConfMissed);
+      if (!item) return;
+      const res = carryForwardSession(store, item, { mode: 'missed', actualMinutes: 0 });
+      showToast(res.carried ? `Carried ${res.remainingMin}m to next day. ${res.placementNote}` : res.reason, 4000);
+      rerender();
+    });
+  });
+
+  // Launch Focus Timer (UPSC or Regular Block)
+  el.querySelectorAll('[data-launch-upsc-focus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.launchUpscFocus);
+      if (!item) return;
+      startFocusForUpscSession(item);
+      activeStudyTab = 'focus';
+      rerender();
+    });
+  });
   el.querySelectorAll('[data-launch-focus]').forEach((btn) => {
     btn.addEventListener('click', () => {
       startFocusForBlock(btn.dataset.launchFocus, 50, '50/10 Deep');
@@ -500,6 +836,156 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     });
   });
 
+  // Single-Tap Unified UPSC Completion Toggle (updates UPSC session + Block tick together!)
+  el.querySelectorAll('[data-upsc-toggle-done]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.upscToggleDone);
+      if (!item) return;
+      if (item.status === 'completed') {
+        saveUpscSessionUpdate(store, item, {
+          status: item.actualMinutes > 0 ? 'partial' : 'not_started',
+          completedAt: ''
+        });
+        showToast('Reopened session');
+      } else {
+        saveUpscSessionUpdate(store, item, { status: 'completed', confirmedAt: Date.now() });
+        showToast(`Completed: ${item.subject} — ${item.lectureRef || item.topic} ✓`);
+      }
+      rerender();
+    });
+  });
+
+  // UPSC Block Minutes Input with <50% Automatic Safe Carryover!
+  el.querySelectorAll('[data-upsc-min-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = findUpscOnPage(form.dataset.upscMinForm);
+      if (!item) return;
+      const raw = form.querySelector('.block-min-input')?.value;
+      const mins = Math.max(0, Math.min(1440, Math.round(Number(raw) || 0)));
+      const planned = Number(item.plannedMinutes) || 120;
+      const half = Math.ceil(planned * 0.5);
+
+      if (mins === 0) {
+        if (!item.carriedToId) {
+          const res = carryForwardSession(store, item, { mode: 'missed', actualMinutes: 0 });
+          showToast(res.carried ? `0m logged — carried full ${res.remainingMin}m forward. ${res.placementNote}` : 'Cleared minutes', 4200);
+        } else {
+          saveUpscSessionUpdate(store, item, { actualMinutes: 0, status: 'missed' });
+        }
+        rerender();
+        return;
+      }
+
+      if (mins < half) {
+        // Less than half completed -> mark Partial, flag attention, and carry remaining unfinished minutes forward!
+        if (!item.carriedToId) {
+          const res = carryForwardSession(store, item, { mode: 'partial', actualMinutes: mins });
+          showToast(
+            `Logged ${mins}m (<50% of ${planned}m). Remaining ${res.remainingMin}m carried forward! ${res.placementNote}`,
+            4800
+          );
+        } else {
+          saveUpscSessionUpdate(store, item, { actualMinutes: mins, status: 'partial', flaggedAttention: true });
+          showToast(`Updated to ${mins}m (Partial · remaining already carried forward)`);
+        }
+      } else {
+        // >= 50% studied -> NEVER auto-complete! Keep Partial until user taps Complete (or Full)
+        const nextStatus = item.status === 'completed' ? 'completed' : 'partial';
+        saveUpscSessionUpdate(store, item, { actualMinutes: mins, status: nextStatus, flaggedAttention: false });
+        showToast(
+          nextStatus === 'completed'
+            ? `Saved ${mins}m for ${item.subject} ✓`
+            : `Saved ${mins}m (${Math.round((mins / planned) * 100)}%). Click "Mark completed" when finished, or carry remaining ${Math.max(0, planned - mins)}m.`,
+          4200
+        );
+      }
+      rerender();
+    });
+  });
+
+  // UPSC "Full" 1-tap button -> logs full planned minutes AND marks Completed
+  el.querySelectorAll('[data-upsc-fill-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [id, plannedStr] = btn.dataset.upscFillFull.split(':');
+      const item = findUpscOnPage(id);
+      if (!item) return;
+      const mins = Number(plannedStr) || item.plannedMinutes;
+      saveUpscSessionUpdate(store, item, { actualMinutes: mins, status: 'completed', confirmedAt: Date.now() });
+      showToast(`Logged full ${mins}m and marked ${item.subject} Completed ✓`);
+      rerender();
+    });
+  });
+
+  // UPSC Quick Carryover Buttons on Block Card
+  el.querySelectorAll('[data-blk-carry-partial]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.blkCarryPartial);
+      if (!item) return;
+      const res = carryForwardSession(store, item, { mode: 'partial', actualMinutes: item.actualMinutes || 0 });
+      showToast(res.carried ? `Carried ${res.remainingMin}m forward. ${res.placementNote}` : res.reason, 4200);
+      rerender();
+    });
+  });
+  el.querySelectorAll('[data-blk-carry-missed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = findUpscOnPage(btn.dataset.blkCarryMissed);
+      if (!item) return;
+      const res = carryForwardSession(store, item, { mode: 'missed', actualMinutes: 0 });
+      showToast(res.carried ? `Marked missed; carried ${res.remainingMin}m to next day. ${res.placementNote}` : res.reason, 4200);
+      rerender();
+    });
+  });
+
+  // Carryover sub-row actions inside block
+  el.querySelectorAll('[data-blk-co-done]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const co = findUpscOnPage(btn.dataset.blkCoDone);
+      if (!co) return;
+      saveUpscSessionUpdate(store, co, { status: 'completed', actualMinutes: co.actualMinutes || co.plannedMinutes, confirmedAt: Date.now() });
+      showToast(`Completed carried-forward work: ${co.subject} ✓`);
+      rerender();
+    });
+  });
+  el.querySelectorAll('[data-blk-co-move]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [id, date, slot] = btn.dataset.blkCoMove.split('::');
+      const co = findUpscOnPage(id);
+      if (!co) return;
+      saveUpscSessionUpdate(store, co, { date, slot });
+      showToast(`Moved carryover to catch-up slot on ${formatShortDate(date)}`);
+      rerender();
+    });
+  });
+
+  // Inline UPSC Editor Toggle & Submit
+  el.querySelectorAll('[data-toggle-upsc-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      expandedUpscBlockId = expandedUpscBlockId === btn.dataset.toggleUpscEdit ? '' : btn.dataset.toggleUpscEdit;
+      rerender();
+    });
+  });
+  el.querySelectorAll('[data-blk-upsc-edit-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = findUpscOnPage(form.dataset.blkUpscEditForm);
+      if (!item) return;
+      const fd = new FormData(form);
+      saveUpscSessionUpdate(store, item, {
+        topic: String(fd.get('topic') || item.topic).trim(),
+        status: String(fd.get('status') || item.status),
+        questionsSolved: Number(fd.get('questionsSolved')) || 0,
+        questionsCorrect: Number(fd.get('questionsCorrect')) || 0,
+        mistakes: String(fd.get('mistakes') || '').trim(),
+        notes: String(fd.get('notes') || '').trim()
+      });
+      expandedUpscBlockId = '';
+      showToast('Saved topic details, PYQs & notes');
+      rerender();
+    });
+  });
+
+  // Regular (non-UPSC) Block Minutes Input
   const saveBlockMinutes = (blockId, rawMins) => {
     const block = (store.state.studyBlocks || []).find((b) => b.id === blockId);
     if (!block) return;
@@ -541,15 +1027,30 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     });
   });
 
+  // Week Pill Tick (also syncs to UPSC session if clicking a UPSC block's pill!)
   el.querySelectorAll('[data-tick-study]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const [id, date] = btn.dataset.tickStudy.split(':');
       const block = (store.state.studyBlocks || []).find((b) => b.id === id);
       if (!block) return;
       const completions = { ...(block.completions || {}) };
-      if (completions[date]) delete completions[date];
-      else completions[date] = true;
+      const nextDone = !completions[date];
+      if (nextDone) completions[date] = true;
+      else delete completions[date];
       store.upsert('studyBlocks', { ...block, completions });
+
+      // Two-way sync if this block maps to a UPSC PDF session on `date`
+      const slotKey = BLOCK_TO_UPSC_SLOT[id];
+      if (slotKey && date >= UPSC_PLAN_START && date <= UPSC_PLAN_END) {
+        const day = getSessionsForDate(store, date);
+        const target = (day[slotKey] || []).find((s) => !s.isCarryover);
+        if (target) {
+          saveUpscSessionUpdate(store, target, {
+            status: nextDone ? 'completed' : (target.actualMinutes > 0 ? 'partial' : 'not_started'),
+            completedAt: nextDone ? date : ''
+          });
+        }
+      }
     });
   });
 
