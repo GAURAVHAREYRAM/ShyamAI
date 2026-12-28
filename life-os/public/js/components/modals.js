@@ -7,6 +7,9 @@
 
 import { escapeHtml, DAY_NAMES_FULL, toISODate, uid, showToast } from '../utils.js';
 import { googleHealth, parseHealthImportFile } from '../google-health.js';
+import { OFFICIAL_UPSC_SYLLABUS } from '../data/upsc-official-syllabus.js';
+import { UPSC_TOPIC_CATALOG } from '../data/upsc-plan-2027.js';
+import { setActiveStudyTab } from '../views/study.js';
 
 export function bindDialogLightDismiss(dialog) {
   dialog.addEventListener('click', (e) => {
@@ -515,12 +518,14 @@ export function openEditorModal(kind, initial = {}, ctx) {
             <label for="f-color">Tag Color</label>
             <select id="f-color" class="select">
               ${[
-                ['blue', 'Blue'],
-                ['purple', 'Purple'],
-                ['green', 'Green'],
-                ['yellow', 'Yellow'],
-                ['orange', 'Orange'],
-                ['gray', 'Gray']
+                ['blue', 'Ocean Sapphire'],
+                ['purple', 'Royal Amethyst'],
+                ['teal', 'Lagoon Teal'],
+                ['rose', 'Rose Quartz'],
+                ['yellow', 'Champagne Amber'],
+                ['green', 'Emerald Jade'],
+                ['indigo', 'Royal Indigo'],
+                ['orange', 'Sunset Coral']
               ]
                 .map(([v, l]) => `<option value="${v}" ${(initial.color || 'blue') === v ? 'selected' : ''}>${l}</option>`)
                 .join('')}
@@ -1125,59 +1130,53 @@ export function openSearchModal(ctx) {
     const q = query.trim().toLowerCase();
     const items = [];
 
-    // Navigation shortcuts
+    // Navigation shortcuts (every route verified active!)
     const quickNav = [
-      { icon: '🏠', title: 'Home (Study OS & Life OS)', type: 'View', action: () => navigate('home') },
-      { icon: '📚', title: 'Study OS — 6 Daily Blocks & Weekly Progress', type: 'View', action: () => navigate('study') },
-      { icon: '🏋️', title: 'Life OS — SHARP Workout Tracker', type: 'View', action: () => navigate('workouts') }
+      { icon: '🏠', title: 'Home (Study OS, Life OS & UPSC Summary)', type: 'View', action: () => navigate('home') },
+      { icon: '📚', title: 'Study OS — 6 Daily Blocks & Live UPSC Schedule', type: 'Study OS', action: () => { setActiveStudyTab('blocks'); navigate('study'); } },
+      { icon: '🎯', title: 'UPSC Tracker — Today, Topics, Forecasts & Backlog', type: 'UPSC Plan', action: () => { setActiveStudyTab('upsc', 'schedule'); navigate('study'); } },
+      { icon: '📜', title: 'Official UPSC Syllabus (Prelims, GS I–IV, Maths I & II)', type: 'Syllabus', action: () => { setActiveStudyTab('syllabus'); navigate('study'); } },
+      { icon: '⏱️', title: 'Focus Timer — Pomodoro & Deep Work', type: 'Study OS', action: () => { setActiveStudyTab('focus'); navigate('study'); } },
+      { icon: '📊', title: 'Study Report — Weekly & Monthly Hours Averages', type: 'Study OS', action: () => { setActiveStudyTab('report'); navigate('study'); } },
+      { icon: '🏋️', title: 'Life OS — SHARP Workout Tracker & Daily BMI', type: 'Life OS', action: () => navigate('workouts') }
     ];
 
     for (const n of quickNav) {
-      if (!q || n.title.toLowerCase().includes(q)) items.push(n);
-    }
-
-    for (const p of store.state.pages) {
-      const hay = `${p.title} ${(p.blocks || []).map((b) => b.content).join(' ')}`.toLowerCase();
-      if (!q || hay.includes(q)) {
-        items.push({
-          icon: p.icon || '📄',
-          title: p.title || 'Untitled',
-          type: 'Page',
-          action: () => navigate(`page:${p.id}`)
-        });
-      }
-    }
-
-    for (const t of store.state.tasks) {
-      if (q && `${t.title} ${t.tag || ''}`.toLowerCase().includes(q)) {
-        items.push({
-          icon: t.status === 'done' ? '☑️' : '⬜',
-          title: t.title,
-          type: 'Task',
-          action: () => navigate('tasks')
-        });
-      }
-    }
-
-    for (const b of store.state.schedule) {
-      if (q && `${b.title} ${b.category || ''}`.toLowerCase().includes(q)) {
-        items.push({
-          icon: '🕒',
-          title: `${b.title} (${b.startTime})`,
-          type: 'Timetable',
-          action: () => navigate('timetable')
-        });
-      }
+      if (!q || n.title.toLowerCase().includes(q) || n.type.toLowerCase().includes(q)) items.push(n);
     }
 
     for (const sb of store.state.studyBlocks || []) {
       if (q && `${sb.title} ${sb.subject || ''}`.toLowerCase().includes(q)) {
         items.push({
-          icon: '📚',
-          title: `${sb.title} (${sb.startTime})`,
+          icon: '🧱',
+          title: `${sb.title} (${sb.startTime}–${sb.endTime})`,
           type: 'Study Block',
-          action: () => navigate('study')
+          action: () => { setActiveStudyTab('blocks'); navigate('study'); }
         });
+      }
+    }
+
+    if (q) {
+      for (const topic of UPSC_TOPIC_CATALOG) {
+        if (`${topic.name} ${topic.stream} ${topic.notesChecklist || ''}`.toLowerCase().includes(q)) {
+          items.push({
+            icon: topic.stream === 'Maths' ? '📐' : '📖',
+            title: `${topic.name} (${topic.plannedStart.slice(0, 7)})`,
+            type: `UPSC ${topic.stream}`,
+            action: () => { setActiveStudyTab('upsc', 'topics'); navigate('study'); }
+          });
+        }
+      }
+
+      for (const syl of OFFICIAL_UPSC_SYLLABUS) {
+        if (`${syl.paper} ${syl.area} ${syl.detail || ''}`.toLowerCase().includes(q)) {
+          items.push({
+            icon: '📜',
+            title: `${syl.unit || syl.paper}: ${syl.area}`,
+            type: syl.paper,
+            action: () => { setActiveStudyTab('syllabus'); navigate('study'); }
+          });
+        }
       }
     }
 
@@ -1186,7 +1185,7 @@ export function openSearchModal(ctx) {
         items.push({
           icon: '🏋️',
           title: w.name,
-          type: w.kind === 'template' ? 'Split' : 'Workout Log',
+          type: w.kind === 'template' ? 'SHARP Split' : 'Workout Log',
           action: () => navigate('workouts')
         });
       }

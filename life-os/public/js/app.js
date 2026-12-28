@@ -8,12 +8,8 @@ import { store } from './store.js';
 import { FirebaseSyncEngine } from './firebase-sync.js';
 import { escapeHtml, uid, showToast } from './utils.js';
 import { renderHomeView } from './views/home.js';
-import { renderTimetableView } from './views/timetable.js';
 import { renderStudyView } from './views/study.js';
 import { renderWorkoutsView } from './views/workouts.js';
-import { renderTasksView } from './views/tasks.js';
-import { renderPageView } from './views/pages.js';
-import { renderCalendarView } from './views/calendar.js';
 import {
   bindDialogLightDismiss,
   openEditorModal,

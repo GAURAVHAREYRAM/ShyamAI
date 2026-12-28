@@ -1,7 +1,7 @@
 /**
- * Home Launcher — Two Clean Square Liquid Glass Cards ONLY:
- *   1. Study OS  (6 Daily Study Blocks, Tick Discipline & Lazy Zone Radar)
- *   2. Life OS   (SHARP 12-Week Workout Tracker ONLY — No Diet, No Clutter)
+ * Home Launcher — Two Clean Square Liquid Glass Cards + UPSC Planner Summary:
+ *   1. Study OS  (6 Daily Study Blocks, UPSC GS & Maths Plan, Focus Timer & Reports)
+ *   2. Life OS   (SHARP 12-Week Workout Tracker & Daily BMI — No Diet, No Clutter)
  */
 
 import {
@@ -118,12 +118,12 @@ export function renderHomeView(container, ctx) {
   const gsAvgPct = gsTopics.length ? Math.round(gsTopics.reduce((s, t) => s + t.planPct, 0) / gsTopics.length) : 0;
   const mathAvgPct = mathTopics.length ? Math.round(mathTopics.reduce((s, t) => s + t.planPct, 0) / mathTopics.length) : 0;
 
-  const homeWindowRow = (label, timeRange, items) => {
+  const homeWindowRow = (label, timeRange, items, tagColor = 'blue') => {
     const first = items[0];
     return `
       <div class="upsc-home-slot">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
-          <span class="tag tag-purple mono" style="font-size:10.5px;">${escapeHtml(timeRange)}</span>
+          <span class="tag tag-${tagColor} mono" style="font-size:10.5px;">${escapeHtml(timeRange)}</span>
           <span class="muted" style="font-size:11px;font-weight:700;">${escapeHtml(label)}</span>
         </div>
         <div style="font-size:13px;font-weight:700;line-height:1.3;">
@@ -305,9 +305,9 @@ export function renderHomeView(container, ctx) {
 
         <!-- Today's 3 Study Windows -->
         <div class="upsc-home-slots-grid">
-          ${homeWindowRow('GS Morning', '5:00–7:00 AM', upsc.todayPlan.gs_am)}
-          ${homeWindowRow('Maths Optional', '7:30–10:20 AM', upsc.todayPlan.maths)}
-          ${homeWindowRow('GS Afternoon', '1:20–3:30 PM', upsc.todayPlan.gs_pm)}
+          ${homeWindowRow('GS Morning', '5:00–7:00 AM', upsc.todayPlan.gs_am, 'blue')}
+          ${homeWindowRow('Maths Optional', '7:30–10:20 AM', upsc.todayPlan.maths, 'purple')}
+          ${homeWindowRow('GS Afternoon', '1:20–3:30 PM', upsc.todayPlan.gs_pm, 'rose')}
         </div>
 
         <!-- Status Counts + Forecast Milestones -->

@@ -1,6 +1,6 @@
 {
-  "name": "Gaurav's OS — Study & Fitness",
-  "short_name": "My OS",
+  "name": "Gaurav OS — Study & Life",
+  "short_name": "Gaurav OS",
   "description": "Liquid Glass personal workspace for Study OS and Life OS (SHARP Workout & BMI Tracker).",
   "start_url": "./",
   "scope": "./",

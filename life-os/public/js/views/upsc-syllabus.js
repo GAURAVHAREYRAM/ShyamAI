@@ -105,7 +105,7 @@ export function renderOfficialSyllabusExplorer(containerEl, store, rerender, pre
       </div>
       <div class="kpi-card" style="cursor:pointer;" id="upsc-syl-gaps-kpi" title="Filter to syllabus areas not in timetable PDF">
         <div class="kpi-label">Not in Timetable PDF</div>
-        <div class="kpi-value mono" style="color:var(--orange);">${syllabus.unmappedCount}</div>
+        <div class="kpi-value mono" style="color:var(--warning);">${syllabus.unmappedCount}</div>
         <div class="kpi-sub">CSAT, CA, Art, World, IR, Comp Prog</div>
       </div>
     </div>

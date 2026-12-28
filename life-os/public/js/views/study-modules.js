@@ -953,19 +953,22 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
 
   const revisedThisWeek = items.filter((i) => i.kind === 'topic' && weekDateSet.has(i.lastRevised)).length;
 
-  // Compute Letter Grade
+  // Calm, neutral progress status (never shaming grades like "Grade D")
   const pct = curStats.overallPct;
-  const grade = pct >= 90 ? 'S' : pct >= 75 ? 'A' : pct >= 60 ? 'B' : pct >= 45 ? 'C' : 'D';
-  const gradeVerdict =
-    grade === 'S'
-      ? 'Legendary discipline — unstoppable focus!'
-      : grade === 'A'
-      ? 'Strong, consistent execution across your 6 blocks.'
-      : grade === 'B'
-      ? 'Solid progress — tighten up your weakest slot next week.'
-      : grade === 'C'
-      ? 'Inconsistent week — eliminate your #1 distraction below.'
-      : 'Reset & lock in — remember: “Do it tired, Do it bored.”';
+  const statusTier =
+    pct >= 85
+      ? { badge: 'On track', cls: 'grade-S', tag: 'green', note: 'Strong, steady execution across your daily study blocks.' }
+      : pct >= 70
+      ? { badge: 'Strong pace', cls: 'grade-A', tag: 'blue', note: 'Consistent week — protect your core UPSC windows next week.' }
+      : pct >= 50
+      ? { badge: 'Needs attention', cls: 'grade-B', tag: 'yellow', note: 'Solid effort — focus on stabilizing your lowest-consistency slot.' }
+      : { badge: 'Behind plan', cls: 'grade-C', tag: 'orange', note: 'Use smaller focused sessions and Saturday catch-up to rebuild momentum.' };
+
+  const BLOCK_REPORT_LABELS = {
+    std_topic1: 'GS Morning (5:00–7:00 AM)',
+    std_class1: 'Maths Optional (7:30–10:20 AM)',
+    std_class3: 'GS Afternoon (1:20–3:30 PM)'
+  };
 
   // Most improved block vs last week
   let mostImproved = null;
@@ -974,7 +977,7 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
     if (entry.pct !== null && prev && prev.pct !== null) {
       const gain = entry.pct - prev.pct;
       if (!mostImproved || gain > mostImproved.gain) {
-        mostImproved = { title: entry.block.title, gain, pct: entry.pct };
+        mostImproved = { blockId: entry.block.id, title: entry.block.title, gain, pct: entry.pct };
       }
     }
   });
@@ -996,41 +999,44 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
     .join('');
 
   el.innerHTML = `
-    <!-- Weekly Grade Card -->
+    <!-- Weekly Progress Status Hero (Calm & Neutral — No Shaming Grades) -->
     <section class="study-hero-glass" style="margin-bottom:20px;">
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;position:relative;z-index:2;">
-        <div class="report-grade-badge grade-${grade}">${grade}</div>
+        <div class="report-grade-badge ${statusTier.cls}" style="font-size:28px;">${pct}%</div>
         <div>
-          <span class="tag tag-purple">Weekly & Monthly Study Report</span>
-          <h2 style="margin:6px 0 4px;font-size:24px;font-weight:800;">Grade ${grade} · ${pct}% Block Adherence</h2>
-          <p class="muted" style="margin:0;font-size:13.5px;">${gradeVerdict}</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="tag tag-purple">Weekly & Monthly Study Report</span>
+            <span class="tag tag-${statusTier.tag}">${escapeHtml(statusTier.badge)}</span>
+          </div>
+          <h2 style="margin:6px 0 4px;font-size:23px;font-weight:800;">${escapeHtml(statusTier.badge)} · ${pct}% Block Consistency</h2>
+          <p class="muted" style="margin:0;font-size:13.5px;">${escapeHtml(statusTier.note)}</p>
           ${
             mostImproved && mostImproved.gain > 0
-              ? `<div style="margin-top:8px;"><span class="tag tag-green">Most Improved: ${escapeHtml(mostImproved.title)} (+${mostImproved.gain}%)</span></div>`
+              ? `<div style="margin-top:8px;"><span class="tag tag-green">Most Improved: ${escapeHtml(BLOCK_REPORT_LABELS[mostImproved.blockId] || mostImproved.title)} (+${mostImproved.gain}%)</span></div>`
               : ''
           }
         </div>
       </div>
     </section>
 
-    <!-- Primary Study Hours & Weekly / Monthly Averages -->
-    <div class="workout-stats-row">
-      <div class="card" style="padding:14px 16px;">
+    <!-- Primary Study Hours & Weekly / Monthly Averages (4-Color Glass KPI Cards) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
         <div class="kpi-label"><span>Total Study Hours</span>${uiIcon('clock', 16)}</div>
         <div class="kpi-value">${allTimeHrs}h</div>
         <div class="kpi-foot">${allTimeMins.toLocaleString()} min · ${allActiveDays} active day${allActiveDays === 1 ? '' : 's'}</div>
       </div>
-      <div class="card" style="padding:14px 16px;">
+      <div class="kpi-card">
         <div class="kpi-label"><span>Weekly Average</span>${uiIcon('report', 16)}</div>
         <div class="kpi-value">${weekDailyAvgHrs}h<span style="font-size:13px;font-weight:600;color:var(--text-muted);">/day</span></div>
         <div class="kpi-foot">${weekFocusHrs}h total (${weekDailyAvgMins}m/day · ${weekElapsedDays}d)</div>
       </div>
-      <div class="card" style="padding:14px 16px;">
+      <div class="kpi-card">
         <div class="kpi-label"><span>Monthly Average</span>${uiIcon('syllabus', 16)}</div>
         <div class="kpi-value">${monthDailyAvgHrs}h<span style="font-size:13px;font-weight:600;color:var(--text-muted);">/day</span></div>
         <div class="kpi-foot">${monthHrs}h in ${escapeHtml(monthLabel.split(' ')[0])} (${monthDailyAvgMins}m/d · 30d: ${last30AvgHrs}h/d)</div>
       </div>
-      <div class="card" style="padding:14px 16px;">
+      <div class="kpi-card">
         <div class="kpi-label"><span>This Week Total</span>${uiIcon('focus', 16)}</div>
         <div class="kpi-value">${weekFocusHrs}h</div>
         <div class="kpi-foot">${weekFocusMins} min · Avg Rating: ${avgRating ? `${avgRating}/10` : '—'}</div>
@@ -1068,7 +1074,7 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
               return `
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;margin-bottom:4px;">
-                    <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(row.block.title)}</span>
+                    <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(BLOCK_REPORT_LABELS[row.block.id] || row.block.title)}</span>
                     <span class="mono muted" style="font-size:11.5px;flex-shrink:0;">
                       <strong style="color:var(--text-primary);">${(row.loggedWeekMins / 60).toFixed(1)}h</strong> (${row.avgPerDayMin}/${row.plannedPerDay}m avg · ${row.effPct}%)
                     </span>
