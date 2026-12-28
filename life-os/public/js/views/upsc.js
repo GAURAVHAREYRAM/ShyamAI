@@ -31,10 +31,10 @@ import {
   findNextCatchUpDate,
   shiftFutureSubjectForward,
   upsertTopicRecord,
-  updateOfficialSyllabusArea,
   computeUpscDashboardSummary
 } from '../upsc-engine.js';
 import { startFocusForUpscSession } from './study-modules.js';
+import { renderOfficialSyllabusExplorer } from './upsc-syllabus.js';
 
 let activeUpscSubTab = 'schedule'; // 'schedule' | 'topics' | 'forecasts' | 'import'
 let selectedPlanDate = '';
@@ -728,7 +728,7 @@ function renderTopicsSubTab(el, { store, summary, nowIst }, { rerender }) {
 
     ${
       topicFilter === 'official'
-        ? renderOfficialSyllabusPanel(syllabus)
+        ? `<div id="upsc-official-syllabus-host"></div>`
         : `
           <div class="study-blocks-grid">
             ${filteredTopics.map((t) => renderTopicCard(t, nowIst)).join('')}
@@ -748,20 +748,11 @@ function renderTopicsSubTab(el, { store, summary, nowIst }, { rerender }) {
     rerender();
   });
 
-  // Wire Official Syllabus status updates
-  el.querySelectorAll('[data-syl-status]').forEach((sel) => {
-    sel.addEventListener('change', () => {
-      const area = syllabus.areas.find((a) => a.id === sel.dataset.sylStatus);
-      if (!area) return;
-      const val = sel.value;
-      updateOfficialSyllabusArea(store, area, {
-        status: val,
-        covered: val === 'covered' || val === 'revised'
-      });
-      showToast(`Updated ${area.area}`);
-      rerender();
-    });
-  });
+  if (topicFilter === 'official') {
+    const sylHost = el.querySelector('#upsc-official-syllabus-host');
+    if (sylHost) renderOfficialSyllabusExplorer(sylHost, store, rerender, syllabus);
+    return;
+  }
 
   // Wire 4-stage track toggles & topic actions
   const findT = (key) => topics.find((x) => x.key === key);
@@ -1017,65 +1008,6 @@ function renderTopicCard(t, nowIst) {
           : ''
       }
     </article>
-  `;
-}
-
-function renderOfficialSyllabusPanel(syllabus) {
-  const byPaper = new Map();
-  for (const a of syllabus.areas) {
-    if (!byPaper.has(a.paper)) byPaper.set(a.paper, []);
-    byPaper.get(a.paper).push(a);
-  }
-
-  return `
-    <div class="callout" style="margin-bottom:16px;">
-      <div style="flex-shrink:0;">${uiIcon('exams', 20)}</div>
-      <div>
-        <strong>Official UPSC Syllabus vs Imported PDF Plan</strong>
-        <div class="muted" style="font-size:12.5px;margin-top:2px;">
-          Areas marked <span class="tag tag-orange">Not in PDF Plan</span> have no matching lectures in the uploaded PDF. Plan separate self-study / current affairs / essay / CSAT blocks for them so your official syllabus tracking stays honest.
-        </div>
-      </div>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:14px;">
-      ${Array.from(byPaper.entries())
-        .map(
-          ([paper, items]) => `
-          <section class="card">
-            <div class="section-head">
-              <h3 class="section-title">${escapeHtml(paper)}</h3>
-              <span class="tag mono">${items.filter((x) => x.covered).length}/${items.length} covered</span>
-            </div>
-            <div class="mini-list">
-              ${items
-                .map(
-                  (a) => `
-                  <div class="mini-item" style="flex-wrap:wrap;gap:8px;">
-                    <div style="flex:1;min-width:200px;">
-                      <div style="font-size:13.5px;font-weight:700;">${escapeHtml(a.area)}</div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
-                        ${
-                          a.inPdfPlan
-                            ? `<span class="tag tag-blue mono">Linked PDF Plan: ${a.pdfPct}%</span>`
-                            : `<span class="tag tag-orange">Not in PDF Plan — No matching entries</span>`
-                        }
-                      </div>
-                    </div>
-                    <select class="select" style="width:auto;padding:5px 9px;font-size:12px;" data-syl-status="${escapeHtml(a.id)}">
-                      <option value="not_started" ${a.status === 'not_started' ? 'selected' : ''}>Not started</option>
-                      <option value="in_progress" ${a.status === 'in_progress' ? 'selected' : ''}>In progress</option>
-                      <option value="covered" ${a.status === 'covered' ? 'selected' : ''}>Covered</option>
-                      <option value="revised" ${a.status === 'revised' ? 'selected' : ''}>Revised</option>
-                    </select>
-                  </div>`
-                )
-                .join('')}
-            </div>
-          </section>`
-        )
-        .join('')}
-    </div>
   `;
 }
 

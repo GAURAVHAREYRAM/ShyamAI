@@ -19,12 +19,14 @@ import {
   showToast
 } from '../utils.js';
 import { uiIcon } from '../components/icons.js';
+import { OFFICIAL_UPSC_SYLLABUS } from '../data/upsc-official-syllabus.js';
 import {
   getAllMergedSessions,
   logFocusTimeToUpscSession,
   carryForwardSession,
   formatShortDate
 } from '../upsc-engine.js';
+import { renderOfficialSyllabusExplorer } from './upsc-syllabus.js';
 
 // Persistent in-memory Focus Timer state so ticking survives re-renders cleanly
 export const focusTimer = {
@@ -40,7 +42,7 @@ export const focusTimer = {
   intervalId: null
 };
 
-let syllabusSubTab = 'syllabus'; // 'syllabus' | 'flashcards'
+let syllabusSubTab = 'upsc_official'; // 'upsc_official' | 'syllabus' | 'flashcards'
 let selectedSubject = 'All';
 let flashcardIndex = 0;
 let flashcardFlipped = false;
@@ -485,27 +487,33 @@ export function renderSyllabusAndCardsTab(el, ctx, rerender) {
   el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
       <div class="tabs">
-        <button class="tab-btn ${syllabusSubTab === 'syllabus' ? 'active' : ''}" data-sub="syllabus">🧠 Syllabus & Spaced Revision (${topics.length})</button>
-        <button class="tab-btn ${syllabusSubTab === 'flashcards' ? 'active' : ''}" data-sub="flashcards">🃏 Active-Recall Flashcards (${cards.length})</button>
+        <button class="tab-btn ${syllabusSubTab === 'upsc_official' ? 'active' : ''}" data-sub="upsc_official">📜 Official UPSC Syllabus (${OFFICIAL_UPSC_SYLLABUS.length})</button>
+        <button class="tab-btn ${syllabusSubTab === 'syllabus' ? 'active' : ''}" data-sub="syllabus">🧠 Spaced Revision (${topics.length})</button>
+        <button class="tab-btn ${syllabusSubTab === 'flashcards' ? 'active' : ''}" data-sub="flashcards">🃏 Flashcards (${cards.length})</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${
           syllabusSubTab === 'syllabus'
             ? `<button class="btn btn-primary btn-sm" id="add-topic-btn">+ Add Topic</button>`
-            : `<button class="btn btn-primary btn-sm" id="add-flashcard-btn">+ New Flashcard</button>`
+            : syllabusSubTab === 'flashcards'
+              ? `<button class="btn btn-primary btn-sm" id="add-flashcard-btn">+ New Flashcard</button>`
+              : ''
         }
       </div>
     </div>
 
-    <!-- Subject Filter Pills -->
-    <div class="day-strip" style="margin-bottom:16px;">
-      ${subjects
-        .map(
-          (subj) =>
-            `<button class="day-pill ${selectedSubject === subj ? 'active' : ''}" data-subj="${escapeHtml(subj)}">${escapeHtml(subj)}</button>`
-        )
-        .join('')}
-    </div>
+    ${
+      syllabusSubTab !== 'upsc_official'
+        ? `<div class="day-strip" style="margin-bottom:16px;">
+            ${subjects
+              .map(
+                (subj) =>
+                  `<button class="day-pill ${selectedSubject === subj ? 'active' : ''}" data-subj="${escapeHtml(subj)}">${escapeHtml(subj)}</button>`
+              )
+              .join('')}
+          </div>`
+        : ''
+    }
 
     <div id="syllabus-sub-body"></div>
   `;
@@ -531,6 +539,11 @@ export function renderSyllabusAndCardsTab(el, ctx, rerender) {
   el.querySelector('#add-flashcard-btn')?.addEventListener('click', () => openModal('studyFlashcard', {}));
 
   const subBody = el.querySelector('#syllabus-sub-body');
+
+  if (syllabusSubTab === 'upsc_official') {
+    renderOfficialSyllabusExplorer(subBody, store, rerender);
+    return;
+  }
 
   if (syllabusSubTab === 'syllabus') {
     const masteredCount = topics.filter((t) => t.status === 'mastered').length;

@@ -15,7 +15,14 @@ import {
   getCanonicalUpscPlan,
   getCanonicalById
 } from './data/upsc-plan-2027.js';
+import {
+  OFFICIAL_UPSC_SYLLABUS,
+  UPSC_SYLLABUS_PAPERS,
+  UPSC_PREP_STRATEGY
+} from './data/upsc-official-syllabus.js';
 import { uid, addDays, getDayOfWeek } from './utils.js';
+
+export { OFFICIAL_UPSC_SYLLABUS, UPSC_SYLLABUS_PAPERS, UPSC_PREP_STRATEGY };
 
 export const UPSC_TIMEZONE = 'Asia/Kolkata';
 export const UPSC_PLAN_START = '2027-01-20';
@@ -50,50 +57,6 @@ export const DEFAULT_TOPIC_REQUIREMENTS = {
   minRevisions: 2,
   notesCheck: true
 };
-
-/**
- * Official UPSC CSE Syllabus Areas (Prelims + Mains + Maths Optional Paper I & II)
- * Explicitly distinguishes areas covered by the imported PDF plan vs areas with NO matching PDF entries.
- */
-export const OFFICIAL_UPSC_SYLLABUS = [
-  // Prelims & General
-  { id: 'usyl_prelims_ca', paper: 'Prelims & Mains', area: 'Current Events of National & International Importance', pdfSubjects: [], inPdfPlan: false },
-  { id: 'usyl_csat', paper: 'Prelims Paper II (CSAT)', area: 'Comprehension, Logical Reasoning, Quantitative Aptitude & Decision Making', pdfSubjects: [], inPdfPlan: false },
-  { id: 'usyl_essay', paper: 'Mains Essay Paper', area: 'Philosophical, Socio-Economic & Governance Essay Writing Practice', pdfSubjects: [], inPdfPlan: false },
-
-  // GS Paper I
-  { id: 'usyl_gs1_art', paper: 'GS Paper I', area: 'Indian Heritage & Culture (Art, Architecture, Literature — Dedicated Coverage)', pdfSubjects: [], inPdfPlan: false },
-  { id: 'usyl_gs1_ancient', paper: 'GS Paper I', area: 'Ancient Indian History', pdfSubjects: ['GS::Ancient India'], inPdfPlan: true },
-  { id: 'usyl_gs1_medieval', paper: 'GS Paper I', area: 'Medieval Indian History', pdfSubjects: ['GS::Medieval India'], inPdfPlan: true },
-  { id: 'usyl_gs1_modern', paper: 'GS Paper I', area: 'Modern Indian History & Freedom Struggle', pdfSubjects: ['GS::Modern Indian History'], inPdfPlan: true },
-  { id: 'usyl_gs1_postind', paper: 'GS Paper I', area: 'Post-Independence Consolidation & Reorganization', pdfSubjects: [], inPdfPlan: false },
-  { id: 'usyl_gs1_world', paper: 'GS Paper I', area: 'History of the World (18th Century Onwards)', pdfSubjects: [], inPdfPlan: false },
-  { id: 'usyl_gs1_society', paper: 'GS Paper I', area: 'Indian Society, Diversity, Women, Urbanization & Globalization', pdfSubjects: ['GS::Indian Society & Social Justice'], inPdfPlan: true },
-  { id: 'usyl_gs1_geo', paper: 'GS Paper I', area: 'Physical, Indian & World Geography + Resources', pdfSubjects: ['GS::Geography'], inPdfPlan: true },
-
-  // GS Paper II
-  { id: 'usyl_gs2_polity', paper: 'GS Paper II', area: 'Indian Constitution, Polity, Parliament, Judiciary & Federalism', pdfSubjects: ['GS::Indian Polity'], inPdfPlan: true },
-  { id: 'usyl_gs2_gov', paper: 'GS Paper II', area: 'Governance, Transparency, E-Governance & Civil Services', pdfSubjects: ['GS::Governance'], inPdfPlan: true },
-  { id: 'usyl_gs2_sj', paper: 'GS Paper II', area: 'Social Justice, Welfare Schemes, Health & Education', pdfSubjects: ['GS::Indian Society & Social Justice'], inPdfPlan: true },
-  { id: 'usyl_gs2_ir', paper: 'GS Paper II', area: 'International Relations, Bilateral/Regional Groupings & Indian Diaspora', pdfSubjects: [], inPdfPlan: false },
-
-  // GS Paper III
-  { id: 'usyl_gs3_econ', paper: 'GS Paper III', area: 'Indian Economy, Budgeting, Agriculture, Infrastructure & Growth', pdfSubjects: ['GS::Indian Economy'], inPdfPlan: true },
-  { id: 'usyl_gs3_st', paper: 'GS Paper III', area: 'Science & Technology, Space, IT, Biotech & Indigenization', pdfSubjects: ['GS::Science & Technology'], inPdfPlan: true },
-  { id: 'usyl_gs3_env', paper: 'GS Paper III', area: 'Environment, Biodiversity, Climate Change & EIA', pdfSubjects: ['GS::Environment & Ecology'], inPdfPlan: true },
-  { id: 'usyl_gs3_dm', paper: 'GS Paper III', area: 'Disaster & Disaster Management', pdfSubjects: ['GS::Disaster Management'], inPdfPlan: true },
-  { id: 'usyl_gs3_sec', paper: 'GS Paper III', area: 'Internal Security, Cyber Security, Border Management & Extremism', pdfSubjects: ['GS::Internal Security'], inPdfPlan: true },
-
-  // GS Paper IV
-  { id: 'usyl_gs4_ethics', paper: 'GS Paper IV', area: 'Ethics, Integrity, Aptitude, Emotional Intelligence & Case Studies', pdfSubjects: ['GS::Ethics'], inPdfPlan: true },
-
-  // Maths Optional Paper I & II
-  { id: 'usyl_m1_la_ag', paper: 'Maths Optional Paper I', area: 'Linear Algebra & Analytic Geometry', pdfSubjects: ['Maths::Linear Algebra foundations', 'Maths::Analytic Geometry'], inPdfPlan: true },
-  { id: 'usyl_m1_calc', paper: 'Maths Optional Paper I', area: 'Calculus (Differential & Integral) + Vector Analysis', pdfSubjects: ['Maths::CH04 Differential Calculus', 'Maths::CH05 Integral Calculus', 'Maths::Vector Calculus bridge', 'Maths::CH06 Vector Calculus'], inPdfPlan: true },
-  { id: 'usyl_m1_ode_sd', paper: 'Maths Optional Paper I', area: 'Ordinary Differential Equations, Statics & Dynamics', pdfSubjects: ['Maths::Ordinary Differential Equations', 'Maths::Statics', 'Maths::Dynamics and Motion'], inPdfPlan: true },
-  { id: 'usyl_m2_alg_ana', paper: 'Maths Optional Paper II', area: 'Number Theory, Modern Algebra, Real Analysis & Complex Analysis', pdfSubjects: ['Maths::Number Theory and Modern Algebra', 'Maths::Real Analysis', 'Maths::Complex Analysis'], inPdfPlan: true },
-  { id: 'usyl_m2_lp_pde', paper: 'Maths Optional Paper II', area: 'Linear Programming, Partial Differential Equations, Numerical Analysis & Fluid Dynamics', pdfSubjects: ['Maths::Linear Programming', 'Maths::Partial Differential Equations', 'Maths::Numerical Analysis', 'Maths::Fluid Dynamics'], inPdfPlan: true }
-];
 
 /* ==========================================================================
    1. ASIA/KOLKATA DATE & TIME UTILITIES
@@ -874,15 +837,24 @@ export function computeOfficialSyllabusState(store, topicsList = null) {
 
 export function updateOfficialSyllabusArea(store, areaItem, patch) {
   const existing = getUpscRecords(store).find((r) => r.kind === 'syllabus' && r.id === areaItem.id) || {
-    id: areaItem.id,
+    id: String(areaItem.id).slice(0, 100),
     kind: 'syllabus',
-    paper: areaItem.paper,
-    area: areaItem.area,
+    paper: String(areaItem.paper || '').slice(0, 80),
+    area: String(areaItem.area || '').slice(0, 200),
     covered: false,
     status: 'not_started',
     notes: ''
   };
-  store.upsert('upscRecords', { ...existing, ...patch });
+  const safeDoc = {
+    id: existing.id,
+    kind: 'syllabus',
+    paper: String(patch.paper ?? existing.paper ?? areaItem.paper ?? '').slice(0, 80),
+    area: String(patch.area ?? existing.area ?? areaItem.area ?? '').slice(0, 200),
+    covered: Boolean(patch.covered !== undefined ? patch.covered : existing.covered),
+    status: String(patch.status ?? existing.status ?? 'not_started'),
+    notes: String(patch.notes !== undefined ? patch.notes : existing.notes || '').slice(0, 2000)
+  };
+  store.upsert('upscRecords', safeDoc);
 }
 
 /* ==========================================================================
