@@ -273,6 +273,52 @@ export function getSessionsForDate(store, isoDate) {
   };
 }
 
+/**
+ * Auto-builds the Mon–Sat Weekly Recall list for any Sunday date (Feature 1)
+ * Pulls the exact GS lectures and Maths lectures scheduled/studied Mon–Sat so
+ * Sunday closed-book revision & 2-problem redo cards are always pre-populated!
+ */
+export function getSundayWeeklyRecap(store, sundayIso) {
+  if (!sundayIso || getDayOfWeek(sundayIso) !== 0) return null;
+  const monIso = addDays(sundayIso, -6);
+  const satIso = addDays(sundayIso, -1);
+  const all = getAllMergedSessions(store);
+
+  const gsSeen = new Map();
+  const mathsItems = [];
+
+  for (const s of all) {
+    if (s.isCarryover || s.date < monIso || s.date > satIso) continue;
+    if (s.stream === 'GS' && s.slot === 'gs_am' && s.activityType !== 'saturday_practice') {
+      const key = `${s.date}::${s.subject}::${s.topic}`;
+      if (!gsSeen.has(key)) {
+        gsSeen.set(key, {
+          date: s.date,
+          subject: s.subject,
+          topic: s.lectureRef && !s.topic.includes(s.lectureRef) ? `${s.lectureRef}: ${s.topic}` : s.topic,
+          status: s.status,
+          mistakes: s.mistakes || ''
+        });
+      }
+    } else if (s.stream === 'Maths' && s.activityType !== 'sunday_revision') {
+      mathsItems.push({
+        date: s.date,
+        subject: s.subject,
+        topic: `${s.lectureRef ? `${s.lectureRef} · ` : ''}${s.topic}${s.partTag ? ` (${s.partTag})` : ''}`,
+        status: s.status,
+        mistakes: s.mistakes || ''
+      });
+    }
+  }
+
+  return {
+    monIso,
+    satIso,
+    gs: Array.from(gsSeen.values()),
+    maths: mathsItems
+  };
+}
+
 export function getBacklogCarryovers(store) {
   return getAllMergedSessions(store)
     .filter((s) => s.isCarryover && s.status !== 'completed')

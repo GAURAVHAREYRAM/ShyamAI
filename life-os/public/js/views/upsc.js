@@ -26,6 +26,7 @@ import {
   importUpscPlanIdempotent,
   getUpscMeta,
   getSessionsForDate,
+  getSundayWeeklyRecap,
   saveUpscSessionUpdate,
   carryForwardSession,
   findNextCatchUpDate,
@@ -35,6 +36,7 @@ import {
 } from '../upsc-engine.js';
 import { startFocusForUpscSession } from './study-modules.js';
 import { renderOfficialSyllabusExplorer } from './upsc-syllabus.js';
+import { renderUpscErrorAndFormulaVault } from './upsc-errors.js';
 
 let activeUpscSubTab = 'schedule'; // 'schedule' | 'topics' | 'forecasts' | 'import'
 let selectedPlanDate = '';
@@ -115,6 +117,9 @@ export function renderUpscPlannerView(el, ctx, { switchToFocusTab, rerenderStudy
           <button class="tab-btn ${activeUpscSubTab === 'forecasts' ? 'active' : ''}" data-utab="forecasts">
             ${uiIcon('forecast', 15)}<span>Forecasts</span>
           </button>
+          <button class="tab-btn ${activeUpscSubTab === 'errors' ? 'active' : ''}" data-utab="errors">
+            ${uiIcon('exams', 15)}<span>Error Log & Formulas</span>
+          </button>
           <button class="tab-btn ${activeUpscSubTab === 'import' ? 'active' : ''}" data-utab="import">
             ${uiIcon('report', 15)}<span>Import & Review (${UPSC_IMPORT_SUMMARY.reviewGroups.length})</span>
           </button>
@@ -139,6 +144,8 @@ export function renderUpscPlannerView(el, ctx, { switchToFocusTab, rerenderStudy
     renderTopicsSubTab(body, { store, summary, nowIst }, { rerender });
   } else if (activeUpscSubTab === 'forecasts') {
     renderForecastsSubTab(body, { summary }, { rerender });
+  } else if (activeUpscSubTab === 'errors') {
+    renderUpscErrorAndFormulaVault(body, store, rerender);
   } else {
     renderImportReviewSubTab(body, { store }, { rerender });
   }
@@ -150,6 +157,7 @@ export function renderUpscPlannerView(el, ctx, { switchToFocusTab, rerenderStudy
 
 function renderScheduleSubTab(el, { store, summary, nowIst }, { rerender, launchFocus }) {
   const dayPlan = getSessionsForDate(store, selectedPlanDate);
+  const sundayRecap = getSundayWeeklyRecap(store, selectedPlanDate);
   const pending = summary.pendingConfirmations;
   const backlog = summary.backlog;
   const na = summary.nextAction;
@@ -203,6 +211,31 @@ function renderScheduleSubTab(el, { store, summary, nowIst }, { rerender, launch
             <div class="muted" style="font-size:12px;font-weight:700;">${escapeHtml(item.subject)}</div>
             <h4 style="margin:2px 0 4px;font-size:16px;font-weight:800;line-height:1.3;">${escapeHtml(item.topic)}</h4>
             <p class="muted" style="margin:0;font-size:12.5px;line-height:1.5;">${escapeHtml(item.plannedWork)}</p>
+            ${
+              sundayRecap && item.activityType === 'sunday_revision' && !item.isCarryover
+                ? (() => {
+                    const list = item.stream === 'Maths' ? sundayRecap.maths : sundayRecap.gs;
+                    if (!list.length) return '';
+                    return `
+                      <div class="sunday-recap-box">
+                        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">
+                          🔁 Auto-Filled Mon–Sat ${item.stream} Topics to Recall (${list.length})
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:3px;">
+                          ${list
+                            .map(
+                              (r) =>
+                                `<div style="font-size:12px;display:flex;gap:6px;align-items:baseline;">
+                                  <span class="mono" style="opacity:.75;">${r.status === 'completed' ? '✓' : '○'} ${escapeHtml(r.date.slice(5))}</span>
+                                  <span><strong>${escapeHtml(r.subject)}</strong> — ${escapeHtml(r.topic)}</span>
+                                </div>`
+                            )
+                            .join('')}
+                        </div>
+                      </div>`;
+                  })()
+                : ''
+            }
             ${
               item.needsReview
                 ? `<div class="upsc-note-strip" style="margin-top:6px;">Check note (p.${item.page}): ${escapeHtml(item.reviewReason)}</div>`

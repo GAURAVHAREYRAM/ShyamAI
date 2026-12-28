@@ -1667,11 +1667,13 @@ body::after {
 [data-utab="schedule"]  { background: rgba(59, 130, 246, 0.09); border: 1px solid rgba(59, 130, 246, 0.20); }
 [data-utab="topics"]    { background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.20); }
 [data-utab="forecasts"] { background: rgba(139, 92, 246, 0.09); border: 1px solid rgba(139, 92, 246, 0.20); }
+[data-utab="errors"]    { background: rgba(244, 63, 94, 0.09);  border: 1px solid rgba(244, 63, 94, 0.20); }
 [data-utab="import"]    { background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.22); }
 
 [data-utab="schedule"].active  { background: linear-gradient(135deg, #2563eb, #0ea5e9) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(37, 99, 235, 0.28); }
 [data-utab="topics"].active    { background: linear-gradient(135deg, #059669, #14b8a6) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(5, 150, 105, 0.28); }
 [data-utab="forecasts"].active { background: linear-gradient(135deg, #7c3aed, #6366f1) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(124, 58, 237, 0.28); }
+[data-utab="errors"].active    { background: linear-gradient(135deg, #e11d48, #ec4899) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(225, 29, 72, 0.28); }
 [data-utab="import"].active    { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(217, 119, 6, 0.28); }
 
 /* Syllabus 3 Sub-Tabs & Topic Filter Sub-Tabs */
@@ -2875,6 +2877,83 @@ dialog.modal::backdrop { background: rgba(10, 14, 30, 0.44); backdrop-filter: bl
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Sunday Auto-Filled Mon–Sat Revision Box */
+.sunday-recap-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  color: var(--text-primary);
+}
+:root[data-theme="dark"] .sunday-recap-box {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(129, 140, 248, 0.28);
+}
+
+/* Daily Current Affairs & CSAT Mini-Tracker */
+.ca-mini-strip {
+  background: linear-gradient(135deg, rgba(204, 251, 241, 0.58), rgba(255, 255, 255, 0.50), rgba(224, 231, 255, 0.54)) !important;
+  border-color: rgba(20, 184, 166, 0.28) !important;
+}
+:root[data-theme="dark"] .ca-mini-strip {
+  background: linear-gradient(135deg, rgba(17, 94, 89, 0.36), rgba(16, 22, 38, 0.52), rgba(49, 46, 129, 0.32)) !important;
+  border-color: rgba(45, 212, 191, 0.28) !important;
+}
+.ca-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid rgba(20, 184, 166, 0.28);
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--text-primary);
+  transition: all 0.14s ease;
+}
+:root[data-theme="dark"] .ca-chip-btn {
+  background: rgba(15, 23, 42, 0.52);
+  border-color: rgba(45, 212, 191, 0.28);
+}
+.ca-chip-btn:hover { transform: translateY(-1px); border-color: #0d9488; }
+.ca-chip-btn.done {
+  background: linear-gradient(135deg, #059669, #14b8a6);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+
+/* Focus Timer Offline Ambient Soundscape Bar */
+.ambient-sound-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid var(--glass-border);
+}
+:root[data-theme="dark"] .ambient-sound-bar {
+  background: rgba(15, 23, 42, 0.48);
+}
+
+/* Life OS Progressive Overload Badge */
+.overload-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: var(--tag-green-fg);
 }
 
 /* Official UPSC CSE Syllabus Explorer */

@@ -297,6 +297,30 @@ function renderDailySharpBlocks(el, templates, completedDowThisWeek, todayDow, u
   const liveVol = computeWorkoutVolume(draft);
   const progressPct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
 
+  // Build Progressive Overload lookup from most recent logged workouts
+  const recentLogs = (ctx.store.state.workouts || [])
+    .filter((w) => w.kind === 'log')
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const lastExerciseStats = new Map();
+  for (const lg of recentLogs) {
+    for (const lex of lg.exercises || []) {
+      const key = String(lex.name || '').trim().toLowerCase();
+      if (!key || lastExerciseStats.has(key)) continue;
+      let bestW = 0;
+      let bestR = 0;
+      for (const s of lex.sets || []) {
+        const sw = Number(s.weight) || 0;
+        const sr = Number(s.reps) || 0;
+        if (sw > bestW || (sw === bestW && sr > bestR)) {
+          bestW = sw;
+          bestR = sr;
+        }
+      }
+      lastExerciseStats.set(key, { weight: bestW, reps: bestR, date: lg.date || '' });
+    }
+  }
+  const bumpStep = unit === 'lbs' ? 5 : 2.5;
+
   // Group exercises by section (Warm Up, Superset 2, Superset 3, Superset 4, Abs / Cardio)
   const groupOrder = [];
   const groupsMap = new Map();
@@ -388,6 +412,13 @@ function renderDailySharpBlocks(el, templates, completedDowThisWeek, todayDow, u
                     `;
                   }
 
+                  const lastStat = lastExerciseStats.get(String(ex.name || '').trim().toLowerCase()) || null;
+                  const overloadHint = lastStat
+                    ? lastStat.weight > 0
+                      ? `Last (${lastStat.date.slice(5)}): ${lastStat.weight}${unit} × ${lastStat.reps} → Aim ${(lastStat.weight + bumpStep).toFixed(1).replace(/\.0$/, '')}${unit}`
+                      : `Last (${lastStat.date.slice(5)}): ${lastStat.reps} reps → Aim ${lastStat.reps + 1} reps`
+                    : '';
+
                   return `
                     <div style="padding-top:6px;border-top:1px solid var(--border-hairline);">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
@@ -396,8 +427,16 @@ function renderDailySharpBlocks(el, templates, completedDowThisWeek, todayDow, u
                           <div class="muted" style="font-size:11.5px;">
                             ${escapeHtml(ex.muscle)} · Target: <strong class="mono">${ex.sets.length} × ${escapeHtml(ex.targetReps || '8')}</strong>
                           </div>
+                          ${overloadHint ? `<div class="overload-badge mono">📈 ${escapeHtml(overloadHint)}</div>` : ''}
                         </div>
-                        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11.5px;" data-add-set="${exIdx}">+ Set</button>
+                        <div style="display:flex;gap:5px;align-items:center;">
+                          ${
+                            ex.sets.some((s) => Number(s.weight) > 0)
+                              ? `<button class="btn btn-secondary btn-sm mono" style="padding:3px 7px;font-size:11px;" data-bump-wt="${exIdx}" title="Progressive overload: add +${bumpStep} ${unit} to all sets">+${bumpStep}${escapeHtml(unit)}</button>`
+                              : ''
+                          }
+                          <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11.5px;" data-add-set="${exIdx}">+ Set</button>
+                        </div>
                       </div>
 
                       <table class="sets-table" style="margin-top:4px;">
@@ -479,6 +518,18 @@ function renderDailySharpBlocks(el, templates, completedDowThisWeek, todayDow, u
     });
   });
 
+  el.querySelectorAll('[data-bump-wt]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ex = draft.exercises[Number(btn.dataset.bumpWt)];
+      if (!ex) return;
+      for (const s of ex.sets) {
+        s.weight = Number(((Number(s.weight) || 0) + bumpStep).toFixed(1));
+      }
+      showToast(`Bumped ${ex.name} by +${bumpStep} ${unit} 💪`);
+      rerender();
+    });
+  });
+
   el.querySelector('#complete-sharp-day-btn')?.addEventListener('click', () => {
     // Save logged workout to store (which syncs to Firebase if connected!)
     const logDoc = {
@@ -553,15 +604,26 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
 
   const byDate = new Map(entries.map((e) => [e.date, e]));
 
-  // Current week Mon–Sat dates (6 days — Sunday excluded!)
+  // Current week & last week Mon–Sat averages (6 days — Sunday excluded!)
   const monIso = getMondayOfWeek(today);
   const monSatDates = Array.from({ length: 6 }, (_, i) => addDays(monIso, i));
+  const prevMonSatDates = Array.from({ length: 6 }, (_, i) => addDays(monIso, i - 7));
   const weekLogged = monSatDates.filter((d) => byDate.has(d));
+  const prevWeekLogged = prevMonSatDates.filter((d) => byDate.has(d));
   const weekAvgKg = weekLogged.length
     ? Number((weekLogged.reduce((s, d) => s + Number(byDate.get(d).weightKg), 0) / weekLogged.length).toFixed(1))
     : null;
+  const prevWeekAvgKg = prevWeekLogged.length
+    ? Number((prevWeekLogged.reduce((s, d) => s + Number(byDate.get(d).weightKg), 0) / prevWeekLogged.length).toFixed(1))
+    : null;
+  const avgDeltaKg = weekAvgKg !== null && prevWeekAvgKg !== null ? Number((weekAvgKg - prevWeekAvgKg).toFixed(1)) : null;
+
+  // Target Body Weight Goal (stored cleanly in validated `goals` collection!)
+  const wtGoalDoc = (store.state.goals || []).find((g) => g.id === 'goal_target_weight') || null;
+  const targetWeightKg = wtGoalDoc && Number(wtGoalDoc.targetValue) > 0 ? Number(wtGoalDoc.targetValue) : null;
 
   const latest = entries[0] || null;
+  const distToGoal = latest && targetWeightKg ? Number((Number(latest.weightKg) - targetWeightKg).toFixed(1)) : null;
   const oldestThisWeek = weekLogged.length >= 2 ? byDate.get(weekLogged[0]) : null;
   const newestThisWeek = weekLogged.length >= 2 ? byDate.get(weekLogged[weekLogged.length - 1]) : null;
   const weekChange =
@@ -574,13 +636,14 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
 
   const selectedRec = byDate.get(selectedWeightDate);
 
-  // Trend chart (last 12 weigh-ins, chronological)
+  // Trend chart (last 12 weigh-ins, chronological) + Target Weight Goal Line!
   const trendList = entries.slice(0, 12).reverse();
   let trendSvg = `<div class="muted" style="font-size:13px;padding:14px 0;">Log at least 2 days (Mon–Sat) to see your Weight & BMI trend curve.</div>`;
   if (trendList.length >= 2) {
     const weights = trendList.map((e) => Number(e.weightKg));
-    const minW = Math.min(...weights) - 0.8;
-    const maxW = Math.max(...weights) + 0.8;
+    const scaleVals = targetWeightKg ? [...weights, targetWeightKg] : weights;
+    const minW = Math.min(...scaleVals) - 0.8;
+    const maxW = Math.max(...scaleVals) + 0.8;
     const span = Math.max(1, maxW - minW);
     const width = Math.max(360, trendList.length * 52 + 24);
     const pts = trendList
@@ -590,6 +653,7 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
         return { x, y, w: Number(e.weightKg), d: e.date.slice(5) };
       });
     const polyline = pts.map((p) => `${p.x},${p.y}`).join(' ');
+    const goalY = targetWeightKg ? Math.round(115 - ((targetWeightKg - minW) / span) * 85) : null;
     trendSvg = `
       <svg class="volume-chart" viewBox="0 0 ${width} 145" preserveAspectRatio="xMinYMid meet">
         <defs>
@@ -599,6 +663,12 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
             <stop offset="100%" stop-color="#8b5cf6"/>
           </linearGradient>
         </defs>
+        ${
+          goalY !== null
+            ? `<line x1="12" y1="${goalY}" x2="${width - 12}" y2="${goalY}" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.85"/>
+               <text x="${width - 14}" y="${Math.max(14, goalY - 5)}" text-anchor="end" font-size="10" font-weight="700" fill="#10b981" font-family="var(--font-mono)">🎯 Goal ${targetWeightKg} kg</text>`
+            : ''
+        }
         <polyline fill="none" stroke="url(#wtLineGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${polyline}" />
         ${pts
           .map(
@@ -637,8 +707,12 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
               <label for="bmi-height">Your Height (cm)</label>
               <input id="bmi-height" class="input mono" type="number" step="0.5" min="100" max="250" required value="${heightCm}" />
             </div>
-            <button type="submit" class="btn btn-primary" style="height:38px;">✓ Save Weight & Calculate BMI</button>
+            <div class="field">
+              <label for="bmi-target-wt">Target Weight Goal (kg)</label>
+              <input id="bmi-target-wt" class="input mono" type="number" step="0.5" min="35" max="200" placeholder="e.g. 70" value="${targetWeightKg ?? ''}" />
+            </div>
           </div>
+          <button type="submit" class="btn btn-primary" style="height:38px;">✓ Save Weight, Goal &amp; Calculate BMI</button>
           <div class="field-hint">
             Tip: Weigh yourself every morning Monday to Saturday before breakfast. Sunday is automatically OFF!
           </div>
@@ -658,7 +732,17 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
           </div>
           <div style="text-align:right;">
             <div class="mono" style="font-size:18px;font-weight:800;">${latest ? `${latest.weightKg} kg` : '—'}</div>
-            <div class="muted" style="font-size:11.5px;">Height: ${heightCm} cm · ${weekAvgKg ? `Wk avg: ${weekAvgKg} kg` : 'No avg yet'}</div>
+            <div class="muted" style="font-size:11.5px;">
+              Height: ${heightCm} cm · ${weekAvgKg ? `Wk avg: ${weekAvgKg} kg` : 'No avg yet'}
+              ${avgDeltaKg !== null ? ` (${avgDeltaKg > 0 ? `+${avgDeltaKg}` : avgDeltaKg} vs last wk)` : ''}
+            </div>
+            ${
+              targetWeightKg
+                ? `<div class="mono" style="font-size:11.5px;margin-top:3px;color:var(--success);font-weight:700;">
+                    🎯 Goal: ${targetWeightKg} kg${distToGoal !== null ? ` · ${distToGoal === 0 ? 'Goal reached!' : `${Math.abs(distToGoal)} kg ${distToGoal > 0 ? 'to lose' : 'to gain'}`}` : ''}
+                  </div>`
+                : ''
+            }
           </div>
         </div>
 
@@ -773,12 +857,27 @@ function renderWeightBmiTab(el, unit, ctx, rerender) {
     }
     const weightKg = Number(el.querySelector('#bmi-weight').value);
     const nextHeight = Number(el.querySelector('#bmi-height').value);
+    const nextGoalKg = Number(el.querySelector('#bmi-target-wt')?.value);
     if (!weightKg || weightKg < 20 || weightKg > 350) {
       showToast('Enter a valid weight in kg');
       return;
     }
     if (nextHeight >= 100 && nextHeight <= 250 && nextHeight !== heightCm) {
       store.updateProfile({ heightCm: nextHeight });
+    }
+    if (nextGoalKg >= 35 && nextGoalKg <= 200) {
+      store.upsert('goals', {
+        id: 'goal_target_weight',
+        title: 'Target Body Weight',
+        category: 'Fitness',
+        targetDate: '',
+        currentValue: Number(weightKg.toFixed(1)),
+        targetValue: Number(nextGoalKg.toFixed(1)),
+        unit: 'kg',
+        status: Math.abs(weightKg - nextGoalKg) <= 0.5 ? 'completed' : 'active',
+        milestones: [],
+        notes: 'Life OS BMI target weight goal'
+      });
     }
     const existing = (store.state.healthMetrics || []).find((m) => m.id === date) || {};
     store.upsert('healthMetrics', {

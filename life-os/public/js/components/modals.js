@@ -1135,7 +1135,9 @@ export function openSearchModal(ctx) {
       { icon: '🏠', title: 'Home (Study OS, Life OS & UPSC Summary)', type: 'View', action: () => navigate('home') },
       { icon: '📚', title: 'Study OS — 6 Daily Blocks & Live UPSC Schedule', type: 'Study OS', action: () => { setActiveStudyTab('blocks'); navigate('study'); } },
       { icon: '🎯', title: 'UPSC Tracker — Today, Topics, Forecasts & Backlog', type: 'UPSC Plan', action: () => { setActiveStudyTab('upsc', 'schedule'); navigate('study'); } },
+      { icon: '⚠️', title: 'Error Log & Maths Formula Vault', type: 'UPSC Vault', action: () => { setActiveStudyTab('upsc', 'errors'); navigate('study'); } },
       { icon: '📜', title: 'Official UPSC Syllabus (Prelims, GS I–IV, Maths I & II)', type: 'Syllabus', action: () => { setActiveStudyTab('syllabus'); navigate('study'); } },
+      { icon: '🧮', title: 'UPSC Prelims Mock Calculator & Mains Answer Counter', type: 'Exams', action: () => { setActiveStudyTab('exams'); navigate('study'); } },
       { icon: '⏱️', title: 'Focus Timer — Pomodoro & Deep Work', type: 'Study OS', action: () => { setActiveStudyTab('focus'); navigate('study'); } },
       { icon: '📊', title: 'Study Report — Weekly & Monthly Hours Averages', type: 'Study OS', action: () => { setActiveStudyTab('report'); navigate('study'); } },
       { icon: '🏋️', title: 'Life OS — SHARP Workout Tracker & Daily BMI', type: 'Life OS', action: () => navigate('workouts') }

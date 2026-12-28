@@ -19,6 +19,7 @@ import {
   showToast
 } from '../utils.js';
 import { uiIcon } from '../components/icons.js';
+import { ambientAudio } from '../components/ambient-audio.js';
 import { OFFICIAL_UPSC_SYLLABUS } from '../data/upsc-official-syllabus.js';
 import {
   getAllMergedSessions,
@@ -314,6 +315,32 @@ export function renderFocusTimerTab(el, ctx, rerender) {
         <button id="focus-log-partial" class="btn btn-secondary">◑ Log Partial Time</button>
         <button id="focus-complete-now" class="btn btn-primary">✓ Finish & Mark Complete</button>
       </div>
+
+      <!-- Offline Ambient Focus Soundscapes (Zero Internet / Web Audio API) -->
+      <div class="ambient-sound-bar">
+        <span class="muted" style="font-size:11.5px;font-weight:700;">🎧 Ambient Sound:</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          ${[
+            ['off', '🔇 Off'],
+            ['brown', '🌊 Brown Noise'],
+            ['rain', '🌧️ Soft Rain'],
+            ['hum', '✨ Focus Hum']
+          ]
+            .map(
+              ([m, lbl]) =>
+                `<button type="button" class="btn btn-sm ${ambientAudio.mode === m ? 'btn-primary' : 'btn-ghost'}" data-amb-mode="${m}" style="padding:4px 9px;font-size:11.5px;">${lbl}</button>`
+            )
+            .join('')}
+        </div>
+        ${
+          ambientAudio.mode !== 'off'
+            ? `<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);">
+                Vol
+                <input id="ambient-vol-slider" type="range" min="5" max="100" value="${Math.round(ambientAudio.volume * 100)}" style="width:78px;accent-color:var(--accent);" />
+              </label>`
+            : ''
+        }
+      </div>
     </div>
 
     <div class="dashboard-grid">
@@ -464,6 +491,17 @@ export function renderFocusTimerTab(el, ctx, rerender) {
     rerender();
   });
 
+  el.querySelectorAll('[data-amb-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ambientAudio.setMode(btn.dataset.ambMode);
+      rerender();
+    });
+  });
+
+  el.querySelector('#ambient-vol-slider')?.addEventListener('input', (e) => {
+    ambientAudio.setVolume(Number(e.target.value) / 100);
+  });
+
   wireDeleteStudyItems(el, store);
 }
 
@@ -475,7 +513,12 @@ export function renderSyllabusAndCardsTab(el, ctx, rerender) {
   const { store, openModal } = ctx;
   const today = toISODate();
   const topics = (store.state.studyItems || []).filter((i) => i.kind === 'topic');
-  const cards = (store.state.studyItems || []).filter((i) => i.kind === 'flashcard');
+  const cards = (store.state.studyItems || []).filter(
+    (i) =>
+      i.kind === 'flashcard' &&
+      !String(i.subject || '').startsWith('Error · ') &&
+      !String(i.subject || '').startsWith('Formula · ')
+  );
 
   const dueToday = topics.filter((t) => !t.nextReview || t.nextReview <= today);
   const subjects = ['All', ...new Set([...topics, ...cards].map((x) => x.subject).filter(Boolean))];
@@ -734,12 +777,38 @@ export function renderExamsTab(el, ctx) {
   const { store, openModal } = ctx;
   const today = toISODate();
   const exams = (store.state.studyItems || []).filter((i) => i.kind === 'exam');
+  const mainsAnswerDocs = exams.filter((e) => !e.isMock && e.subject === 'Mains Answer Writing');
   const countdowns = exams
-    .filter((e) => !e.isMock)
+    .filter((e) => !e.isMock && e.subject !== 'Mains Answer Writing')
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const mocks = exams
     .filter((e) => e.isMock)
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+  // Mains Answer Writing stats (Today / 7-day / All-time)
+  const last7 = new Set(Array.from({ length: 7 }, (_, i) => addDays(today, -i)));
+  const todayAnsDoc = mainsAnswerDocs.find((d) => d.id === `ans_${today}`) || {
+    id: `ans_${today}`,
+    kind: 'exam',
+    title: `Mains Answers (${today})`,
+    subject: 'Mains Answer Writing',
+    date: today,
+    isMock: false,
+    score: 0,
+    maxScore: 4,
+    notes: '10M: 0 · 15M: 0 · Essay: 0'
+  };
+  const parseAnsBreakdown = (notes = '') => {
+    const m10 = Number((notes.match(/10M:\s*(\d+)/) || [])[1]) || 0;
+    const m15 = Number((notes.match(/15M:\s*(\d+)/) || [])[1]) || 0;
+    const mes = Number((notes.match(/Essay:\s*(\d+)/) || [])[1]) || 0;
+    return { m10, m15, mes };
+  };
+  const todayBreakdown = parseAnsBreakdown(todayAnsDoc.notes);
+  const weekAnswersTotal = mainsAnswerDocs
+    .filter((d) => last7.has(d.date))
+    .reduce((s, d) => s + (Number(d.score) || 0), 0);
+  const allTimeAnswersTotal = mainsAnswerDocs.reduce((s, d) => s + (Number(d.score) || 0), 0);
 
   const daysUntil = (iso) => {
     if (!iso) return 0;
@@ -770,11 +839,75 @@ export function renderExamsTab(el, ctx) {
   }
 
   el.innerHTML = `
+    <!-- UPSC Prelims Negative-Marking Calculator + Mains Answer Writing Counter -->
+    <div class="dashboard-grid" style="margin-bottom:20px;">
+      <section class="study-block-card accent-blue" style="gap:12px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <h2 class="section-title">🧮 UPSC Prelims Mock Calculator</h2>
+          <span class="tag tag-blue mono">+2 / −0.66 · CSAT 33%</span>
+        </div>
+        <form id="upsc-prelims-mock-form" style="display:flex;flex-direction:column;gap:9px;">
+          <div class="form-row-2">
+            <div class="field">
+              <label>Paper</label>
+              <select id="pm-paper" class="select">
+                <option value="gs">Prelims GS Paper I (100 Qs · +2 / −0.667)</option>
+                <option value="csat">Prelims CSAT Paper II (80 Qs · +2.5 / −0.833)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Test Name</label>
+              <input id="pm-title" class="input" required maxlength="180" placeholder="e.g., Vision FL Test 01 / Polity PYQ" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+            <div class="field">
+              <label>Correct ✓</label>
+              <input id="pm-correct" class="input mono" type="number" min="0" max="100" value="55" required />
+            </div>
+            <div class="field">
+              <label>Wrong ✕</label>
+              <input id="pm-wrong" class="input mono" type="number" min="0" max="100" value="20" required />
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input id="pm-date" class="input mono" type="date" value="${today}" required />
+            </div>
+          </div>
+          <div id="pm-live-preview" class="upsc-inline-editor" style="margin-top:0;padding:10px 12px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;"></div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">✓ Save Prelims Mock Score</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="study-block-card accent-purple" style="gap:12px;">
+        <div class="section-head" style="margin-bottom:0;">
+          <h2 class="section-title">✍️ Mains Answer Writing Counter</h2>
+          <span class="tag tag-purple mono">${allTimeAnswersTotal} total written</span>
+        </div>
+        <div class="upsc-topic-meta-grid">
+          <div><span class="muted">Today</span><strong class="mono" style="font-size:18px;">${Number(todayAnsDoc.score) || 0} answers</strong></div>
+          <div><span class="muted">Last 7 Days</span><strong class="mono" style="font-size:18px;">${weekAnswersTotal} answers</strong></div>
+        </div>
+        <div class="muted mono" style="font-size:12px;">
+          Today's split: <strong>10-Marker: ${todayBreakdown.m10}</strong> · <strong>15-Marker: ${todayBreakdown.m15}</strong> · <strong>Essay: ${todayBreakdown.mes}</strong>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" data-add-mains-ans="m10">+1 10-Marker (150w)</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-mains-ans="m15">+1 15-Marker (250w)</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-mains-ans="mes">+1 Essay</button>
+          ${Number(todayAnsDoc.score) > 0 ? `<button type="button" class="btn btn-ghost btn-sm" id="reset-today-ans">↺ Reset Today</button>` : ''}
+        </div>
+        <div class="muted" style="font-size:11.5px;">Tip: Aim for 2 answers daily on weekdays + 1 timed case study / essay on weekends.</div>
+      </section>
+    </div>
+
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
       <h2 class="section-title">🎯 Upcoming Exam & Deadline Countdowns</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary btn-sm" id="add-countdown-btn">+ Add Countdown</button>
-        <button class="btn btn-secondary btn-sm" id="add-mock-btn">+ Log Mock Score</button>
+        <button class="btn btn-secondary btn-sm" id="add-mock-btn">+ Log Custom Mock</button>
       </div>
     </div>
 
@@ -806,7 +939,7 @@ export function renderExamsTab(el, ctx) {
                   </article>`;
               })
               .join('')
-          : `<div class="callout"><span class="callout-icon">🎯</span><div>No exam countdowns yet. Click <strong>+ Add Countdown</strong> to lock in your target date!</div></div>`
+          : `<div class="callout"><span class="callout-icon">🎯</span><div>No exam countdowns yet. Click <strong>+ Add Countdown</strong> to lock in your target UPSC Prelims / Mains date!</div></div>`
       }
     </div>
 
@@ -831,19 +964,108 @@ export function renderExamsTab(el, ctx) {
                     const pct = m.maxScore ? Math.round(((Number(m.score) || 0) / Number(m.maxScore)) * 100) : 0;
                     return `
                       <div class="mini-item">
-                        <span class="tag tag-${pct >= 75 ? 'green' : pct >= 50 ? 'yellow' : 'red'} mono">${pct}%</span>
-                        <span class="mini-title">${escapeHtml(m.title)} (${m.score}/${m.maxScore})</span>
+                        <span class="tag tag-${pct >= 50 ? 'green' : pct >= 33 ? 'yellow' : 'red'} mono">${m.score}/${m.maxScore}</span>
+                        <div style="flex:1;min-width:0;">
+                          <div class="mini-title">${escapeHtml(m.title)}</div>
+                          ${m.notes ? `<div class="muted mono" style="font-size:10.5px;">${escapeHtml(m.notes)}</div>` : ''}
+                        </div>
                         <span class="mini-time">${escapeHtml((m.date || '').slice(5))}</span>
                         <button class="icon-btn xs danger" data-del-item="${escapeHtml(m.id)}" title="Delete">✕</button>
                       </div>`;
                   })
                   .join('')
-              : `<div class="muted" style="font-size:13px;">No mock tests logged yet.</div>`
+              : `<div class="muted" style="font-size:13px;">No mock tests logged yet. Use the UPSC Prelims Calculator above!</div>`
           }
         </div>
       </section>
     </div>
   `;
+
+  // Live UPSC Prelims Negative-Marking Preview
+  const calcPrelims = () => {
+    const paper = el.querySelector('#pm-paper')?.value || 'gs';
+    const maxQ = paper === 'csat' ? 80 : 100;
+    const perRight = paper === 'csat' ? 2.5 : 2;
+    const perWrong = perRight / 3;
+    const c = Math.max(0, Math.min(maxQ, Number(el.querySelector('#pm-correct')?.value) || 0));
+    const w = Math.max(0, Math.min(maxQ - c, Number(el.querySelector('#pm-wrong')?.value) || 0));
+    const net = Number(Math.max(0, c * perRight - w * perWrong).toFixed(2));
+    const att = c + w;
+    const acc = att ? Math.round((c / att) * 100) : 0;
+    const statusTag =
+      paper === 'csat'
+        ? net >= 66.67
+          ? { cls: 'green', txt: 'PASS (≥33%)' }
+          : { cls: 'orange', txt: 'Below 33% Qualifying' }
+        : net >= 95
+        ? { cls: 'green', txt: 'Strong Cut-off Zone' }
+        : net >= 75
+        ? { cls: 'blue', txt: 'Building Towards Cut-off' }
+        : { cls: 'yellow', txt: 'Needs Accuracy Focus' };
+    const prev = el.querySelector('#pm-live-preview');
+    if (prev) {
+      prev.innerHTML = `
+        <div>
+          <span class="muted" style="font-size:11px;">Net UPSC Score</span>
+          <div class="mono" style="font-size:20px;font-weight:800;">${net} / 200</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="tag tag-${statusTag.cls}">${statusTag.txt}</span>
+          <div class="muted mono" style="font-size:11px;margin-top:3px;">Attempted: ${att}/${maxQ} · Accuracy: ${acc}%</div>
+        </div>`;
+    }
+    return { paper, c, w, net, att, acc };
+  };
+  calcPrelims();
+  ['#pm-paper', '#pm-correct', '#pm-wrong'].forEach((sel) => {
+    el.querySelector(sel)?.addEventListener('input', calcPrelims);
+    el.querySelector(sel)?.addEventListener('change', calcPrelims);
+  });
+
+  el.querySelector('#upsc-prelims-mock-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const { paper, c, w, net, acc } = calcPrelims();
+    const title = String(el.querySelector('#pm-title')?.value || '').trim();
+    const date = String(el.querySelector('#pm-date')?.value || today);
+    if (!title) return;
+    store.upsert('studyItems', {
+      id: uid('exm'),
+      kind: 'exam',
+      title: title.slice(0, 250),
+      subject: paper === 'csat' ? 'UPSC CSAT' : 'UPSC Prelims GS',
+      date,
+      isMock: true,
+      score: net,
+      maxScore: 200,
+      notes: `Correct: ${c} · Wrong: ${w} · Accuracy: ${acc}%`
+    });
+    showToast(`Saved ${title}: ${net} / 200 (${acc}% accuracy)!`);
+  });
+
+  // Mains Answer Writing +1 Buttons
+  el.querySelectorAll('[data-add-mains-ans]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kindKey = btn.dataset.addMainsAns;
+      const b = parseAnsBreakdown(todayAnsDoc.notes);
+      b[kindKey] += 1;
+      const total = b.m10 + b.m15 + b.mes;
+      store.upsert('studyItems', {
+        ...todayAnsDoc,
+        score: total,
+        notes: `10M: ${b.m10} · 15M: ${b.m15} · Essay: ${b.mes}`
+      });
+      showToast(`Logged Mains answer! Today: ${total} written ✍️`);
+    });
+  });
+
+  el.querySelector('#reset-today-ans')?.addEventListener('click', () => {
+    store.upsert('studyItems', {
+      ...todayAnsDoc,
+      score: 0,
+      notes: '10M: 0 · 15M: 0 · Essay: 0'
+    });
+    showToast("Reset today's answer counter");
+  });
 
   el.querySelector('#add-countdown-btn')?.addEventListener('click', () => openModal('studyExam', { isMock: false }));
   el.querySelector('#add-mock-btn')?.addEventListener('click', () => openModal('studyExam', { isMock: true }));
@@ -941,11 +1163,11 @@ export function renderWeeklyReportTab(el, { curStats, prevStats, sixWeeks, delta
     ? (rated.reduce((s, c) => s + Number(c.rating), 0) / rated.length).toFixed(1)
     : null;
 
-  // Tally Missed-Block Reasons (Distraction Killers)
+  // Tally Missed-Block Reasons (skip Daily Current Affairs ca_* keys!)
   const reasonCounts = new Map();
   for (const c of checkins) {
-    for (const reason of Object.values(c.missedReasons || {})) {
-      if (!reason) continue;
+    for (const [k, reason] of Object.entries(c.missedReasons || {})) {
+      if (!reason || k.startsWith('ca_')) continue;
       reasonCounts.set(reason, (reasonCounts.get(reason) || 0) + 1);
     }
   }

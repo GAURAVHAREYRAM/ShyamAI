@@ -39,6 +39,7 @@ import {
   formatShortDate,
   ensureUpscPlanImported,
   getSessionsForDate,
+  getSundayWeeklyRecap,
   saveUpscSessionUpdate,
   carryForwardSession,
   findNextCatchUpDate,
@@ -306,6 +307,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
 
   // Fetch the UPSC PDF sessions (primary + any carried-forward work!) for the active UPSC date
   const upscDay = getSessionsForDate(store, blocksUpscDate);
+  const sundayRecap = getSundayWeeklyRecap(store, blocksUpscDate);
   const pendingConf = getPendingWindowConfirmations(store, nowIst);
 
   const rankedBlocks = curStats.perBlock
@@ -334,6 +336,21 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     missedReasons: {},
     notes: ''
   };
+
+  // Daily Current Affairs & CSAT Gap-Filler Habits (stored cleanly under chk_YYYY-MM-DD.missedReasons with ca_* keys)
+  const CA_ITEMS = [
+    { key: 'ca_news',      icon: '📰', label: 'Newspaper' },
+    { key: 'ca_editorial', icon: '✍️', label: 'Editorial / PIB' },
+    { key: 'ca_mcqs',      icon: '✅', label: '10 Prelims MCQs' },
+    { key: 'ca_csat',      icon: '🧮', label: 'CSAT Practice' }
+  ];
+  const caDoneCount = CA_ITEMS.filter((x) => (todayCheckin.missedReasons || {})[x.key] === 'done').length;
+  const last7Dates = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  const allCheckins = (store.state.studyItems || []).filter((i) => i.kind === 'checkin');
+  const caWeekDays = last7Dates.filter((d) => {
+    const ch = allCheckins.find((c) => c.id === `chk_${d}`);
+    return ch && CA_ITEMS.some((x) => (ch.missedReasons || {})[x.key] === 'done');
+  }).length;
 
   const activeDateSessions = (store.state.studyItems || []).filter((i) => i.kind === 'session' && i.date === blocksUpscDate);
   const todaySessions = (store.state.studyItems || []).filter((i) => i.kind === 'session' && i.date === today);
@@ -440,6 +457,29 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
               </div>
             </div>
             <div class="progress-track"><div class="progress-fill ${todayTimePct >= 75 ? 'green' : ''}" style="width:${todayTimePct}%"></div></div>
+          </div>
+
+          <!-- Daily Current Affairs & CSAT Mini-Tracker (Fills Official Syllabus PDF Gaps) -->
+          <div class="card ca-mini-strip" style="margin-bottom:16px;padding:12px 15px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:9px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:15px;">📰</span>
+                <strong style="font-size:13.5px;">Daily Current Affairs &amp; CSAT</strong>
+                <span class="tag tag-teal mono">${caDoneCount}/${CA_ITEMS.length} today</span>
+                <span class="tag tag-blue mono">${caWeekDays}/7d active</span>
+              </div>
+              <span class="muted" style="font-size:11.5px;">Covers official syllabus areas outside timetable PDF</span>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              ${CA_ITEMS.map((ci) => {
+                const isDone = (todayCheckin.missedReasons || {})[ci.key] === 'done';
+                return `
+                  <button type="button" class="ca-chip-btn ${isDone ? 'done' : ''}" data-ca-toggle="${ci.key}">
+                    <span>${isDone ? '✓' : ci.icon}</span>
+                    <span>${ci.label}</span>
+                  </button>`;
+              }).join('')}
+            </div>
           </div>`
         : ''
     }
@@ -535,6 +575,31 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
                   ${
                     upscItem
                       ? `<p class="muted" style="margin:5px 0 0;font-size:12px;line-height:1.45;">${escapeHtml(upscItem.plannedWork)}</p>`
+                      : ''
+                  }
+                  ${
+                    upscItem && sundayRecap && upscItem.activityType === 'sunday_revision' && !upscItem.isCarryover
+                      ? (() => {
+                          const list = upscItem.stream === 'Maths' ? sundayRecap.maths : sundayRecap.gs;
+                          if (!list.length) return '';
+                          return `
+                            <div class="sunday-recap-box">
+                              <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">
+                                🔁 Mon–Sat ${upscItem.stream} Topics to Recall (${list.length})
+                              </div>
+                              <div style="display:flex;flex-direction:column;gap:2.5px;">
+                                ${list
+                                  .map(
+                                    (r) =>
+                                      `<div style="font-size:11.5px;display:flex;gap:5px;align-items:baseline;">
+                                        <span class="mono" style="opacity:.75;">${r.status === 'completed' ? '✓' : '○'} ${escapeHtml(r.date.slice(5))}</span>
+                                        <span><strong>${escapeHtml(r.subject)}</strong> — ${escapeHtml(r.topic)}</span>
+                                      </div>`
+                                  )
+                                  .join('')}
+                              </div>
+                            </div>`;
+                        })()
                       : ''
                   }
                   ${
@@ -799,6 +864,17 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
   el.querySelector('#blk-upsc-reset')?.addEventListener('click', () => {
     blocksUpscDate = isBeforePlanStart ? UPSC_PLAN_START : today;
     rerender();
+  });
+
+  // Daily Current Affairs & CSAT 1-Tap Toggles
+  el.querySelectorAll('[data-ca-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.caToggle;
+      const reasons = { ...(todayCheckin.missedReasons || {}) };
+      if (reasons[k] === 'done') delete reasons[k];
+      else reasons[k] = 'done';
+      store.upsert('studyItems', { ...todayCheckin, missedReasons: reasons });
+    });
   });
 
   // Week Navigator & Add Block
