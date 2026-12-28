@@ -91,7 +91,7 @@ export const OFFICIAL_UPSC_SYLLABUS = [
   { id: 'usyl_m1_la_ag', paper: 'Maths Optional Paper I', area: 'Linear Algebra & Analytic Geometry', pdfSubjects: ['Maths::Linear Algebra foundations', 'Maths::Analytic Geometry'], inPdfPlan: true },
   { id: 'usyl_m1_calc', paper: 'Maths Optional Paper I', area: 'Calculus (Differential & Integral) + Vector Analysis', pdfSubjects: ['Maths::CH04 Differential Calculus', 'Maths::CH05 Integral Calculus', 'Maths::Vector Calculus bridge', 'Maths::CH06 Vector Calculus'], inPdfPlan: true },
   { id: 'usyl_m1_ode_sd', paper: 'Maths Optional Paper I', area: 'Ordinary Differential Equations, Statics & Dynamics', pdfSubjects: ['Maths::Ordinary Differential Equations', 'Maths::Statics', 'Maths::Dynamics and Motion'], inPdfPlan: true },
-  { id: 'usyl_m2_alg_ana', paper: 'Maths Optional Paper II', area: 'Modern Algebra, Real Analysis & Complex Analysis', pdfSubjects: ['Maths::Modern Algebra and Number Theory', 'Maths::Real Analysis', 'Maths::Complex Analysis'], inPdfPlan: true },
+  { id: 'usyl_m2_alg_ana', paper: 'Maths Optional Paper II', area: 'Number Theory, Modern Algebra, Real Analysis & Complex Analysis', pdfSubjects: ['Maths::Number Theory and Modern Algebra', 'Maths::Real Analysis', 'Maths::Complex Analysis'], inPdfPlan: true },
   { id: 'usyl_m2_lp_pde', paper: 'Maths Optional Paper II', area: 'Linear Programming, Partial Differential Equations, Numerical Analysis & Fluid Dynamics', pdfSubjects: ['Maths::Linear Programming', 'Maths::Partial Differential Equations', 'Maths::Numerical Analysis', 'Maths::Fluid Dynamics'], inPdfPlan: true }
 ];
 
@@ -181,6 +181,8 @@ export function getUpscMeta(store) {
   return getUpscRecords(store).find((r) => r.kind === 'meta' && r.id === 'upsc_plan_meta') || null;
 }
 
+export const UPSC_PLAN_VERSION = '2027-combined-v2';
+
 export function importUpscPlanIdempotent(store) {
   const existing = getUpscMeta(store);
   const now = Date.now();
@@ -189,7 +191,7 @@ export function importUpscPlanIdempotent(store) {
     kind: 'meta',
     sourceFile: UPSC_IMPORT_SUMMARY.sourceFile,
     timezone: UPSC_TIMEZONE,
-    planVersion: '2027-combined-v1',
+    planVersion: UPSC_PLAN_VERSION,
     imported: true,
     importedAt: existing?.importedAt || now,
     lastImportedAt: now,
@@ -201,7 +203,7 @@ export function importUpscPlanIdempotent(store) {
 
 export function ensureUpscPlanImported(store) {
   const existing = getUpscMeta(store);
-  if (existing && existing.imported) return existing;
+  if (existing && existing.imported && existing.planVersion === UPSC_PLAN_VERSION) return existing;
   return importUpscPlanIdempotent(store).meta;
 }
 
