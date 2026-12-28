@@ -1471,120 +1471,242 @@ body::after {
 
 /* 1. Ocean Sapphire Glass (5:00–7:00 AM GS Morning) */
 .study-block-card.accent-blue {
-  background: linear-gradient(145deg, rgba(219, 234, 254, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(224, 242, 254, 0.62) 100%);
-  border-color: rgba(59, 130, 246, 0.34);
+  background: linear-gradient(148deg, rgba(191, 219, 254, 0.80) 0%, rgba(239, 246, 255, 0.66) 52%, rgba(186, 230, 253, 0.72) 100%);
+  border-color: rgba(37, 99, 235, 0.34);
+  --blk-accent: #2563eb;
+  --blk-btn-grad: linear-gradient(135deg, #2563eb, #0ea5e9);
+  --blk-inner-bg: rgba(239, 246, 255, 0.68);
+  --blk-inner-border: rgba(59, 130, 246, 0.24);
 }
 .study-block-card.accent-blue::before { background: linear-gradient(90deg, #2563eb, #0ea5e9, #38bdf8); }
-.study-block-card.accent-blue::after  { background: radial-gradient(circle, rgba(59, 130, 246, 0.55), transparent 70%); }
+.study-block-card.accent-blue::after  { background: radial-gradient(circle, rgba(59, 130, 246, 0.48), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-blue {
-  background: linear-gradient(145deg, rgba(30, 58, 138, 0.44) 0%, rgba(15, 23, 42, 0.54) 58%, rgba(12, 74, 110, 0.38) 100%);
-  border-color: rgba(96, 165, 250, 0.34);
+  background: linear-gradient(148deg, rgba(30, 58, 138, 0.52) 0%, rgba(15, 23, 42, 0.62) 56%, rgba(12, 74, 110, 0.46) 100%);
+  border-color: rgba(96, 165, 250, 0.36);
+  --blk-inner-bg: rgba(15, 28, 56, 0.56);
+  --blk-inner-border: rgba(96, 165, 250, 0.26);
 }
 
 /* 2. Royal Amethyst Glass (7:30–10:20 AM Maths Optional) */
 .study-block-card.accent-purple {
-  background: linear-gradient(145deg, rgba(237, 233, 254, 0.76) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(250, 232, 255, 0.62) 100%);
-  border-color: rgba(139, 92, 246, 0.36);
+  background: linear-gradient(148deg, rgba(221, 214, 254, 0.82) 0%, rgba(245, 243, 255, 0.66) 52%, rgba(245, 208, 254, 0.72) 100%);
+  border-color: rgba(124, 58, 237, 0.34);
+  --blk-accent: #7c3aed;
+  --blk-btn-grad: linear-gradient(135deg, #7c3aed, #c026d3);
+  --blk-inner-bg: rgba(245, 243, 255, 0.68);
+  --blk-inner-border: rgba(139, 92, 246, 0.24);
 }
 .study-block-card.accent-purple::before { background: linear-gradient(90deg, #7c3aed, #a855f7, #ec4899); }
-.study-block-card.accent-purple::after  { background: radial-gradient(circle, rgba(168, 85, 247, 0.55), transparent 70%); }
+.study-block-card.accent-purple::after  { background: radial-gradient(circle, rgba(168, 85, 247, 0.48), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-purple {
-  background: linear-gradient(145deg, rgba(76, 29, 149, 0.44) 0%, rgba(19, 18, 42, 0.54) 58%, rgba(112, 26, 117, 0.34) 100%);
-  border-color: rgba(192, 132, 252, 0.34);
+  background: linear-gradient(148deg, rgba(76, 29, 149, 0.52) 0%, rgba(20, 18, 44, 0.62) 56%, rgba(112, 26, 117, 0.44) 100%);
+  border-color: rgba(192, 132, 252, 0.36);
+  --blk-inner-bg: rgba(34, 20, 62, 0.56);
+  --blk-inner-border: rgba(192, 132, 252, 0.26);
 }
 
 /* 3. Lagoon Teal Glass (10:40–12:00 PM Class IInd) */
 .study-block-card.accent-teal {
-  background: linear-gradient(145deg, rgba(204, 251, 241, 0.72) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(207, 250, 254, 0.62) 100%);
-  border-color: rgba(20, 184, 166, 0.36);
+  background: linear-gradient(148deg, rgba(153, 246, 228, 0.76) 0%, rgba(240, 253, 250, 0.66) 52%, rgba(165, 243, 252, 0.72) 100%);
+  border-color: rgba(13, 148, 136, 0.34);
+  --blk-accent: #0d9488;
+  --blk-btn-grad: linear-gradient(135deg, #0d9488, #06b6d4);
+  --blk-inner-bg: rgba(240, 253, 250, 0.68);
+  --blk-inner-border: rgba(20, 184, 166, 0.24);
 }
 .study-block-card.accent-teal::before { background: linear-gradient(90deg, #0d9488, #06b6d4, #2dd4bf); }
-.study-block-card.accent-teal::after  { background: radial-gradient(circle, rgba(20, 184, 166, 0.52), transparent 70%); }
+.study-block-card.accent-teal::after  { background: radial-gradient(circle, rgba(20, 184, 166, 0.46), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-teal {
-  background: linear-gradient(145deg, rgba(17, 94, 89, 0.44) 0%, rgba(14, 24, 38, 0.54) 58%, rgba(22, 78, 99, 0.38) 100%);
-  border-color: rgba(45, 212, 191, 0.34);
+  background: linear-gradient(148deg, rgba(17, 94, 89, 0.52) 0%, rgba(14, 24, 38, 0.62) 56%, rgba(22, 78, 99, 0.46) 100%);
+  border-color: rgba(45, 212, 191, 0.36);
+  --blk-inner-bg: rgba(14, 42, 46, 0.56);
+  --blk-inner-border: rgba(45, 212, 191, 0.26);
 }
 
 /* 4. Rose Quartz Glass (1:20–3:30 PM GS Afternoon) */
 .study-block-card.accent-rose {
-  background: linear-gradient(145deg, rgba(255, 228, 230, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(252, 231, 243, 0.64) 100%);
-  border-color: rgba(244, 63, 94, 0.32);
+  background: linear-gradient(148deg, rgba(254, 205, 211, 0.78) 0%, rgba(255, 241, 242, 0.68) 52%, rgba(251, 207, 232, 0.72) 100%);
+  border-color: rgba(225, 29, 72, 0.30);
+  --blk-accent: #e11d48;
+  --blk-btn-grad: linear-gradient(135deg, #e11d48, #ec4899);
+  --blk-inner-bg: rgba(255, 241, 242, 0.68);
+  --blk-inner-border: rgba(244, 63, 94, 0.22);
 }
 .study-block-card.accent-rose::before { background: linear-gradient(90deg, #e11d48, #ec4899, #fb7185); }
-.study-block-card.accent-rose::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.46), transparent 70%); }
+.study-block-card.accent-rose::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.42), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-rose {
-  background: linear-gradient(145deg, rgba(136, 19, 55, 0.42) 0%, rgba(26, 16, 36, 0.54) 58%, rgba(131, 24, 67, 0.34) 100%);
-  border-color: rgba(251, 113, 133, 0.34);
+  background: linear-gradient(148deg, rgba(136, 19, 55, 0.50) 0%, rgba(26, 16, 36, 0.62) 56%, rgba(131, 24, 67, 0.42) 100%);
+  border-color: rgba(251, 113, 133, 0.36);
+  --blk-inner-bg: rgba(54, 18, 36, 0.56);
+  --blk-inner-border: rgba(251, 113, 133, 0.26);
 }
 
 /* 5. Champagne Amber Glass (3:50–5:45 PM Revision) */
 .study-block-card.accent-yellow {
-  background: linear-gradient(145deg, rgba(254, 243, 199, 0.76) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 237, 213, 0.64) 100%);
-  border-color: rgba(245, 158, 11, 0.36);
+  background: linear-gradient(148deg, rgba(253, 230, 138, 0.78) 0%, rgba(255, 251, 235, 0.68) 52%, rgba(254, 215, 170, 0.72) 100%);
+  border-color: rgba(217, 119, 6, 0.34);
+  --blk-accent: #d97706;
+  --blk-btn-grad: linear-gradient(135deg, #d97706, #f97316);
+  --blk-inner-bg: rgba(255, 251, 235, 0.70);
+  --blk-inner-border: rgba(245, 158, 11, 0.24);
 }
 .study-block-card.accent-yellow::before { background: linear-gradient(90deg, #d97706, #f59e0b, #fb923c); }
-.study-block-card.accent-yellow::after  { background: radial-gradient(circle, rgba(245, 158, 11, 0.48), transparent 70%); }
+.study-block-card.accent-yellow::after  { background: radial-gradient(circle, rgba(245, 158, 11, 0.44), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-yellow {
-  background: linear-gradient(145deg, rgba(120, 53, 15, 0.42) 0%, rgba(26, 22, 34, 0.54) 58%, rgba(124, 45, 18, 0.34) 100%);
-  border-color: rgba(251, 191, 36, 0.34);
+  background: linear-gradient(148deg, rgba(120, 53, 15, 0.50) 0%, rgba(26, 22, 34, 0.62) 56%, rgba(124, 45, 18, 0.42) 100%);
+  border-color: rgba(251, 191, 36, 0.36);
+  --blk-inner-bg: rgba(48, 30, 16, 0.56);
+  --blk-inner-border: rgba(251, 191, 36, 0.26);
 }
 
 /* 6. Emerald Jade Glass (8:00–10:30 PM Night Class) */
 .study-block-card.accent-green {
-  background: linear-gradient(145deg, rgba(209, 250, 229, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(204, 251, 241, 0.60) 100%);
-  border-color: rgba(16, 185, 129, 0.36);
+  background: linear-gradient(148deg, rgba(167, 243, 208, 0.78) 0%, rgba(236, 253, 245, 0.68) 52%, rgba(153, 246, 228, 0.70) 100%);
+  border-color: rgba(5, 150, 105, 0.34);
+  --blk-accent: #059669;
+  --blk-btn-grad: linear-gradient(135deg, #059669, #10b981);
+  --blk-inner-bg: rgba(236, 253, 245, 0.68);
+  --blk-inner-border: rgba(16, 185, 129, 0.24);
 }
 .study-block-card.accent-green::before { background: linear-gradient(90deg, #059669, #10b981, #34d399); }
-.study-block-card.accent-green::after  { background: radial-gradient(circle, rgba(16, 185, 129, 0.50), transparent 70%); }
+.study-block-card.accent-green::after  { background: radial-gradient(circle, rgba(16, 185, 129, 0.46), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-green {
-  background: linear-gradient(145deg, rgba(6, 78, 59, 0.44) 0%, rgba(14, 24, 34, 0.54) 58%, rgba(17, 94, 89, 0.34) 100%);
-  border-color: rgba(52, 211, 153, 0.34);
+  background: linear-gradient(148deg, rgba(6, 78, 59, 0.52) 0%, rgba(14, 24, 34, 0.62) 56%, rgba(17, 94, 89, 0.44) 100%);
+  border-color: rgba(52, 211, 153, 0.36);
+  --blk-inner-bg: rgba(12, 42, 36, 0.56);
+  --blk-inner-border: rgba(52, 211, 153, 0.26);
 }
 
 /* 7. Royal Indigo & 8. Sunset Coral Glass (Extra Topics / Custom Blocks) */
 .study-block-card.accent-indigo {
-  background: linear-gradient(145deg, rgba(224, 231, 255, 0.76) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(237, 233, 254, 0.62) 100%);
-  border-color: rgba(99, 102, 241, 0.36);
+  background: linear-gradient(148deg, rgba(199, 210, 254, 0.80) 0%, rgba(238, 242, 255, 0.68) 52%, rgba(221, 214, 254, 0.72) 100%);
+  border-color: rgba(79, 70, 229, 0.34);
+  --blk-accent: #4f46e5;
+  --blk-btn-grad: linear-gradient(135deg, #4338ca, #6366f1);
+  --blk-inner-bg: rgba(238, 242, 255, 0.68);
+  --blk-inner-border: rgba(99, 102, 241, 0.24);
 }
 .study-block-card.accent-indigo::before { background: linear-gradient(90deg, #4338ca, #6366f1, #818cf8); }
-.study-block-card.accent-indigo::after  { background: radial-gradient(circle, rgba(99, 102, 241, 0.52), transparent 70%); }
+.study-block-card.accent-indigo::after  { background: radial-gradient(circle, rgba(99, 102, 241, 0.48), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-indigo {
-  background: linear-gradient(145deg, rgba(49, 46, 129, 0.46) 0%, rgba(16, 20, 42, 0.54) 58%, rgba(67, 56, 202, 0.32) 100%);
+  background: linear-gradient(148deg, rgba(49, 46, 129, 0.52) 0%, rgba(16, 20, 42, 0.62) 56%, rgba(67, 56, 202, 0.40) 100%);
   border-color: rgba(129, 140, 248, 0.36);
+  --blk-inner-bg: rgba(24, 24, 58, 0.56);
+  --blk-inner-border: rgba(129, 140, 248, 0.26);
 }
 
 .study-block-card.accent-orange {
-  background: linear-gradient(145deg, rgba(255, 237, 213, 0.76) 0%, rgba(255, 255, 255, 0.45) 55%, rgba(254, 226, 226, 0.60) 100%);
-  border-color: rgba(249, 115, 22, 0.36);
+  background: linear-gradient(148deg, rgba(254, 215, 170, 0.80) 0%, rgba(255, 247, 237, 0.68) 52%, rgba(254, 205, 211, 0.70) 100%);
+  border-color: rgba(234, 88, 12, 0.34);
+  --blk-accent: #ea580c;
+  --blk-btn-grad: linear-gradient(135deg, #ea580c, #f43f5e);
+  --blk-inner-bg: rgba(255, 247, 237, 0.68);
+  --blk-inner-border: rgba(249, 115, 22, 0.24);
 }
 .study-block-card.accent-orange::before { background: linear-gradient(90deg, #ea580c, #f97316, #fb7185); }
-.study-block-card.accent-orange::after  { background: radial-gradient(circle, rgba(249, 115, 22, 0.48), transparent 70%); }
+.study-block-card.accent-orange::after  { background: radial-gradient(circle, rgba(249, 115, 22, 0.44), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-orange {
-  background: linear-gradient(145deg, rgba(124, 45, 18, 0.44) 0%, rgba(26, 18, 32, 0.54) 58%, rgba(136, 19, 55, 0.32) 100%);
-  border-color: rgba(251, 146, 60, 0.34);
+  background: linear-gradient(148deg, rgba(124, 45, 18, 0.50) 0%, rgba(26, 18, 32, 0.62) 56%, rgba(136, 19, 55, 0.40) 100%);
+  border-color: rgba(251, 146, 60, 0.36);
+  --blk-inner-bg: rgba(50, 24, 18, 0.56);
+  --blk-inner-border: rgba(251, 146, 60, 0.26);
 }
 
 .study-block-card.accent-red {
-  background: linear-gradient(145deg, rgba(255, 228, 230, 0.74) 0%, rgba(255, 255, 255, 0.44) 55%, rgba(254, 226, 226, 0.62) 100%);
-  border-color: rgba(244, 63, 94, 0.34);
+  background: linear-gradient(148deg, rgba(254, 205, 211, 0.78) 0%, rgba(255, 241, 242, 0.68) 52%, rgba(254, 202, 202, 0.72) 100%);
+  border-color: rgba(225, 29, 72, 0.34);
+  --blk-accent: #e11d48;
+  --blk-btn-grad: linear-gradient(135deg, #e11d48, #f43f5e);
+  --blk-inner-bg: rgba(255, 241, 242, 0.68);
+  --blk-inner-border: rgba(244, 63, 94, 0.24);
 }
 .study-block-card.accent-red::before { background: linear-gradient(90deg, #e11d48, #f43f5e, #fb7185); }
-.study-block-card.accent-red::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.48), transparent 70%); }
+.study-block-card.accent-red::after  { background: radial-gradient(circle, rgba(244, 63, 94, 0.46), transparent 70%); }
 :root[data-theme="dark"] .study-block-card.accent-red {
-  background: linear-gradient(145deg, rgba(136, 19, 55, 0.42) 0%, rgba(26, 16, 32, 0.54) 58%, rgba(127, 29, 29, 0.32) 100%);
-  border-color: rgba(251, 113, 133, 0.34);
+  background: linear-gradient(148deg, rgba(136, 19, 55, 0.50) 0%, rgba(26, 16, 32, 0.62) 56%, rgba(127, 29, 29, 0.40) 100%);
+  border-color: rgba(251, 113, 133, 0.36);
+  --blk-inner-bg: rgba(52, 18, 28, 0.56);
+  --blk-inner-border: rgba(251, 113, 133, 0.26);
 }
 
-.study-block-card.accent-gray::before   { background: linear-gradient(90deg, #64748b, #94a3b8); }
-.study-block-card.accent-gray::after    { background: radial-gradient(circle, rgba(148, 163, 184, 0.36), transparent 70%); }
+.study-block-card.accent-gray::before { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.study-block-card.accent-gray::after  { background: radial-gradient(circle, rgba(148, 163, 184, 0.36), transparent 70%); }
 
-/* Per-Tab Signature Jewel Gradients in Study OS */
-.study-hero-glass [data-stab="blocks"].active   { background: linear-gradient(135deg, #2563eb, #0ea5e9) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32); }
-.study-hero-glass [data-stab="upsc"].active     { background: linear-gradient(135deg, #7c3aed, #ec4899) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.32); }
-.study-hero-glass [data-stab="focus"].active    { background: linear-gradient(135deg, #0d9488, #10b981) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32); }
-.study-hero-glass [data-stab="syllabus"].active { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32); }
-.study-hero-glass [data-stab="exams"].active    { background: linear-gradient(135deg, #db2777, #6366f1) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(219, 39, 119, 0.32); }
-.study-hero-glass [data-stab="report"].active   { background: linear-gradient(135deg, #059669, #3b82f6) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32); }
+/* Harmonize inner buttons & rows subtly with each Study Block's own glass color */
+.study-block-card .btn-primary {
+  background: var(--blk-btn-grad, var(--grad-study));
+}
+.study-block-card .study-today-toggle:not(.done),
+.study-block-card .study-minutes-row {
+  background: var(--blk-inner-bg, rgba(255, 255, 255, 0.52));
+  border-color: var(--blk-inner-border, var(--glass-border));
+}
+.study-block-card .study-day-pill.is-today {
+  box-shadow: 0 0 0 2px var(--blk-accent, var(--accent));
+}
+
+/* Subtle, minimal per-pill color differentiation for Study OS, UPSC Tracker & Syllabus tabs */
+.study-hero-glass [data-stab="blocks"]   { background: rgba(59, 130, 246, 0.08);  border: 1px solid rgba(59, 130, 246, 0.18); }
+.study-hero-glass [data-stab="upsc"]     { background: rgba(139, 92, 246, 0.08);  border: 1px solid rgba(139, 92, 246, 0.18); }
+.study-hero-glass [data-stab="focus"]    { background: rgba(20, 184, 166, 0.08);  border: 1px solid rgba(20, 184, 166, 0.18); }
+.study-hero-glass [data-stab="syllabus"] { background: rgba(245, 158, 11, 0.09);  border: 1px solid rgba(245, 158, 11, 0.20); }
+.study-hero-glass [data-stab="exams"]    { background: rgba(236, 72, 153, 0.08);  border: 1px solid rgba(236, 72, 153, 0.18); }
+.study-hero-glass [data-stab="report"]   { background: rgba(16, 185, 129, 0.08);  border: 1px solid rgba(16, 185, 129, 0.18); }
+
+.study-hero-glass [data-stab="blocks"].active   { background: linear-gradient(135deg, #2563eb, #0ea5e9) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.30); }
+.study-hero-glass [data-stab="upsc"].active     { background: linear-gradient(135deg, #7c3aed, #ec4899) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.30); }
+.study-hero-glass [data-stab="focus"].active    { background: linear-gradient(135deg, #0d9488, #10b981) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.30); }
+.study-hero-glass [data-stab="syllabus"].active { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(217, 119, 6, 0.30); }
+.study-hero-glass [data-stab="exams"].active    { background: linear-gradient(135deg, #db2777, #6366f1) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(219, 39, 119, 0.30); }
+.study-hero-glass [data-stab="report"].active   { background: linear-gradient(135deg, #059669, #3b82f6) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.30); }
+
+/* UPSC Tracker 4 Sub-Tabs (Today & Schedule | Topics & Syllabus | Forecasts | Import & Review) */
+[data-utab="schedule"]  { background: rgba(59, 130, 246, 0.09); border: 1px solid rgba(59, 130, 246, 0.20); }
+[data-utab="topics"]    { background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(16, 185, 129, 0.20); }
+[data-utab="forecasts"] { background: rgba(139, 92, 246, 0.09); border: 1px solid rgba(139, 92, 246, 0.20); }
+[data-utab="import"]    { background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.22); }
+
+[data-utab="schedule"].active  { background: linear-gradient(135deg, #2563eb, #0ea5e9) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(37, 99, 235, 0.28); }
+[data-utab="topics"].active    { background: linear-gradient(135deg, #059669, #14b8a6) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(5, 150, 105, 0.28); }
+[data-utab="forecasts"].active { background: linear-gradient(135deg, #7c3aed, #6366f1) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(124, 58, 237, 0.28); }
+[data-utab="import"].active    { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 5px 15px rgba(217, 119, 6, 0.28); }
+
+/* Syllabus 3 Sub-Tabs & Topic Filter Sub-Tabs */
+[data-sub="upsc_official"], [data-tfilt="all"]      { background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.18); }
+[data-sub="syllabus"],      [data-tfilt="GS"]       { background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.18); }
+[data-sub="flashcards"],    [data-tfilt="Maths"]    { background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.18); }
+[data-tfilt="official"]                             { background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(245, 158, 11, 0.20); }
+
+[data-sub="upsc_official"].active, [data-tfilt="all"].active   { background: linear-gradient(135deg, #4f46e5, #0ea5e9) !important; color: #fff !important; border-color: transparent !important; }
+[data-sub="syllabus"].active,      [data-tfilt="GS"].active    { background: linear-gradient(135deg, #059669, #14b8a6) !important; color: #fff !important; border-color: transparent !important; }
+[data-sub="flashcards"].active,    [data-tfilt="Maths"].active { background: linear-gradient(135deg, #7c3aed, #ec4899) !important; color: #fff !important; border-color: transparent !important; }
+[data-tfilt="official"].active                                 { background: linear-gradient(135deg, #d97706, #f43f5e) !important; color: #fff !important; border-color: transparent !important; }
+
+/* Distinct Minimal Glass Tints for Study OS Helper Cards (Date Bar, Time Logged, Discipline Check-in) */
+.study-date-bar-card {
+  background: linear-gradient(135deg, rgba(224, 231, 255, 0.62), rgba(255, 255, 255, 0.50), rgba(243, 232, 255, 0.56)) !important;
+  border-color: rgba(99, 102, 241, 0.26) !important;
+}
+:root[data-theme="dark"] .study-date-bar-card {
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.36), rgba(16, 20, 42, 0.52), rgba(76, 29, 149, 0.30)) !important;
+  border-color: rgba(129, 140, 248, 0.28) !important;
+}
+.study-time-summary-card {
+  background: linear-gradient(135deg, rgba(209, 250, 229, 0.58), rgba(255, 255, 255, 0.52), rgba(224, 242, 254, 0.56)) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
+:root[data-theme="dark"] .study-time-summary-card {
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.36), rgba(14, 24, 34, 0.52), rgba(12, 74, 110, 0.32)) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+.study-discipline-card {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.64), rgba(255, 255, 255, 0.54), rgba(252, 231, 243, 0.58)) !important;
+  border-color: rgba(245, 158, 11, 0.30) !important;
+}
+:root[data-theme="dark"] .study-discipline-card {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.36), rgba(24, 18, 34, 0.54), rgba(131, 24, 67, 0.30)) !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
 
 .study-block-card.is-lazy {
   border-color: rgba(244, 63, 94, 0.36);

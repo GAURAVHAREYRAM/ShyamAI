@@ -363,7 +363,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
 
   el.innerHTML = `
     <!-- Unified UPSC Date Navigator + Week Navigator -->
-    <div class="card" style="margin-bottom:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <div class="card study-date-bar-card" style="margin-bottom:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         ${uiIcon('upsc', 18)}
         <strong style="font-size:13.5px;">UPSC Day Schedule:</strong>
@@ -425,7 +425,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     ${
       weekOffset === 0
         ? `
-          <div class="card" style="margin-bottom:16px;padding:14px 16px;">
+          <div class="card study-time-summary-card" style="margin-bottom:16px;padding:14px 16px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
               <div style="display:flex;align-items:center;gap:10px;">
                 ${uiIcon('clock', 18)}
@@ -754,7 +754,7 @@ function renderDailyBlocksTab(el, { blocks, curStats, prevStats, selectedMonday,
     </div>
 
     <!-- Daily Self-Rating (0–10) & Reflection Check-in -->
-    <section class="card">
+    <section class="card study-discipline-card">
       <div class="section-head">
         <h2 class="section-title">⭐ Rate Today's Discipline (0–10)</h2>
         <span class="tag tag-${todayCheckin.rating >= 8 ? 'green' : todayCheckin.rating >= 5 ? 'yellow' : 'gray'} mono">
