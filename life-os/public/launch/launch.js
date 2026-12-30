@@ -34,6 +34,9 @@
 
   const celebCanvas = document.getElementById('celebration-canvas');
   const cCtx = celebCanvas.getContext('2d');
+  const winterCanvas = document.getElementById('winter-side-canvas');
+  const wCtx = winterCanvas ? winterCanvas.getContext('2d') : null;
+  const messageCardEl = document.querySelector('.message-card');
 
   const revealStage = document.getElementById('reveal-stage');
   const headingEl = document.getElementById('ny-heading');
@@ -179,7 +182,8 @@
     vh = window.innerHeight;
     dpr = Math.min(2, window.devicePixelRatio || 1);
 
-    [zipCanvas, celebCanvas].forEach((c) => {
+    [zipCanvas, celebCanvas, winterCanvas].forEach((c) => {
+      if (!c) return;
       c.width = Math.round(vw * dpr);
       c.height = Math.round(vh * dpr);
       c.style.width = `${vw}px`;
@@ -703,6 +707,9 @@
     spawnConfettiBurst(vw / 2, vh * 0.35, 95);
     setTimeout(() => spawnBalloons(12), 1400);
 
+    // Kick off the Side-Margin Winter Story (Snow Pile-Up -> 7-2-0-2 Drop -> Peeking Snowmen!)
+    resetWinterSideStory();
+
     // Begin sequential word-by-word reading zoom of Papa's New Year message!
     setTimeout(() => playSequentialMessage(), 420);
   }
@@ -1169,6 +1176,503 @@
     );
   }
 
+  /* ========================================================================
+     8. LEFT & RIGHT SIDE-MARGIN WINTER ANIMATION
+        (Snow collects up to half -> Big 7, 2, 0, 2 fall & press down snow/ice ->
+         Cute Snowman peeks from Left Message Border, then Right Message Border!)
+     ======================================================================== */
+  const WINTER_CYCLE_SEC = 16.6;
+  const DROP_DIGITS = ['7', '2', '0', '2']; // Falls bottom-up: 7 first, then 2, 0, 2 -> stacks as 2027!
+  const DROP_TIMES = [3.3, 4.35, 5.4, 6.45];
+
+  let winterStartMs = performance.now();
+  let winterPrevCycle = -1;
+  let winterSideFlakes = [];
+  let winterPuffs = [];
+  let lastImpactIdx = -1;
+
+  function initWinterFlakes() {
+    winterSideFlakes = Array.from({ length: 84 }, (_, i) => ({
+      side: i % 2 === 0 ? -1 : 1,
+      nx: Math.random(),
+      y: Math.random(),
+      r: 1.6 + Math.random() * 3.6,
+      vy: 0.14 + Math.random() * 0.18,
+      sway: 0.015 + Math.random() * 0.03,
+      phase: Math.random() * Math.PI * 2,
+      sparkle: Math.random() < 0.35
+    }));
+  }
+
+  function resetWinterSideStory() {
+    winterStartMs = performance.now();
+    winterPrevCycle = -1;
+    lastImpactIdx = -1;
+    winterPuffs = [];
+  }
+
+  function spawnSnowImpactPuffs(cx, cy, count = 18) {
+    for (let i = 0; i < count; i++) {
+      const ang = -Math.PI * 0.05 - Math.random() * Math.PI * 0.9;
+      const spd = 1.6 + Math.random() * 4.4;
+      winterPuffs.push({
+        x: cx + (Math.random() - 0.5) * 34,
+        y: cy + (Math.random() - 0.5) * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.8,
+        r: 2.4 + Math.random() * 4.8,
+        life: 1.0,
+        ice: Math.random() < 0.3
+      });
+    }
+  }
+
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+  }
+
+  function easeInQuad(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t;
+  }
+
+  function easeOutBack(x) {
+    const t = Math.max(0, Math.min(1, x));
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  /**
+   * Draws one glossy Pixar-style cute Snowman peeking out from the Left (-1) or Right (+1) border of the Message Card!
+   */
+  function drawPeekingSnowman(ctx, anchorX, anchorY, side, peekAmt, nowSec) {
+    if (peekAmt <= 0.01) return;
+    ctx.save();
+    ctx.translate(anchorX, anchorY);
+
+    // Lean playfully out from behind the card edge (-1 tilts left, +1 tilts right)
+    const bob = Math.sin(nowSec * 3.4 + side) * 2.5;
+    const wave = Math.sin(nowSec * 7.2 + side) * 0.24;
+    const reach = peekAmt * 56;
+    ctx.translate(side * (reach - 18), bob);
+    ctx.rotate(side * (0.14 + 0.14 * peekAmt));
+
+    // Soft drop shadow
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.26)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+
+    // Lower torso snowball
+    const bodyGrad = ctx.createRadialGradient(-side * 8, 22, 4, 0, 32, 34);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(0.7, '#eef6ff');
+    bodyGrad.addColorStop(1, '#cbd5e1');
+    ctx.beginPath();
+    ctx.arc(0, 32, 31, 0, Math.PI * 2);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Head snowball
+    const headGrad = ctx.createRadialGradient(-side * 6, -16, 4, 0, -10, 26);
+    headGrad.addColorStop(0, '#ffffff');
+    headGrad.addColorStop(0.72, '#f1f5f9');
+    headGrad.addColorStop(1, '#cbd5e1');
+    ctx.beginPath();
+    ctx.arc(0, -10, 24, 0, Math.PI * 2);
+    ctx.fillStyle = headGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Cozy knitted winter scarf (Crimson-Gold on Left Snowman, Teal-Emerald on Right Snowman)
+    const scarfMain = side === -1 ? '#dc2626' : '#0d9488';
+    const scarfStripe = side === -1 ? '#fbbf24' : '#a7f3d0';
+    ctx.save();
+    roundRect(ctx, -21, 7, 42, 11, 5.5);
+    ctx.fillStyle = scarfMain;
+    ctx.fill();
+    ctx.fillStyle = scarfStripe;
+    ctx.fillRect(-13, 8, 4, 9);
+    ctx.fillRect(0, 8, 4, 9);
+    ctx.fillRect(11, 8, 4, 9);
+
+    // Fluttering scarf tail
+    ctx.beginPath();
+    ctx.moveTo(side * 10, 15);
+    ctx.quadraticCurveTo(side * 22, 24 + Math.sin(nowSec * 5) * 3, side * 18, 37);
+    ctx.lineTo(side * 8, 35);
+    ctx.quadraticCurveTo(side * 12, 24, side * 4, 15);
+    ctx.closePath();
+    ctx.fillStyle = scarfMain;
+    ctx.fill();
+    ctx.restore();
+
+    // Coal buttons on torso
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(side * 4, 28, 2.8, 0, Math.PI * 2);
+    ctx.arc(side * 4, 40, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute blinking eyes (blinks softly once every ~3.2s)
+    const blinkCycle = (nowSec + (side === -1 ? 0 : 1.4)) % 3.2;
+    const isBlinking = blinkCycle > 3.02;
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    for (const ex of [-8, 8]) {
+      const eyeX = ex + side * 3;
+      if (isBlinking) {
+        ctx.beginPath();
+        ctx.moveTo(eyeX - 3, -15);
+        ctx.lineTo(eyeX + 3, -15);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(eyeX, -15, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(eyeX - 0.9, -16, 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+      }
+    }
+
+    // Rosy warm winter cheeks
+    ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(-12 + side * 3, -8, 4.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.ellipse(12 + side * 3, -8, 4.5, 2.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cheerful Carrot Nose pointing slightly outward
+    ctx.beginPath();
+    ctx.moveTo(side * 3, -12);
+    ctx.lineTo(side * 19, -8.5);
+    ctx.lineTo(side * 3, -5.5);
+    ctx.closePath();
+    const noseGrad = ctx.createLinearGradient(0, -12, side * 19, -6);
+    noseGrad.addColorStop(0, '#fb923c');
+    noseGrad.addColorStop(1, '#ea580c');
+    ctx.fillStyle = noseGrad;
+    ctx.fill();
+
+    // Warm dotted coal smile
+    ctx.fillStyle = '#1e293b';
+    for (let s = -2; s <= 2; s++) {
+      ctx.beginPath();
+      ctx.arc(side * 3 + s * 3.6, -2.5 + (4 - s * s) * 0.75, 1.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Hat: Left Snowman wears a festive dark Top Hat with holly berry; Right Snowman wears a cozy Beanie with pom-pom!
+    if (side === -1) {
+      ctx.save();
+      ctx.translate(0, -31);
+      ctx.rotate(-0.08);
+      roundRect(ctx, -23, -2, 46, 6, 3);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      roundRect(ctx, -15, -24, 30, 23, 5);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-15, -7, 30, 5);
+      // Tiny holly berry & leaf
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.ellipse(9, -6, 5, 2.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(10, -5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(0, -29);
+      ctx.rotate(0.08);
+      ctx.beginPath();
+      ctx.arc(0, 2, 21, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#0f766e';
+      ctx.fill();
+      roundRect(ctx, -22, -2, 44, 8, 4);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -21, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Playful Waving Twig Arm + Cozy Mitten on the outer side!
+    ctx.save();
+    ctx.translate(side * 22, 22);
+    ctx.rotate(side * (-0.45 + wave));
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(side * 22, -16);
+    ctx.stroke();
+    // Cozy mitten
+    ctx.fillStyle = scarfMain;
+    ctx.beginPath();
+    ctx.arc(side * 24, -18, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /**
+   * Draws one sculpted glossy frosted-ice & gold 3D numeral ("7", "2", "0", "2")
+   */
+  function drawIceDigit(ctx, digit, x, y, size, scaleX, scaleY) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scaleX, scaleY);
+    ctx.font = `900 ${size}px "Google Sans Flex", "Outfit", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Crisp 3D frosted shadow depth
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.34)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+
+    const grad = ctx.createLinearGradient(0, -size * 0.5, 0, size * 0.5);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.38, '#e0f2fe');
+    grad.addColorStop(0.75, '#7dd3fc');
+    grad.addColorStop(1, '#2563eb');
+
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(4, size * 0.09);
+    ctx.strokeStyle = '#0f172a';
+    ctx.strokeText(digit, 0, 0);
+
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = grad;
+    ctx.fillText(digit, 0, 0);
+
+    // Glossy snow-cap specular rim along top of digit
+    ctx.lineWidth = Math.max(1.5, size * 0.03);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.strokeText(digit, 0, -1);
+    ctx.restore();
+  }
+
+  function renderWinterMargins(nowMs) {
+    if (!wCtx || !isOpened) {
+      requestAnimationFrame(renderWinterMargins);
+      return;
+    }
+
+    wCtx.save();
+    wCtx.scale(dpr, dpr);
+    wCtx.clearRect(0, 0, vw, vh);
+
+    // Measure live Message Block bounds so margins & peeking snowmen align seamlessly even on scroll/resize!
+    const rect = messageCardEl ? messageCardEl.getBoundingClientRect() : null;
+    const leftW = rect ? Math.max(0, rect.left) : 0;
+    const rightX = rect ? Math.min(vw, rect.right) : vw;
+    const rightW = Math.max(0, vw - rightX);
+
+    const elapsedTotal = (nowMs - winterStartMs) * 0.001;
+    const cycleIdx = Math.floor(elapsedTotal / WINTER_CYCLE_SEC);
+    if (cycleIdx !== winterPrevCycle) {
+      winterPrevCycle = cycleIdx;
+      lastImpactIdx = -1;
+    }
+    const t = elapsedTotal % WINTER_CYCLE_SEC;
+    const nowSec = nowMs * 0.001;
+
+    // Gentle fade-out at very end of 16.6s cycle before cleanly restarting snowfall
+    const cycleFade = t > 15.3 ? Math.max(0, 1 - (t - 15.3) / 1.1) : 1;
+
+    // 1. Snow Collection Height (builds from 0 up to HALF height = 0.46 * vh over 0..3.25s!)
+    const baseSnowProgress = easeOutCubic(t / 3.25);
+    const maxSnowH = vh * 0.46;
+
+    // Compute cumulative compression ("presses down") as each of 7, 2, 0, 2 hits the snow/ice!
+    const digitSize = Math.round(Math.max(40, Math.min(leftW * 0.56, vh * 0.105, 86)));
+    const stackStep = digitSize * 0.84;
+
+    let totalPress = 0;
+    let springBounce = 0;
+    for (let i = 0; i < DROP_DIGITS.length; i++) {
+      const impactTime = DROP_TIMES[i] + 0.42;
+      if (t >= impactTime) {
+        const dt = t - impactTime;
+        // Each digit presses the snow bank further down with lively spring rebound!
+        const pressStep = Math.min(vh * 0.068, 42);
+        const settle = Math.min(1, dt / 0.14);
+        const bounce = Math.exp(-dt * 7.5) * Math.sin(dt * 24) * 9;
+        totalPress += pressStep * settle;
+        springBounce += bounce;
+
+        // Trigger sparkling snow puff burst once on impact!
+        if (i > lastImpactIdx && leftW >= 72) {
+          lastImpactIdx = i;
+          const impactY = vh - Math.max(vh * 0.12, maxSnowH - totalPress);
+          spawnSnowImpactPuffs(leftW * 0.5, impactY - i * stackStep * 0.35, 18);
+          spawnSnowImpactPuffs(rightX + rightW * 0.5, impactY - i * stackStep * 0.35, 18);
+        }
+      }
+    }
+
+    const snowHeight = Math.max(0, baseSnowProgress * maxSnowH - totalPress - springBounce);
+    const snowSurfaceY = vh - snowHeight;
+
+    // Helper to render each side margin scene (Left column & Right column)
+    const margins = [];
+    if (leftW >= 70) margins.push({ side: -1, x: 0, w: leftW });
+    if (rightW >= 70) margins.push({ side: 1, x: rightX, w: rightW });
+
+    for (const m of margins) {
+      wCtx.save();
+      wCtx.beginPath();
+      wCtx.rect(m.x, 0, m.w, vh);
+      wCtx.clip();
+      wCtx.globalAlpha = cycleFade;
+
+      const mCx = m.x + m.w * 0.5;
+
+      // A. Continuously Falling Winter Snowflakes inside each side margin
+      for (const f of winterSideFlakes) {
+        if (f.side !== m.side) continue;
+        f.y = (f.y + f.vy * 0.008) % 1.05;
+        const fx = m.x + ((f.nx + Math.sin(nowSec * 1.4 + f.phase) * f.sway + 1) % 1) * m.w;
+        const fy = f.y * vh;
+        if (fy > snowSurfaceY + 8) continue;
+
+        wCtx.beginPath();
+        wCtx.arc(fx, fy, f.r, 0, Math.PI * 2);
+        wCtx.fillStyle = f.sparkle ? 'rgba(255, 255, 255, 0.94)' : 'rgba(241, 245, 255, 0.78)';
+        wCtx.fill();
+      }
+
+      // B. Plush Collected Snow & Frosted Ice Bank (grows up to half, then visibly presses down under 7-2-0-2!)
+      if (snowHeight > 2) {
+        const dipCenter = totalPress > 0 ? Math.min(20, totalPress * 0.16 + Math.max(0, springBounce)) : 0;
+
+        wCtx.beginPath();
+        wCtx.moveTo(m.x - 4, vh + 4);
+        wCtx.lineTo(m.x - 4, snowSurfaceY + 6);
+        wCtx.quadraticCurveTo(m.x + m.w * 0.24, snowSurfaceY - 12, mCx, snowSurfaceY + dipCenter);
+        wCtx.quadraticCurveTo(m.x + m.w * 0.76, snowSurfaceY - 12, m.x + m.w + 4, snowSurfaceY + 6);
+        wCtx.lineTo(m.x + m.w + 4, vh + 4);
+        wCtx.closePath();
+
+        const snowGrad = wCtx.createLinearGradient(0, snowSurfaceY - 10, 0, vh);
+        snowGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        snowGrad.addColorStop(0.28, 'rgba(224, 242, 254, 0.88)');
+        snowGrad.addColorStop(0.75, 'rgba(186, 230, 253, 0.84)');
+        snowGrad.addColorStop(1, 'rgba(147, 197, 253, 0.88)');
+        wCtx.fillStyle = snowGrad;
+        wCtx.fill();
+
+        // Crisp shimmering icy ridge highlight along top of snow bank
+        wCtx.beginPath();
+        wCtx.moveTo(m.x - 4, snowSurfaceY + 6);
+        wCtx.quadraticCurveTo(m.x + m.w * 0.24, snowSurfaceY - 12, mCx, snowSurfaceY + dipCenter);
+        wCtx.quadraticCurveTo(m.x + m.w * 0.76, snowSurfaceY - 12, m.x + m.w + 4, snowSurfaceY + 6);
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        wCtx.lineWidth = 3;
+        wCtx.stroke();
+      }
+
+      // C. Falling & Stacked Big Digits: 7 -> 2 -> 0 -> 2 (forming 2027 pressing into the snow!)
+      const dipCenter = totalPress > 0 ? Math.min(20, totalPress * 0.16 + Math.max(0, springBounce)) : 0;
+      const baseAnchorY = snowSurfaceY + dipCenter - digitSize * 0.36;
+
+      for (let i = 0; i < DROP_DIGITS.length; i++) {
+        const startDrop = DROP_TIMES[i];
+        const dropDur = 0.42;
+        if (t < startDrop) continue;
+
+        const targetY = baseAnchorY - i * stackStep;
+        let dy = targetY;
+        let sx = 1;
+        let sy = 1;
+
+        if (t < startDrop + dropDur) {
+          // Falling from above with snappy gravity!
+          const p = easeInQuad((t - startDrop) / dropDur);
+          dy = -digitSize + p * (targetY + digitSize);
+          sx = 0.92;
+          sy = 1.09;
+        } else {
+          // Impact squash-and-stretch settle!
+          const dt = t - (startDrop + dropDur);
+          if (dt < 0.45) {
+            const sq = Math.exp(-dt * 9.5) * Math.sin(dt * 26);
+            sx = 1 + sq * 0.18;
+            sy = 1 - sq * 0.18;
+          }
+        }
+
+        drawIceDigit(wCtx, DROP_DIGITS[i], mCx, dy, digitSize, sx, sy);
+      }
+
+      wCtx.restore();
+    }
+
+    // D. Update & Render Sparkling Snow Impact Powder Puffs
+    for (let i = winterPuffs.length - 1; i >= 0; i--) {
+      const p = winterPuffs[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.life -= 0.024;
+      if (p.life <= 0) {
+        winterPuffs.splice(i, 1);
+        continue;
+      }
+      wCtx.save();
+      wCtx.globalAlpha = p.life * cycleFade;
+      wCtx.beginPath();
+      wCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+      wCtx.fillStyle = p.ice ? '#bae6fd' : '#ffffff';
+      wCtx.fill();
+      wCtx.restore();
+    }
+
+    // E. Cute Snowman Peeking First from LEFT Message Border (7.6s..15.1s), Then RIGHT Message Border (9.35s..15.3s)!
+    if (rect && rect.bottom > 80 && rect.top < vh - 60) {
+      const peekYLeft = Math.max(96, Math.min(vh - 110, rect.top + Math.min(rect.height * 0.34, 155)));
+      const peekYRight = Math.max(96, Math.min(vh - 110, rect.top + Math.min(rect.height * 0.46, 205)));
+
+      // Left Snowman Peek Curve
+      let leftPeek = 0;
+      if (t >= 7.6 && t < 8.45) leftPeek = easeOutBack((t - 7.6) / 0.85);
+      else if (t >= 8.45 && t < 14.3) leftPeek = 1;
+      else if (t >= 14.3 && t < 15.1) leftPeek = 1 - easeOutCubic((t - 14.3) / 0.8);
+
+      // Right Snowman Peek Curve (peeks right after Left Snowman!)
+      let rightPeek = 0;
+      if (t >= 9.35 && t < 10.2) rightPeek = easeOutBack((t - 9.35) / 0.85);
+      else if (t >= 10.2 && t < 14.5) rightPeek = 1;
+      else if (t >= 14.5 && t < 15.3) rightPeek = 1 - easeOutCubic((t - 14.5) / 0.8);
+
+      if (leftPeek > 0 && leftW >= 36) {
+        drawPeekingSnowman(wCtx, rect.left + 8, peekYLeft, -1, leftPeek, nowSec);
+      }
+      if (rightPeek > 0 && rightW >= 36) {
+        drawPeekingSnowman(wCtx, rect.right - 8, peekYRight, 1, rightPeek, nowSec);
+      }
+    }
+
+    wCtx.restore();
+    requestAnimationFrame(renderWinterMargins);
+  }
+
   // Re-render embedded giant "20 | 26" once Google Sans Flex finishes loading
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
@@ -1180,10 +1684,12 @@
   /* ========================================================================
      INIT
      ======================================================================== */
+  initWinterFlakes();
   startBgSlideshow();
   resizeCanvases();
   updateHandlePosition();
   window.addEventListener('resize', resizeCanvases);
   requestAnimationFrame(zipperIdleLoop);
   requestAnimationFrame(celebrationLoop);
+  requestAnimationFrame(renderWinterMargins);
 })();
