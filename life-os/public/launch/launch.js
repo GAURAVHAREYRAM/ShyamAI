@@ -1560,18 +1560,36 @@
   }
 
   function buildMemoryStrip() {
-    if (!memoryStripEl) return;
-    memoryStripEl.innerHTML = '';
-    BG_PHOTOS.forEach((src, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'memory-thumb';
-      btn.dataset.src = src;
-      btn.setAttribute('aria-label', `View family memory ${idx + 1}`);
-      btn.innerHTML = `<img src="${src}" alt="Memory ${idx + 1}" loading="lazy" />`;
-      btn.addEventListener('click', () => openMemoryLightbox(idx));
-      memoryStripEl.appendChild(btn);
-    });
+    if (memoryStripEl) {
+      memoryStripEl.innerHTML = '';
+      BG_PHOTOS.forEach((src, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'memory-thumb';
+        btn.dataset.src = src;
+        btn.setAttribute('aria-label', `View family memory ${idx + 1}`);
+        btn.innerHTML = `<img src="${src}" alt="Memory ${idx + 1}" loading="lazy" />`;
+        btn.addEventListener('click', () => openMemoryLightbox(idx));
+        memoryStripEl.appendChild(btn);
+      });
+    }
+
+    // Build seamless 2x track for slightly bigger floating LEFT -> RIGHT photo carousel above 2026 -> 2027 pill!
+    const floatingTrack = document.getElementById('floating-memories-track');
+    if (floatingTrack) {
+      floatingTrack.innerHTML = '';
+      const doubled = [...BG_PHOTOS, ...BG_PHOTOS];
+      doubled.forEach((src, i) => {
+        const origIdx = i % BG_PHOTOS.length;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'floating-photo-card';
+        card.setAttribute('aria-label', `Open family photo ${origIdx + 1}`);
+        card.innerHTML = `<img src="${src}" alt="Family Memory ${origIdx + 1}" loading="lazy" />`;
+        card.addEventListener('click', () => openMemoryLightbox(origIdx));
+        floatingTrack.appendChild(card);
+      });
+    }
   }
 
   function highlightActiveMemoryThumb(src) {
