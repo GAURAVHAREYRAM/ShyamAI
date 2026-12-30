@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12162d" />
+  <title>Happy New Year Papa ❤️ — Official Launch of Gaurav OS</title>
+
+  <!-- Rich WhatsApp / Social Link Preview -->
+  <meta property="og:title" content="✨ Happy New Year Papa! — Official Inauguration" />
+  <meta property="og:description" content="Slide the golden zipper down for a special New Year message, launch video & Gaurav OS ❤️" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://gauravhareyram.github.io/ShyamAI/assets/logo-app.jpg" />
+  <link rel="icon" type="image/jpeg" href="../assets/logo-app.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./launch.css?v=1" />
+</head>
+<body class="locked">
+  <!-- Full-Screen Celebratory Balloons & Confetti Canvas (Behind/Over Content, Clickable to Pop Balloons!) -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- =====================================================================
+       LAYER 1: INTERACTIVE ZIG-ZAG ZIPPER INAUGURATION CURTAIN
+       ===================================================================== -->
+  <div id="zipper-overlay" class="zipper-overlay" role="dialog" aria-label="Slide zipper down to inaugurate">
+    <canvas id="zipper-canvas"></canvas>
+
+    <!-- Warm Invitation Header on Closed Curtain -->
+    <div id="zipper-intro-copy" class="zipper-intro-copy">
+      <div class="chief-pill">✨ NEW YEAR · OFFICIAL INAUGURATION ✨</div>
+      <h1 class="chief-title">Chief Guest: <span>Papa ❤️</span></h1>
+      <p class="chief-sub">Slide the golden zipper down to open your New Year surprise</p>
+    </div>
+
+    <!-- Tactile Draggable Golden Zipper Pull Handle -->
+    <button
+      id="zipper-handle"
+      class="zipper-handle"
+      type="button"
+      aria-label="Slide down or tap to unzip and inaugurate"
+    >
+      <span class="zip-slider-body">
+        <span class="zip-crown"></span>
+        <span class="zip-pull-ring">
+          <img src="../assets/logo-app.jpg" alt="G" />
+        </span>
+      </span>
+      <span id="zipper-hint" class="zipper-hint">
+        <span class="hint-arrow">↓</span>
+        <span>Slide Down</span>
+      </span>
+    </button>
+
+    <!-- Subtle Bottom Tap Fallback for One-Tap Accessibility -->
+    <button id="zipper-tap-fallback" class="zipper-tap-fallback" type="button">
+      Tap here or drag the zipper down ↓
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       LAYER 2: REVEALED CELEBRATION & OFFICIAL LAUNCH PAGE
+       ===================================================================== -->
+  <main id="reveal-stage" class="reveal-stage" aria-hidden="true">
+    <div class="launch-wrap">
+      <!-- Top Inaugurated Badge + Sound / Balloon Controls -->
+      <header class="inaug-header">
+        <div class="inaug-badge">
+          <span>🎉</span>
+          <span>Officially Inaugurated by Papa</span>
+        </div>
+        <div class="inaug-actions">
+          <button id="more-balloons-btn" class="mini-glass-btn" type="button" title="Release more balloons">🎈 More Balloons</button>
+          <button id="replay-zip-btn" class="mini-glass-btn" type="button" title="Replay zipper">↺ Replay</button>
+        </div>
+      </header>
+
+      <!-- 1. Heartfelt New Year Message Card (Sequential Word-by-Word Real-Time Reading Zoom!) -->
+      <section class="glass-card message-card" aria-labelledby="ny-heading">
+        <div class="message-top-row">
+          <div class="ny-crest">
+            <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
+          </div>
+          <div class="message-meta">
+            <span class="gold-pill">✨ HAPPY NEW YEAR ✨</span>
+            <h2 id="ny-heading" class="ny-headline" data-seq-heading></h2>
+          </div>
+          <button id="replay-msg-btn" class="mini-glass-btn" type="button" title="Replay word-by-word reading">↻ Replay</button>
+        </div>
+
+        <div id="ny-letter-body" class="ny-letter-body" aria-live="polite"></div>
+
+        <div id="ny-signature" class="ny-signature">
+          <span>With all my love &amp; gratitude,</span>
+          <strong>— Your Son, Gaurav ❤️</strong>
+        </div>
+      </section>
+
+      <!-- 2. Square Video Showcase Stage (Ready for Your Edited Launch Video!) -->
+      <section class="glass-card video-section" aria-labelledby="video-heading">
+        <div class="section-bar">
+          <div>
+            <span class="sapphire-pill">🎬 OFFICIAL LAUNCH FILM</span>
+            <h2 id="video-heading" class="section-heading">Watch the Gaurav OS Launch Video</h2>
+          </div>
+        </div>
+
+        <!-- Dedicated Square (1:1) Video Player Frame -->
+        <div class="square-video-frame" id="square-video-frame">
+          <video
+            id="launch-video"
+            class="launch-video"
+            controls
+            playsinline
+            preload="metadata"
+            poster="../assets/logo-app.jpg"
+            hidden
+          ></video>
+
+          <!-- Clean Liquid Glass Placeholder shown until launch-video.mp4 is added (with local preview option!) -->
+          <div id="video-placeholder" class="video-placeholder">
+            <div class="placeholder-orb orb-a"></div>
+            <div class="placeholder-orb orb-b"></div>
+            <div class="placeholder-inner">
+              <div class="placeholder-logo">
+                <img src="../assets/logo-app.jpg" alt="Gaurav OS" />
+              </div>
+              <div class="placeholder-play-ring" aria-hidden="true">▶</div>
+              <h3 class="placeholder-title">Launch Video Square Ready</h3>
+              <p class="placeholder-sub">
+                Your edited promo video will play cleanly right inside this square stage.
+              </p>
+              <label class="preview-file-btn" title="Test your edited video right now before uploading">
+                <span>📂 Preview Edited Video Locally</span>
+                <input id="local-video-picker" type="file" accept="video/*" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Dual Launch Cards: Gaurav OS App & Portfolio -->
+      <section class="links-section" aria-label="Explore Gaurav's Work">
+        <div class="links-grid">
+          <a
+            class="launch-link-card card-app"
+            href="https://gauravhareyram.github.io/ShyamAI/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="link-card-top">
+              <div class="link-logo-box">
+                <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
+              </div>
+              <span class="link-chip chip-blue">Live App</span>
+            </div>
+            <h3 class="link-title">Open Gaurav OS</h3>
+            <p class="link-desc">
+              My personal Liquid Glass Study OS (UPSC Planner, Syllabus, Focus Timer) &amp; Life OS (Gym Workouts &amp; BMI).
+            </p>
+            <div class="link-cta cta-blue">
+              <span>Launch Gaurav OS</span>
+              <span class="cta-arrow">→</span>
+            </div>
+          </a>
+
+          <a
+            class="launch-link-card card-portfolio"
+            href="https://gauravhareyram.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="link-card-top">
+              <div class="link-logo-box portfolio-crest">
+                <span>🌐</span>
+              </div>
+              <span class="link-chip chip-emerald">Portfolio</span>
+            </div>
+            <h3 class="link-title">Visit My Portfolio</h3>
+            <p class="link-desc">
+              Explore my projects, skills, and everything I’ve been building with your encouragement and support.
+            </p>
+            <div class="link-cta cta-emerald">
+              <span>Explore Portfolio</span>
+              <span class="cta-arrow">→</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. Sweet Closing Blessing Button for Papa -->
+      <section class="glass-card blessing-card">
+        <p class="blessing-prompt">Tap below to bless this new beginning for the New Year ✨</p>
+        <button id="bless-btn" class="bless-btn" type="button">
+          <span>🙏</span>
+          <span>Send Blessings to Gaurav</span>
+        </button>
+        <div id="blessing-thanks" class="blessing-thanks" hidden>
+          ❤️ Thank you, Papa! With your love and blessings, this New Year begins with gratitude and determination.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./launch.js?v=1"></script>
+</body>
+</html>
