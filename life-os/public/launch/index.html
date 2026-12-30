@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#311b6e" />
+  <meta name="theme-color" content="#0f172a" />
   <title>Happy New Year Papa ❤️ — Official Launch of Gaurav OS</title>
 
   <!-- Rich WhatsApp / Social Link Preview -->
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=4" />
+  <link rel="stylesheet" href="./launch.css?v=5" />
 </head>
 <body class="locked">
   <!-- Full-Screen Celebratory Balloons & Confetti Canvas (Behind/Over Content, Clickable to Pop Balloons!) -->
@@ -28,14 +28,23 @@
   <div id="zipper-overlay" class="zipper-overlay" role="dialog" aria-label="Slide zipper down to inaugurate">
     <canvas id="zipper-canvas"></canvas>
 
-    <!-- Warm Invitation Header on Closed Curtain -->
-    <div id="zipper-intro-copy" class="zipper-intro-copy">
-      <div class="chief-pill">✨ NEW YEAR · OFFICIAL INAUGURATION ✨</div>
-      <h1 class="chief-title">Chief Guest: <span>Papa ❤️</span></h1>
-      <p class="chief-sub">Slide the golden zipper down to open your New Year surprise</p>
+    <!-- Split-Curtain Architectural Invitation (Left & Right of Center Zipper — Zero Overlap!) -->
+    <div id="zip-side-left" class="zip-side zip-side-left" aria-hidden="false">
+      <div class="side-eyebrow eyebrow-left">OFFICIAL INAUGURATION</div>
+      <h1 class="side-title title-left">Chief Guest</h1>
+      <p class="side-sub">Gaurav OS · Launch Ceremony</p>
     </div>
 
-    <!-- Tactile Anatomical Liquid Glass Zipper Slider + Golden Diamond + Hollow Puller -->
+    <div id="zip-side-right" class="zip-side zip-side-right" aria-hidden="false">
+      <div class="side-eyebrow eyebrow-right">NEW YEAR</div>
+      <div class="side-title title-right">
+        <span class="papa-name">Papa</span>
+        <span class="papa-heart" aria-label="love">❤️</span>
+      </div>
+      <p class="side-sub">Slide the zipper down to begin</p>
+    </div>
+
+    <!-- Tactile Anatomical Luxury Liquid Glass Zipper Slider + 24K Gold Diamond + Hollow Puller -->
     <button
       id="zipper-handle"
       class="zipper-handle"
@@ -43,37 +52,34 @@
       aria-label="Slide down or tap to unzip and inaugurate"
     >
       <span class="zip-slider-svg-wrap">
-        <svg class="zip-slider-svg" width="96" height="148" viewBox="0 0 96 148" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <svg class="zip-slider-svg" width="90" height="140" viewBox="0 0 96 148" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <!-- Prismatic Iridescent Liquid Glass Slider Body (Cyan -> Sapphire -> Orchid -> Rose) -->
-            <linearGradient id="sliderGlass" x1="8" y1="6" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.96"/>
-              <stop offset="30%" stop-color="#67e8f9" stop-opacity="0.86"/>
-              <stop offset="62%" stop-color="#a78bfa" stop-opacity="0.88"/>
-              <stop offset="100%" stop-color="#f472b6" stop-opacity="0.92"/>
+            <!-- Quiet-Luxury Frosted Platinum Crystal Liquid Glass Slider Body -->
+            <linearGradient id="sliderGlass" x1="10" y1="6" x2="86" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.95"/>
+              <stop offset="42%" stop-color="#cbd5e1" stop-opacity="0.86"/>
+              <stop offset="100%" stop-color="#475569" stop-opacity="0.90"/>
             </linearGradient>
-            <!-- Radiant 24K Gold & Champagne Center Diamond Wedge -->
+            <!-- Brushed 24K Champagne Gold Center Diamond Wedge -->
             <linearGradient id="diamondGold" x1="34" y1="6" x2="62" y2="42" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fffbeb"/>
-              <stop offset="35%" stop-color="#fde047"/>
-              <stop offset="72%" stop-color="#f59e0b"/>
-              <stop offset="100%" stop-color="#ea580c"/>
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="45%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#a16207"/>
             </linearGradient>
-            <!-- Opal-Prism & Rose-Ice Liquid Glass Puller Tab -->
+            <!-- Satin Silver-Pearl Liquid Glass Puller Tab -->
             <linearGradient id="pullerGlass" x1="20" y1="44" x2="76" y2="142" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-              <stop offset="30%" stop-color="#bae6fd" stop-opacity="0.95"/>
-              <stop offset="64%" stop-color="#ddd6fe" stop-opacity="0.95"/>
-              <stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.98"/>
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.97"/>
+              <stop offset="48%" stop-color="#e2e8f0" stop-opacity="0.94"/>
+              <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.96"/>
             </linearGradient>
-            <!-- Bridge Cap Iridescent Gold-Pearl Sheen -->
+            <!-- Brushed Champagne-Silver Bridge Cap -->
             <linearGradient id="bridgeGrad" x1="38" y1="32" x2="58" y2="82" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="45%" stop-color="#fef08a"/>
-              <stop offset="100%" stop-color="#f472b6"/>
+              <stop offset="52%" stop-color="#f1f5f9"/>
+              <stop offset="100%" stop-color="#d4b06a"/>
             </linearGradient>
-            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.5" result="b"/>
+            <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="2.5" result="b"/>
               <feMerge>
                 <feMergeNode in="b"/>
                 <feMergeNode in="SourceGraphic"/>
@@ -289,6 +295,6 @@
     </div>
   </main>
 
-  <script src="./launch.js?v=4"></script>
+  <script src="./launch.js?v=5"></script>
 </body>
 </html>

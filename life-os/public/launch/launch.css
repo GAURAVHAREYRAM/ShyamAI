@@ -29,14 +29,13 @@ html, body {
   min-height: 100%;
   font-family: var(--font-sans);
   color: var(--text-primary);
+  /* Serene Apple-grade Editorial Pearl & Soft Champagne-Mist Liquid Glass Canvas */
   background:
-    radial-gradient(at 6% 8%, rgba(168, 85, 247, 0.42) 0px, transparent 48%),
-    radial-gradient(at 94% 10%, rgba(14, 165, 233, 0.42) 0px, transparent 48%),
-    radial-gradient(at 86% 84%, rgba(244, 63, 94, 0.36) 0px, transparent 48%),
-    radial-gradient(at 12% 86%, rgba(251, 191, 36, 0.38) 0px, transparent 48%),
-    radial-gradient(at 50% 42%, rgba(20, 184, 166, 0.28) 0px, transparent 52%),
-    radial-gradient(at 50% 96%, rgba(232, 121, 249, 0.30) 0px, transparent 46%),
-    linear-gradient(135deg, #f3ecff 0%, #e4f6ff 34%, #fff2f8 68%, #fff8e6 100%);
+    radial-gradient(at 10% 8%, rgba(199, 210, 254, 0.34) 0px, transparent 50%),
+    radial-gradient(at 92% 10%, rgba(186, 230, 253, 0.32) 0px, transparent 50%),
+    radial-gradient(at 88% 88%, rgba(254, 215, 170, 0.28) 0px, transparent 50%),
+    radial-gradient(at 12% 90%, rgba(209, 250, 229, 0.26) 0px, transparent 50%),
+    linear-gradient(145deg, #f8f9fc 0%, #f1f5fb 48%, #fbf8f3 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -86,77 +85,118 @@ body.locked {
   display: block;
 }
 
-.zipper-intro-copy {
+/* Split-Curtain Architectural Invitation (Left: Official Inauguration / Chief Guest · Right: New Year / Papa ❤️) */
+.zip-side {
   position: absolute;
-  top: clamp(16px, 4vh, 38px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(92vw, 560px);
-  text-align: center;
-  padding: clamp(14px, 2.6vw, 22px) clamp(18px, 3.6vw, 30px);
-  border-radius: 26px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(192, 132, 252, 0.14) 48%, rgba(56, 189, 248, 0.15) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
-  box-shadow:
-    0 18px 46px rgba(15, 10, 46, 0.36),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
-    0 0 36px rgba(244, 114, 182, 0.24);
+  top: 50%;
+  transform: translateY(-54%);
   pointer-events: none;
   z-index: 52;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.28s ease;
+  will-change: transform, opacity;
 }
 
-.chief-pill {
-  display: inline-block;
+.zip-side-left {
+  left: clamp(18px, 4.5vw, 68px);
+  right: calc(50% + clamp(64px, 7vw, 108px));
+  align-items: flex-end;
+  text-align: right;
+}
+
+.zip-side-right {
+  left: calc(50% + clamp(64px, 7vw, 108px));
+  right: clamp(18px, 4.5vw, 68px);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.side-eyebrow {
+  display: inline-flex;
+  align-items: center;
   padding: 7px 16px;
   border-radius: 999px;
-  font-size: clamp(11.5px, 2.4vw, 13.5px);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #fffbeb;
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.42), rgba(244, 63, 94, 0.42), rgba(168, 85, 247, 0.42));
-  border: 1.2px solid rgba(254, 240, 138, 0.68);
-  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(12px);
-  margin-bottom: 10px;
+  font-size: clamp(10.5px, 1.35vw, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-.chief-title {
+.eyebrow-left {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+.eyebrow-right {
+  color: #fde68a;
+  background: rgba(217, 179, 112, 0.14);
+  border: 1px solid rgba(234, 197, 122, 0.38);
+}
+
+.side-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(30px, 6.4vw, 48px);
-  font-weight: 800;
-  color: #ffffff;
-  text-shadow: 0 6px 26px rgba(15, 10, 46, 0.45);
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
-.chief-title span {
-  background: linear-gradient(125deg, #fef08a 0%, #fbbf24 34%, #fb7185 68%, #f0abfc 100%);
+.title-left {
+  font-size: clamp(34px, 5.4vw, 72px);
+  font-weight: 600;
+  color: #f8fafc;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.38);
+}
+
+.title-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.4vw, 18px);
+  font-size: clamp(44px, 7.2vw, 96px);
+  font-weight: 700;
+  line-height: 1.0;
+}
+
+.papa-name {
+  background: linear-gradient(155deg, #ffffff 0%, #fef3c7 46%, #e5c17b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 14px rgba(251, 191, 36, 0.42));
+  filter: drop-shadow(0 8px 28px rgba(217, 179, 112, 0.26));
 }
 
-.chief-sub {
-  margin: 8px auto 0;
-  max-width: 420px;
-  font-size: clamp(14px, 3vw, 16.5px);
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 2px 14px rgba(15, 10, 46, 0.42);
+.papa-heart {
+  display: inline-block;
+  font-size: clamp(38px, 6.2vw, 82px);
+  line-height: 1;
+  filter: drop-shadow(0 8px 22px rgba(225, 29, 72, 0.38));
+  animation: gentleHeartPulse 2.4s ease-in-out infinite;
 }
 
-/* Tactile Anatomical Liquid Glass Zipper Slider + Hollow Puller */
+@keyframes gentleHeartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+.side-sub {
+  margin: 2px 0 0;
+  font-size: clamp(12.5px, 1.4vw, 15.5px);
+  font-weight: 500;
+  color: rgba(203, 213, 225, 0.78);
+  letter-spacing: 0.01em;
+}
+
+/* Tactile Anatomical Luxury Liquid Glass Zipper Slider + Hollow Puller */
 .zipper-handle {
   position: absolute;
   left: 50%;
-  top: 22%;
-  transform: translate(-50%, -40px);
+  top: 12%;
+  transform: translate(-50%, -36px);
   z-index: 55;
   border: none;
   background: transparent;
@@ -166,7 +206,7 @@ body.locked {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 .zipper-handle:active { cursor: grabbing; }
 
@@ -176,19 +216,17 @@ body.locked {
   align-items: center;
   justify-content: center;
   filter:
-    drop-shadow(0 14px 28px rgba(18, 12, 54, 0.56))
-    drop-shadow(0 0 26px rgba(244, 114, 182, 0.52))
-    drop-shadow(0 0 18px rgba(56, 189, 248, 0.45));
+    drop-shadow(0 16px 28px rgba(2, 6, 23, 0.62))
+    drop-shadow(0 0 18px rgba(234, 197, 122, 0.26));
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
 }
 
 .zipper-handle:hover .zip-slider-svg-wrap,
 .zipper-handle.dragging .zip-slider-svg-wrap {
-  transform: scale(1.08);
+  transform: scale(1.06);
   filter:
-    drop-shadow(0 18px 36px rgba(18, 12, 54, 0.64))
-    drop-shadow(0 0 38px rgba(251, 191, 36, 0.72))
-    drop-shadow(0 0 26px rgba(232, 121, 249, 0.56));
+    drop-shadow(0 20px 36px rgba(2, 6, 23, 0.72))
+    drop-shadow(0 0 28px rgba(234, 197, 122, 0.48));
 }
 
 .zip-slider-svg {
@@ -198,23 +236,23 @@ body.locked {
 
 .zip-g-crest {
   position: absolute;
-  top: 52px;
+  top: 49px;
   left: 50%;
   transform: translateX(-50%);
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   background: #ffffff;
   padding: 2px;
   border: 1.5px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 4px 12px rgba(30, 41, 88, 0.35);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.38);
   pointer-events: none;
 }
 
 .zip-g-crest img {
   width: 100%;
   height: 100%;
-  border-radius: 7px;
+  border-radius: 6px;
   object-fit: cover;
   display: block;
 }
@@ -223,31 +261,30 @@ body.locked {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 18px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.96) 0%, rgba(254, 243, 199, 0.94) 48%, rgba(252, 231, 243, 0.94) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px);
-  color: #31105f;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow:
-    0 12px 28px rgba(18, 12, 54, 0.38),
-    0 0 24px rgba(251, 191, 36, 0.48),
-    0 0 18px rgba(232, 121, 249, 0.38);
-  animation: gentleBounce 1.7s ease-in-out infinite;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  animation: gentleBounce 1.8s ease-in-out infinite;
   white-space: nowrap;
 }
 
 .hint-arrow {
-  color: #e11d48;
-  font-size: 16px;
-  font-weight: 900;
+  color: #eab308;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 @keyframes gentleBounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(6px); }
+  50% { transform: translateY(5px); }
 }
 
 .zipper-tap-fallback {
@@ -256,22 +293,25 @@ body.locked {
   left: 50%;
   transform: translateX(-50%);
   z-index: 54;
-  padding: 11px 24px;
+  padding: 10px 22px;
   border-radius: 999px;
-  border: 1.5px solid rgba(254, 240, 138, 0.65);
-  background: linear-gradient(125deg, rgba(124, 58, 237, 0.64) 0%, rgba(236, 72, 153, 0.60) 52%, rgba(245, 158, 11, 0.62) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.56);
   backdrop-filter: blur(18px);
-  color: #ffffff;
+  -webkit-backdrop-filter: blur(18px);
+  color: #e2e8f0;
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 12px 30px rgba(18, 12, 54, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .zipper-tap-fallback:hover {
-  filter: brightness(1.1);
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(234, 197, 122, 0.45);
   transform: translateX(-50%) translateY(-2px);
 }
 
@@ -365,19 +405,18 @@ body.locked {
    1. HEARTFELT MESSAGE CARD + SEQUENTIAL WORD-BY-WORD REAL-TIME ZOOM
    ========================================================================== */
 .message-card {
-  background: linear-gradient(142deg, rgba(255, 248, 220, 0.88) 0%, rgba(255, 255, 255, 0.78) 38%, rgba(255, 232, 242, 0.86) 72%, rgba(243, 232, 255, 0.86) 100%);
-  border: 1.5px solid rgba(251, 191, 36, 0.48);
+  background: linear-gradient(150deg, rgba(255, 253, 246, 0.88) 0%, rgba(255, 255, 255, 0.80) 55%, rgba(248, 250, 255, 0.86) 100%);
+  border: 1px solid rgba(217, 179, 112, 0.36);
   box-shadow:
     var(--glass-specular),
-    0 20px 52px rgba(180, 83, 9, 0.14),
-    0 10px 28px rgba(236, 72, 153, 0.12);
+    0 20px 54px rgba(15, 23, 42, 0.08);
 }
 .message-card::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, #f59e0b, #fb7185, #d946ef, #6366f1, #06b6d4, #10b981);
+  height: 3px;
+  background: linear-gradient(90deg, rgba(217, 179, 112, 0.2), #d97706, #eab308, rgba(217, 179, 112, 0.2));
 }
 
 .message-top-row {
@@ -389,19 +428,19 @@ body.locked {
 }
 
 .ny-crest {
-  width: 64px;
-  height: 64px;
-  border-radius: 19px;
-  background: linear-gradient(135deg, #ffffff, #fef3c7);
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: #ffffff;
   padding: 5px;
-  border: 2px solid rgba(245, 158, 11, 0.58);
-  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.22), 0 0 18px rgba(244, 63, 94, 0.16);
+  border: 1.5px solid rgba(217, 179, 112, 0.45);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
   flex-shrink: 0;
 }
 .ny-crest img {
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: 12px;
   object-fit: cover;
 }
 
@@ -412,38 +451,35 @@ body.locked {
 
 .gold-pill {
   display: inline-block;
-  padding: 7px 18px;
+  padding: 7px 17px;
   border-radius: 999px;
-  font-size: clamp(15px, 3.2vw, 19.5px);
-  font-weight: 800;
-  letter-spacing: 0.10em;
-  background: linear-gradient(125deg, #f59e0b 0%, #f43f5e 52%, #9333ea 100%);
-  color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 8px 22px rgba(244, 63, 94, 0.28),
-    0 0 18px rgba(251, 191, 36, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  font-size: clamp(14.5px, 3vw, 18.5px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  background: linear-gradient(135deg, rgba(254, 249, 195, 0.92), rgba(254, 243, 199, 0.72));
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, 0.34);
+  box-shadow: 0 4px 14px rgba(180, 83, 9, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   margin-bottom: 10px;
 }
 
 .ny-headline {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(36px, 7.6vw, 56px);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: clamp(36px, 7.2vw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.028em;
   line-height: 1.16;
-  color: #2b1354;
+  color: #0f172a;
   min-height: 1.3em;
 }
 
 .ny-letter-body {
   font-family: var(--font-sans);
-  font-size: clamp(26px, 5.4vw, 36px);
+  font-size: clamp(26px, 5.2vw, 35px);
   line-height: 1.62;
   font-weight: 500;
-  color: #191c38;
+  color: #1e293b;
   min-height: 220px;
   letter-spacing: -0.012em;
 }
@@ -452,7 +488,7 @@ body.locked {
 .seq-word {
   display: inline-block;
   opacity: 0;
-  transform: scale(0.74) translateY(8px);
+  transform: scale(0.76) translateY(7px);
   margin-right: 0.28em;
   transform-origin: center bottom;
   transition:
@@ -462,12 +498,12 @@ body.locked {
     text-shadow 0.35s ease;
 }
 
-/* Currently being read word: radiant warm ruby-gold spotlight zoom! */
+/* Currently being read word: refined warm antique-gold spotlight zoom! */
 .seq-word.reading-now {
   opacity: 1;
-  transform: scale(1.18) translateY(-2px);
-  color: #c2410c;
-  text-shadow: 0 5px 22px rgba(245, 158, 11, 0.44), 0 2px 10px rgba(244, 63, 94, 0.22);
+  transform: scale(1.16) translateY(-2px);
+  color: #b45309;
+  text-shadow: 0 4px 18px rgba(217, 119, 6, 0.26);
   font-weight: 700;
 }
 
@@ -480,31 +516,25 @@ body.locked {
 }
 
 .ny-headline .seq-word.read-done {
-  background: linear-gradient(125deg, #b45309 0%, #e11d48 52%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #0f172a;
 }
 
 .ny-headline .seq-word.reading-now {
-  color: #e11d48;
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  text-shadow: 0 6px 24px rgba(225, 29, 72, 0.38);
+  color: #b45309;
+  text-shadow: 0 4px 20px rgba(217, 119, 6, 0.28);
 }
 
 .ny-signature {
   margin-top: 26px;
   padding-top: 18px;
-  border-top: 1.5px solid rgba(245, 158, 11, 0.30);
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
-  font-size: 17px;
-  font-weight: 600;
-  color: #5b4b75;
+  font-size: 16.5px;
+  font-weight: 500;
+  color: #475569;
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -515,28 +545,25 @@ body.locked {
 }
 .ny-signature strong {
   font-family: var(--font-display);
-  font-size: clamp(26px, 5vw, 33px);
-  font-weight: 800;
-  background: linear-gradient(125deg, #b45309 0%, #e11d48 55%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: clamp(25px, 4.6vw, 31px);
+  font-weight: 700;
+  color: #0f172a;
 }
 
 /* ==========================================================================
    2. SQUARE VIDEO SHOWCASE (1:1 ASPECT RATIO)
    ========================================================================== */
 .video-section {
-  background: linear-gradient(142deg, rgba(219, 234, 254, 0.86) 0%, rgba(243, 232, 255, 0.82) 48%, rgba(207, 250, 254, 0.86) 100%);
-  border: 1.5px solid rgba(99, 102, 241, 0.42);
-  box-shadow: var(--glass-specular), 0 18px 48px rgba(79, 70, 229, 0.14);
+  background: linear-gradient(150deg, rgba(241, 245, 255, 0.86) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(240, 249, 255, 0.86) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  box-shadow: var(--glass-specular), 0 18px 48px rgba(15, 23, 42, 0.08);
 }
 .video-section::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 5px;
-  background: linear-gradient(90deg, #2563eb, #8b5cf6, #ec4899, #06b6d4);
+  height: 3px;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), #2563eb, #6366f1, rgba(59, 130, 246, 0.15));
 }
 
 .section-bar {
@@ -819,14 +846,14 @@ body.locked {
    ========================================================================== */
 .blessing-card {
   text-align: center;
-  background: linear-gradient(142deg, rgba(255, 228, 238, 0.88) 0%, rgba(254, 243, 199, 0.86) 50%, rgba(243, 232, 255, 0.88) 100%);
-  border: 1.5px solid rgba(244, 63, 94, 0.38);
-  box-shadow: var(--glass-specular), 0 18px 44px rgba(244, 63, 94, 0.14);
+  background: linear-gradient(150deg, rgba(255, 251, 242, 0.88) 0%, rgba(255, 255, 255, 0.80) 54%, rgba(255, 245, 246, 0.86) 100%);
+  border: 1px solid rgba(217, 179, 112, 0.34);
+  box-shadow: var(--glass-specular), 0 16px 42px rgba(15, 23, 42, 0.08);
 }
 
 .blessing-prompt {
   margin: 0 0 14px;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -838,18 +865,18 @@ body.locked {
   padding: 14px 28px;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 58%, #ec4899 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #1e293b 0%, #334155 52%, #0f172a 100%);
+  color: #fef3c7;
   font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 12px 30px rgba(244, 63, 94, 0.34);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .bless-btn:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 16px 36px rgba(244, 63, 94, 0.42);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.32);
 }
 
 .blessing-thanks {
@@ -890,23 +917,54 @@ body.locked {
     border-radius: 14px;
   }
   .ny-letter-body {
-    font-size: 25.5px;
+    font-size: 25px;
     line-height: 1.62;
   }
   .ny-headline {
-    font-size: clamp(34px, 8.4vw, 48px);
+    font-size: clamp(32px, 8vw, 46px);
   }
   .gold-pill {
-    font-size: 15px;
-    padding: 6px 15px;
+    font-size: 14.5px;
+    padding: 6px 14px;
+  }
+  /* Clean Split Left/Right Typography on Phones (zero overlap with center zipper!) */
+  .zip-side {
+    top: 48%;
+    gap: 8px;
+  }
+  .zip-side-left {
+    left: 12px;
+    right: calc(50% + 42px);
+  }
+  .zip-side-right {
+    left: calc(50% + 42px);
+    right: 12px;
+  }
+  .side-eyebrow {
+    padding: 5px 10px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  .title-left {
+    font-size: clamp(22px, 6.2vw, 32px);
+  }
+  .title-right {
+    font-size: clamp(28px, 7.8vw, 40px);
+    gap: 6px;
+  }
+  .papa-heart {
+    font-size: clamp(24px, 6.6vw, 34px);
+  }
+  .side-sub {
+    font-size: 11px;
   }
   .zip-slider-svg {
-    width: 84px;
-    height: 130px;
+    width: 78px;
+    height: 122px;
   }
   .zip-g-crest {
-    top: 46px;
-    width: 24px;
-    height: 24px;
+    top: 43px;
+    width: 23px;
+    height: 23px;
   }
 }
