@@ -525,9 +525,41 @@ body.locked {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(255, 255, 255, 0.16) 72%, transparent 100%);
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.34) 44%,
+    rgba(255, 255, 255, 0.08) 52%,
+    transparent 68%
+  );
+  background-size: 240% 240%;
+  animation: crystalSheenSweep 9.5s ease-in-out infinite;
   pointer-events: none;
   z-index: 1;
+}
+
+@keyframes crystalSheenSweep {
+  0% { background-position: 120% 0%; }
+  45% { background-position: -30% 100%; }
+  100% { background-position: -30% 100%; }
+}
+
+/* Smooth Scroll-Reveal Lift for Cards */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-on-scroll.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Subtle 3D Specular Tilt Readiness */
+.glass-card,
+.launch-link-card {
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -594,9 +626,169 @@ body.locked {
 
 .message-top-row,
 .ny-letter-body,
-.ny-signature {
+.ny-signature,
+.memory-strip-wrap {
   position: relative;
   z-index: 2;
+}
+
+/* Interactive "Our Memories" Mini Liquid Glass Filmstrip inside Message Card */
+.memory-strip-wrap {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.memory-strip-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #1e293b;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.92);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.memory-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.memory-thumb {
+  width: 54px;
+  height: 54px;
+  padding: 2px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.memory-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 11px;
+  display: block;
+}
+.memory-thumb:hover {
+  transform: translateY(-4px) scale(1.1);
+  border-color: #f59e0b;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.24);
+}
+.memory-thumb.is-live {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2.5px rgba(251, 191, 36, 0.55), 0 8px 20px rgba(15, 23, 42, 0.22);
+  transform: scale(1.06);
+}
+
+/* Full-Screen Sharp Unblurred Liquid Glass Photo Lightbox */
+.memory-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 14, 26, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  animation: fadeInLb 0.22s ease;
+}
+.memory-lightbox[hidden] {
+  display: none;
+}
+
+@keyframes fadeInLb {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lb-frame {
+  margin: 0;
+  position: relative;
+  max-width: min(90vw, 860px);
+  max-height: 84dvh;
+  padding: 10px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1.5px 0 rgba(255, 255, 255, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-frame img {
+  max-width: 100%;
+  max-height: calc(84dvh - 64px);
+  width: auto;
+  height: auto;
+  border-radius: 18px;
+  display: block;
+  object-fit: contain;
+}
+
+.lb-counter {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f8fafc;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.lb-btn {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(16px);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  transition: transform 0.15s ease, background 0.15s ease;
+  z-index: 82;
+}
+.lb-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(1.08);
+}
+.lb-close {
+  top: max(18px, env(safe-area-inset-top));
+  right: 18px;
+  font-size: 19px;
+}
+.lb-prev {
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lb-next {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lb-prev:hover,
+.lb-next:hover {
+  transform: translateY(-50%) scale(1.08);
 }
 
 .message-top-row {

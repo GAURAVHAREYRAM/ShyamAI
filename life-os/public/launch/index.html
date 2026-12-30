@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=12" />
+  <link rel="stylesheet" href="./launch.css?v=13" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -174,7 +174,9 @@
           <span>Officially Inaugurated by Mom &amp; Papa</span>
         </div>
         <div class="inaug-actions">
-          <button id="more-balloons-btn" class="mini-glass-btn" type="button" title="Release more balloons">🎈 More Balloons</button>
+          <button id="music-toggle-btn" class="mini-glass-btn" type="button" title="Toggle warm New Year piano melody">🔊 Music</button>
+          <button id="fireworks-btn" class="mini-glass-btn" type="button" title="Launch champagne fireworks">🎆 Fireworks</button>
+          <button id="more-balloons-btn" class="mini-glass-btn" type="button" title="Release more balloons">🎈 Balloons</button>
           <button id="replay-zip-btn" class="mini-glass-btn" type="button" title="Replay zipper">↺ Replay</button>
         </div>
       </header>
@@ -204,10 +206,16 @@
           <span>With all my love &amp; gratitude,</span>
           <strong>— Your Son, Gaurav ❤️</strong>
         </div>
+
+        <!-- Interactive "Our Memories" Mini Liquid Glass Filmstrip (Tap Any Photo to View Sharp & Unblurred!) -->
+        <div class="memory-strip-wrap">
+          <div class="memory-strip-label">✨ Tap any memory to view sharp</div>
+          <div id="memory-strip" class="memory-strip" role="list" aria-label="Family memories"></div>
+        </div>
       </section>
 
-      <!-- 2. Square Video Showcase Stage (Ready for Your Edited Launch Video!) -->
-      <section class="glass-card video-section" aria-labelledby="video-heading">
+      <!-- 2. Square Video Showcase Stage (Live Fast-Start Launch Film!) -->
+      <section class="glass-card video-section reveal-on-scroll" aria-labelledby="video-heading">
         <div class="section-bar">
           <div>
             <span class="sapphire-pill">🎬 OFFICIAL LAUNCH FILM</span>
@@ -220,15 +228,15 @@
           <video
             id="launch-video"
             class="launch-video"
+            src="./launch-video.mp4"
             controls
             playsinline
             preload="metadata"
             poster="../assets/logo-app.jpg"
-            hidden
           ></video>
 
-          <!-- Clean Liquid Glass Placeholder shown until launch-video.mp4 is added (with local preview option!) -->
-          <div id="video-placeholder" class="video-placeholder">
+          <!-- Clean Fallback Placeholder shown only if video fails to load -->
+          <div id="video-placeholder" class="video-placeholder" hidden>
             <div class="placeholder-orb orb-a"></div>
             <div class="placeholder-orb orb-b"></div>
             <div class="placeholder-inner">
@@ -250,7 +258,7 @@
       </section>
 
       <!-- 3. Dual Launch Cards: Gaurav OS App & Portfolio -->
-      <section class="links-section" aria-label="Explore Gaurav's Work">
+      <section class="links-section reveal-on-scroll" aria-label="Explore Gaurav's Work">
         <div class="links-grid">
           <a
             class="launch-link-card card-app"
@@ -299,7 +307,7 @@
       </section>
 
       <!-- 4. Sweet Closing Blessing Button for Mom & Papa -->
-      <section class="glass-card blessing-card">
+      <section class="glass-card blessing-card reveal-on-scroll">
         <p class="blessing-prompt">Tap below to bless this new beginning for the New Year ✨</p>
         <button id="bless-btn" class="bless-btn" type="button">
           <span>🙏</span>
@@ -311,11 +319,22 @@
       </section>
 
       <footer class="launch-year-footer" aria-label="2026">
-        <span class="footer-year-pill">✨ 2026 ✨</span>
+        <span class="footer-year-pill">✨ 2026 · 2027 ✨</span>
       </footer>
     </div>
   </main>
 
-  <script src="./launch.js?v=12"></script>
+  <!-- Full-Screen Sharp Unblurred Liquid Glass Family Memory Lightbox -->
+  <div id="memory-lightbox" class="memory-lightbox" role="dialog" aria-modal="true" aria-label="Family photo viewer" hidden>
+    <button id="lb-close" class="lb-btn lb-close" type="button" aria-label="Close photo">✕</button>
+    <button id="lb-prev" class="lb-btn lb-nav lb-prev" type="button" aria-label="Previous photo">‹</button>
+    <figure class="lb-frame">
+      <img id="lb-img" src="" alt="Family Memory" />
+      <figcaption id="lb-counter" class="lb-counter">1 / 9</figcaption>
+    </figure>
+    <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
+  </div>
+
+  <script src="./launch.js?v=13"></script>
 </body>
 </html>

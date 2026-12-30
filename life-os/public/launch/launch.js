@@ -130,6 +130,122 @@
   }
 
   /* ========================================================================
+     1B. WARM CELEBRATION PIANO / MUSIC-BOX MELODY ENGINE (100% Web Audio!)
+     ======================================================================== */
+  let musicEnabled = true;
+  let musicPlaying = false;
+  let musicStepIdx = 0;
+  let musicTimerId = null;
+  let musicPausedForVideo = false;
+  const musicToggleBtn = document.getElementById('music-toggle-btn');
+
+  // Tender warm New Year acoustic piano arpeggio in C Major (Cadd9 -> G/B -> Am7 -> Fmaj7 -> Dm7 -> G7sus4)
+  const MELODY_SEQ = [
+    // [bassHz, melodyHz, sparkleHz]
+    [261.63, 523.25, 659.25], [0, 587.33, 0], [0, 659.25, 783.99], [0, 783.99, 0],
+    [246.94, 783.99, 987.77], [0, 659.25, 0], [0, 587.33, 783.99], [0, 523.25, 0],
+    [220.00, 659.25, 1046.50], [0, 587.33, 0], [0, 523.25, 783.99], [0, 659.25, 0],
+    [174.61, 523.25, 880.00], [0, 440.00, 0], [0, 523.25, 659.25], [0, 587.33, 0],
+    [146.83, 587.33, 880.00], [0, 659.25, 0], [0, 698.46, 880.00], [0, 659.25, 0],
+    [196.00, 587.33, 987.77], [0, 659.25, 0], [0, 783.99, 1174.66], [0, 659.25, 0]
+  ];
+
+  function playWarmPianoNote(freq, vol = 0.042, dur = 1.85) {
+    if (!freq || !musicEnabled || musicPausedForVideo) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const filter = ac.createBiquadFilter();
+      const gain = ac.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2200, now);
+      filter.frequency.exponentialRampToValueAtTime(680, now + dur);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0006, now + dur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur + 0.04);
+      osc2.stop(now + dur + 0.04);
+    } catch {}
+  }
+
+  function playFireworkPop() {
+    if (!musicEnabled) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340 + Math.random() * 160, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.16);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    } catch {}
+  }
+
+  function updateMusicBtnUI() {
+    if (!musicToggleBtn) return;
+    musicToggleBtn.textContent = musicEnabled ? '🔊 Music' : '🔇 Muted';
+  }
+
+  function startCelebrationMusic() {
+    if (musicPlaying) return;
+    musicPlaying = true;
+    musicStepIdx = 0;
+    const tick = () => {
+      if (!musicPlaying) return;
+      if (musicEnabled && !musicPausedForVideo && isOpened) {
+        const [bass, lead, shimmer] = MELODY_SEQ[musicStepIdx % MELODY_SEQ.length];
+        if (bass) playWarmPianoNote(bass, 0.032, 2.3);
+        if (lead) playWarmPianoNote(lead, 0.038, 1.7);
+        if (shimmer) playWarmPianoNote(shimmer, 0.018, 1.5);
+        musicStepIdx += 1;
+      }
+      musicTimerId = setTimeout(tick, 540);
+    };
+    tick();
+    updateMusicBtnUI();
+  }
+
+  function stopCelebrationMusic() {
+    musicPlaying = false;
+    if (musicTimerId) {
+      clearTimeout(musicTimerId);
+      musicTimerId = null;
+    }
+  }
+
+  musicToggleBtn?.addEventListener('click', () => {
+    ensureAudio();
+    musicEnabled = !musicEnabled;
+    if (musicEnabled && isOpened && !musicPlaying) startCelebrationMusic();
+    updateMusicBtnUI();
+  });
+
+  /* ========================================================================
      2. TACTILE INTERACTIVE ZIG-ZAG ZIPPER CURTAIN
      ======================================================================== */
   let vw = window.innerWidth;
@@ -726,10 +842,12 @@
     revealStage.classList.add('visible');
     revealStage.setAttribute('aria-hidden', 'false');
 
-    // Launch joyful rising balloons + golden confetti burst!
+    // Launch joyful rising balloons + golden confetti + luxury champagne fireworks + warm piano melody!
     spawnBalloons(26);
     spawnConfettiBurst(vw / 2, vh * 0.35, 95);
+    launchFireworkVolley(5);
     setTimeout(() => spawnBalloons(12), 1400);
+    setTimeout(() => startCelebrationMusic(), 650);
 
     // Kick off the Side-Margin Winter Story (Snow Pile-Up -> 7-2-0-2 Drop -> Peeking Snowmen!)
     resetWinterSideStory();
@@ -802,6 +920,47 @@
   const balloons = [];
   const confetti = [];
   const sparkles = [];
+  const fwSparks = [];
+
+  const FW_PALETTES = [
+    ['#fef08a', '#fbbf24', '#ffffff'], // Champagne Gold
+    ['#fda4af', '#fb7185', '#fef3c7'], // Rose Gold
+    ['#7dd3fc', '#38bdf8', '#ffffff'], // Sky Sapphire
+    ['#6ee7b7', '#34d399', '#fef08a'], // Mint Emerald
+    ['#d8b4fe', '#c084fc', '#ffffff']  // Soft Orchid
+  ];
+
+  function spawnFireworkBurst(x, y) {
+    const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+    const count = 42;
+    playFireworkPop();
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+      const spd = 2.2 + Math.random() * 5.6;
+      fwSparks.push({
+        x,
+        y,
+        px: x,
+        py: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.6,
+        color: pal[i % pal.length],
+        r: 1.6 + Math.random() * 1.9,
+        life: 1.0,
+        decay: 0.014 + Math.random() * 0.010
+      });
+    }
+  }
+
+  function launchFireworkVolley(count = 5) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const fx = vw * (0.14 + Math.random() * 0.72);
+        const fy = vh * (0.12 + Math.random() * 0.34);
+        spawnFireworkBurst(fx, fy);
+      }, i * 340);
+    }
+  }
 
   function spawnBalloons(count = 18) {
     for (let i = 0; i < count; i++) {
@@ -988,9 +1147,59 @@
       cCtx.restore();
     }
 
+    // Update & draw luxury champagne-gold firework willow trails
+    for (let i = fwSparks.length - 1; i >= 0; i--) {
+      const f = fwSparks[i];
+      f.px = f.x;
+      f.py = f.y;
+      f.x += f.vx;
+      f.y += f.vy;
+      f.vx *= 0.962;
+      f.vy = f.vy * 0.962 + 0.075;
+      f.life -= f.decay;
+      if (f.life <= 0) {
+        fwSparks.splice(i, 1);
+        continue;
+      }
+      cCtx.save();
+      cCtx.globalAlpha = Math.max(0, f.life);
+      cCtx.strokeStyle = f.color;
+      cCtx.lineWidth = f.r * f.life;
+      cCtx.lineCap = 'round';
+      cCtx.beginPath();
+      cCtx.moveTo(f.px, f.py);
+      cCtx.lineTo(f.x, f.y);
+      cCtx.stroke();
+      cCtx.beginPath();
+      cCtx.arc(f.x, f.y, f.r * 0.8 * f.life, 0, Math.PI * 2);
+      cCtx.fillStyle = '#ffffff';
+      cCtx.fill();
+      cCtx.restore();
+    }
+
     cCtx.restore();
     requestAnimationFrame(celebrationLoop);
   }
+
+  // Tap/Click anywhere on the open page background to launch a custom firework (or pop a floating balloon!)
+  document.addEventListener('click', (e) => {
+    if (!isOpened) return;
+    if (e.target.closest('button, a, input, label, video, .memory-lightbox')) return;
+    // First check if user tapped right on a floating balloon!
+    for (let i = balloons.length - 1; i >= 0; i--) {
+      const b = balloons[i];
+      const dx = e.clientX - b.x;
+      const dy = e.clientY - b.y;
+      if (dx * dx + dy * dy <= (b.r * 1.25) * (b.r * 1.25)) {
+        playBalloonPop();
+        spawnPopSparkles(b.x, b.y, b.cLight);
+        balloons.splice(i, 1);
+        return;
+      }
+    }
+    // Otherwise launch a delicate champagne firework right where they tapped!
+    spawnFireworkBurst(e.clientX, e.clientY);
+  });
 
   /* ========================================================================
      4. SEQUENTIAL WORD-BY-WORD REAL-TIME ZOOM READING ANIMATION
@@ -1060,7 +1269,7 @@
   }
 
   /* ========================================================================
-     5. SQUARE VIDEO STAGE (Auto-detects ./launch-video.mp4 + Local Preview)
+     5. SQUARE VIDEO STAGE (Live ./launch-video.mp4 + Auto-Duck Background Piano!)
      ======================================================================== */
   function activateVideoElement(srcUrl = '') {
     if (srcUrl) {
@@ -1070,14 +1279,24 @@
     videoPlaceholder.hidden = true;
   }
 
-  // Check cleanly whether ./launch-video.mp4 has been added yet
-  fetch('./launch-video.mp4', { method: 'HEAD' })
-    .then((res) => {
-      if (res.ok) activateVideoElement('./launch-video.mp4');
-    })
-    .catch(() => {});
+  // Show clean placeholder only if ./launch-video.mp4 fails to load
+  launchVideo?.addEventListener('error', () => {
+    launchVideo.hidden = true;
+    videoPlaceholder.hidden = false;
+  });
 
-  // Allow Gaurav to preview his edited video right inside the square immediately
+  // Automatically pause gentle piano melody while the Launch Film soundtrack is playing
+  launchVideo?.addEventListener('play', () => {
+    musicPausedForVideo = true;
+  });
+  launchVideo?.addEventListener('pause', () => {
+    musicPausedForVideo = false;
+  });
+  launchVideo?.addEventListener('ended', () => {
+    musicPausedForVideo = false;
+  });
+
+  // Allow Gaurav to preview another edited video locally if needed
   localVideoPicker?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1087,8 +1306,12 @@
   });
 
   /* ========================================================================
-     6. INTERACTIVE BUTTONS (More Balloons, Replay Message, Replay Zip, Bless)
+     6. INTERACTIVE BUTTONS (Fireworks, Balloons, Replay, Blessings)
      ======================================================================== */
+  document.getElementById('fireworks-btn')?.addEventListener('click', () => {
+    launchFireworkVolley(5);
+  });
+
   document.getElementById('more-balloons-btn')?.addEventListener('click', () => {
     spawnBalloons(16);
     spawnConfettiBurst(vw / 2, vh * 0.25, 45);
@@ -1101,6 +1324,7 @@
 
   document.getElementById('replay-zip-btn')?.addEventListener('click', () => {
     clearSeqTimers();
+    stopCelebrationMusic();
     isOpened = false;
     isAutoUnzipping = false;
     zipProgress = 0;
@@ -1120,6 +1344,7 @@
     playCelebrationChime();
     spawnBalloons(22);
     spawnConfettiBurst(vw / 2, vh * 0.65, 110);
+    launchFireworkVolley(7);
     if (blessThanks) blessThanks.hidden = false;
     blessBtn.innerHTML = '<span>❤️</span><span>Blessings Received! Tap Again Anytime</span>';
   });
@@ -1151,7 +1376,7 @@
     return arr;
   }
 
-  function runCrossfadeSlideshow(slideA, slideB, intervalMs = 2000) {
+  function runCrossfadeSlideshow(slideA, slideB, intervalMs = 2000, onChange = null) {
     if (!slideA || !slideB || BG_PHOTOS.length < 2) return;
     let deck = createShuffledDeck(BG_PHOTOS);
     let idx = 0;
@@ -1159,6 +1384,7 @@
     slideA.src = deck[0];
     slideA.classList.add('active');
     slideB.src = deck[1];
+    if (onChange) onChange(deck[0]);
 
     setInterval(() => {
       idx += 1;
@@ -1175,8 +1401,65 @@
       incoming.classList.add('active');
       outgoing.classList.remove('active');
       showingA = !showingA;
+      if (onChange) onChange(deck[idx]);
     }, intervalMs);
   }
+
+  /* ========================================================================
+     7B. INTERACTIVE "OUR MEMORIES" MINI GLASS FILMSTRIP & SHARP LIGHTBOX
+     ======================================================================== */
+  let activeLightboxIdx = 0;
+  const memoryStripEl = document.getElementById('memory-strip');
+  const lightboxEl = document.getElementById('memory-lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const lbCounter = document.getElementById('lb-counter');
+
+  function openMemoryLightbox(idx) {
+    if (!lightboxEl || !lbImg) return;
+    activeLightboxIdx = ((idx % BG_PHOTOS.length) + BG_PHOTOS.length) % BG_PHOTOS.length;
+    lbImg.src = BG_PHOTOS[activeLightboxIdx];
+    if (lbCounter) lbCounter.textContent = `${activeLightboxIdx + 1} / ${BG_PHOTOS.length}`;
+    lightboxEl.hidden = false;
+  }
+
+  function closeMemoryLightbox() {
+    if (lightboxEl) lightboxEl.hidden = true;
+  }
+
+  function buildMemoryStrip() {
+    if (!memoryStripEl) return;
+    memoryStripEl.innerHTML = '';
+    BG_PHOTOS.forEach((src, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'memory-thumb';
+      btn.dataset.src = src;
+      btn.setAttribute('aria-label', `View family memory ${idx + 1}`);
+      btn.innerHTML = `<img src="${src}" alt="Memory ${idx + 1}" loading="lazy" />`;
+      btn.addEventListener('click', () => openMemoryLightbox(idx));
+      memoryStripEl.appendChild(btn);
+    });
+  }
+
+  function highlightActiveMemoryThumb(src) {
+    if (!memoryStripEl) return;
+    memoryStripEl.querySelectorAll('.memory-thumb').forEach((el) => {
+      el.classList.toggle('is-live', el.dataset.src === src);
+    });
+  }
+
+  document.getElementById('lb-close')?.addEventListener('click', closeMemoryLightbox);
+  document.getElementById('lb-prev')?.addEventListener('click', () => openMemoryLightbox(activeLightboxIdx - 1));
+  document.getElementById('lb-next')?.addEventListener('click', () => openMemoryLightbox(activeLightboxIdx + 1));
+  lightboxEl?.addEventListener('click', (e) => {
+    if (e.target === lightboxEl) closeMemoryLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!lightboxEl || lightboxEl.hidden) return;
+    if (e.key === 'Escape') closeMemoryLightbox();
+    if (e.key === 'ArrowLeft') openMemoryLightbox(activeLightboxIdx - 1);
+    if (e.key === 'ArrowRight') openMemoryLightbox(activeLightboxIdx + 1);
+  });
 
   function startBgSlideshow() {
     // Preload all 9 optimized memory photos for zero-flicker 2s shuffles
@@ -1184,20 +1467,60 @@
       const img = new Image();
       img.src = src;
     });
+    buildMemoryStrip();
 
-    // Shuffle directly on the Message Block every 2 seconds!
+    // Shuffle directly on the Message Block every 2 seconds & sync active thumbnail highlight!
     runCrossfadeSlideshow(
       document.getElementById('msg-slide-a'),
       document.getElementById('msg-slide-b'),
-      2000
+      2000,
+      highlightActiveMemoryThumb
     );
 
-    // Also keep the full-page blurred background gently shuffling in sync
+    // Also keep the full-page blurred background gently shuffling
     runCrossfadeSlideshow(
       document.getElementById('bg-slide-a'),
       document.getElementById('bg-slide-b'),
       2000
     );
+  }
+
+  /* ========================================================================
+     7C. SCROLL-REVEAL LIFT + SUBTLE 3D CRYSTAL CARD DEPTH
+     ======================================================================== */
+  function initScrollRevealAndTilt() {
+    const revealEls = document.querySelectorAll('.reveal-on-scroll');
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      revealEls.forEach((el) => obs.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('in-view'));
+    }
+
+    // Subtle optical 3D tilt on desktop hover for the Launch Link Cards
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      document.querySelectorAll('.launch-link-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
   }
 
   /* ========================================================================
@@ -1710,6 +2033,7 @@
      ======================================================================== */
   initWinterFlakes();
   startBgSlideshow();
+  initScrollRevealAndTilt();
   resizeCanvases();
   updateHandlePosition();
   window.addEventListener('resize', resizeCanvases);
