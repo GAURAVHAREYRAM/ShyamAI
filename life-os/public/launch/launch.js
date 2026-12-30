@@ -131,26 +131,36 @@
   let isOpened = false;
   let lastToothIndex = -1;
 
-  // Ambient twinkling bokeh & stars + diamond unzip sparks on the aurora glass curtain
-  const stars = Array.from({ length: 56 }, () => ({
+  // Ambient twinkling colorful prism bokeh & stars + diamond unzip sparks on the aurora glass curtain
+  const starColors = [
+    [254, 240, 138], // warm champagne gold
+    [249, 168, 212], // rose quartz
+    [125, 211, 252], // ice cyan
+    [216, 180, 254], // soft orchid lavender
+    [110, 231, 183], // luminous mint
+    [255, 255, 255]  // pure crystal white
+  ];
+  const stars = Array.from({ length: 82 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    r: 0.9 + Math.random() * 2.1,
-    phase: Math.random() * Math.PI * 2
+    r: 1.0 + Math.random() * 2.8,
+    phase: Math.random() * Math.PI * 2,
+    rgb: starColors[Math.floor(Math.random() * starColors.length)],
+    bokeh: Math.random() < 0.22
   }));
   const zipSparks = [];
 
   function spawnZipSparks(x, y) {
-    const cols = ['#fef08a', '#fbbf24', '#93c5fd', '#f9a8d4', '#5eead4', '#ffffff'];
-    for (let i = 0; i < 5; i++) {
-      const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
-      const spd = 1.6 + Math.random() * 4.2;
+    const cols = ['#fef08a', '#fbbf24', '#fb7185', '#f472b6', '#c084fc', '#38bdf8', '#34d399', '#ffffff'];
+    for (let i = 0; i < 8; i++) {
+      const ang = -Math.PI * 0.12 - Math.random() * Math.PI * 0.76;
+      const spd = 1.8 + Math.random() * 4.8;
       zipSparks.push({
-        x: x + (Math.random() - 0.5) * 14,
+        x: x + (Math.random() - 0.5) * 16,
         y: y + (Math.random() - 0.5) * 8,
         vx: Math.cos(ang) * spd * (Math.random() < 0.5 ? -1 : 1),
-        vy: Math.sin(ang) * spd - 0.8,
-        r: 1.8 + Math.random() * 2.4,
+        vy: Math.sin(ang) * spd - 1.0,
+        r: 2.0 + Math.random() * 2.8,
         color: cols[Math.floor(Math.random() * cols.length)],
         life: 1.0
       });
@@ -173,8 +183,8 @@
   }
 
   function getZipBounds() {
-    // Zipper seam starts gracefully below the Chief Guest title and runs to the bottom
-    const startY = Math.max(165, vh * 0.24);
+    // Zipper seam starts gracefully below the glass Chief Guest card and runs to the bottom
+    const startY = Math.max(210, vh * 0.27);
     const endY = vh - 58;
     return { startY, endY, span: Math.max(160, endY - startY) };
   }
@@ -197,19 +207,28 @@
   /**
    * Draws one anatomical ball-and-hook zipper tooth (matching the reference diagram):
    * rectangular metallic base attached to the zipper tape + neck + rounded ball head!
-   * Local coords: origin (0, 0) at tape attachment edge, pointing toward +X if dir = +1 (left side) or -X if dir = -1 (right side)
+   * Cycles subtly across iridescent pearl-gold, rose-quartz, sky-sapphire, orchid & mint!
    */
-  function drawBallHookTooth(ctx, dir, toothLen, toothH) {
+  const TOOTH_PALETTES = [
+    ['#fffbeb', '#fde68a', '#fbbf24', '#f59e0b'], // 24K champagne gold
+    ['#fff1f2', '#fbcfe8', '#f472b6', '#e879f9'], // rose quartz opal
+    ['#f0f9ff', '#bae6fd', '#38bdf8', '#818cf8'], // ice sapphire prism
+    ['#faf5ff', '#e9d5ff', '#c084fc', '#a855f7'], // royal amethyst pearl
+    ['#ecfdf5', '#a7f3d0', '#34d399', '#2dd4bf']  // emerald aurora crystal
+  ];
+
+  function drawBallHookTooth(ctx, dir, toothLen, toothH, idx = 0) {
     const baseW = toothLen * 0.58;
     const headR = toothH * 0.44;
     const neckY = toothH * 0.25;
     const tipX = dir * (toothLen - headR);
+    const pal = TOOTH_PALETTES[Math.floor(idx / 3) % TOOTH_PALETTES.length];
 
     const grad = ctx.createLinearGradient(0, -toothH * 0.5, dir * toothLen, toothH * 0.5);
-    grad.addColorStop(0, '#f8fafc');
-    grad.addColorStop(0.32, '#dbeafe');
-    grad.addColorStop(0.68, '#93c5fd');
-    grad.addColorStop(1, '#cbd5e1');
+    grad.addColorStop(0, pal[0]);
+    grad.addColorStop(0.32, pal[1]);
+    grad.addColorStop(0.70, pal[2]);
+    grad.addColorStop(1, pal[3]);
 
     ctx.beginPath();
     // Base block on tape edge
@@ -226,21 +245,21 @@
 
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 1.05;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     // Specular metallic highlight across top ridge & ball tip
     ctx.beginPath();
     ctx.moveTo(dir * 2, -toothH * 0.26);
     ctx.lineTo(dir * (baseW - 2), -toothH * 0.26);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(tipX - dir * 1, -1.2, headR * 0.35, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.arc(tipX - dir * 1, -1.2, headR * 0.36, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.fill();
   }
 
@@ -288,103 +307,141 @@
       zCtx.closePath();
       zCtx.clip();
 
-      // Deep modern iridescent jewel-aurora base gradient
+      // Rich Luminous Multi-Color Jewel-Aurora Base Gradient
       const bgGrad = zCtx.createLinearGradient(0, 0, vw, vh);
-      bgGrad.addColorStop(0, '#14193d');
-      bgGrad.addColorStop(0.38, '#231b4e');
-      bgGrad.addColorStop(0.72, '#182b4d');
-      bgGrad.addColorStop(1, '#121c3a');
+      bgGrad.addColorStop(0, '#2e1065');
+      bgGrad.addColorStop(0.24, '#5b21b6');
+      bgGrad.addColorStop(0.50, '#831843');
+      bgGrad.addColorStop(0.76, '#1d4ed8');
+      bgGrad.addColorStop(1, '#0f766e');
       zCtx.fillStyle = bgGrad;
       zCtx.fillRect(0, 0, vw, vh);
 
-      // Softly drifting luminous Aurora Glass Orbs (Sapphire, Violet, Rose Quartz, Lagoon Teal, Champagne)
+      // 8 Vividly Glowing Floating Aurora Liquid Glass Color Clouds
+      const maxDim = Math.max(vw, vh);
       const orbs = [
-        [vw * (0.18 + 0.03 * Math.sin(tSec * 0.7)), vh * 0.18, Math.max(vw, vh) * 0.44, 'rgba(99, 102, 241, 0.42)'],
-        [vw * (0.84 + 0.03 * Math.cos(tSec * 0.6)), vh * 0.22, Math.max(vw, vh) * 0.42, 'rgba(56, 189, 248, 0.36)'],
-        [vw * (0.20 + 0.03 * Math.cos(tSec * 0.8)), vh * 0.82, Math.max(vw, vh) * 0.44, 'rgba(20, 184, 166, 0.34)'],
-        [vw * (0.82 + 0.03 * Math.sin(tSec * 0.65)), vh * 0.80, Math.max(vw, vh) * 0.44, 'rgba(236, 72, 153, 0.34)'],
-        [vw * 0.50, vh * 0.46, Math.max(vw, vh) * 0.36, 'rgba(251, 191, 36, 0.16)']
+        [vw * (0.14 + 0.04 * Math.sin(tSec * 0.7)), vh * 0.16, maxDim * 0.48, 168, 85, 247, 0.72],
+        [vw * (0.86 + 0.04 * Math.cos(tSec * 0.6)), vh * 0.18, maxDim * 0.46, 14, 165, 233, 0.68],
+        [vw * (0.12 + 0.04 * Math.cos(tSec * 0.75)), vh * 0.52, maxDim * 0.44, 244, 63, 94, 0.62],
+        [vw * (0.88 + 0.04 * Math.sin(tSec * 0.68)), vh * 0.54, maxDim * 0.44, 232, 121, 249, 0.60],
+        [vw * (0.20 + 0.04 * Math.sin(tSec * 0.8)), vh * 0.86, maxDim * 0.48, 16, 185, 129, 0.62],
+        [vw * (0.82 + 0.04 * Math.cos(tSec * 0.65)), vh * 0.84, maxDim * 0.48, 251, 146, 60, 0.56],
+        [vw * (0.36 + 0.03 * Math.cos(tSec * 0.55)), vh * 0.34, maxDim * 0.36, 250, 204, 21, 0.44],
+        [vw * (0.64 + 0.03 * Math.sin(tSec * 0.58)), vh * 0.70, maxDim * 0.38, 45, 212, 191, 0.48]
       ];
-      for (const [ox, oy, rad, col] of orbs) {
+      for (const [ox, oy, rad, r, g, b, a] of orbs) {
         const rg = zCtx.createRadialGradient(ox, oy, 10, ox, oy, rad);
-        rg.addColorStop(0, col);
+        rg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
+        rg.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.18)`);
         rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         zCtx.fillStyle = rg;
         zCtx.fillRect(0, 0, vw, vh);
       }
 
-      // Frosted Diagonal Glass Specular Sheen Reflection across both curtains
-      const sheen = zCtx.createLinearGradient(0, 0, vw, vh * 0.85);
-      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
-      sheen.addColorStop(0.28, 'rgba(255, 255, 255, 0.03)');
-      sheen.addColorStop(0.52, 'rgba(255, 255, 255, 0.11)');
-      sheen.addColorStop(0.75, 'rgba(255, 255, 255, 0.02)');
-      sheen.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+      // Luminous Frosted Liquid Glass Prismatic Diagonal Ribbons & Refraction Sheen
+      const sheen = zCtx.createLinearGradient(0, 0, vw, vh * 0.9);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      sheen.addColorStop(0.22, 'rgba(254, 240, 138, 0.08)');
+      sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.18)');
+      sheen.addColorStop(0.68, 'rgba(186, 230, 253, 0.10)');
+      sheen.addColorStop(0.86, 'rgba(249, 168, 212, 0.14)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0.16)');
       zCtx.fillStyle = sheen;
       zCtx.fillRect(0, 0, vw, vh);
 
-      // Soft twinkling diamond bokeh stars on the curtain
+      // Subtle Curved Frosted Glass Reflection Arcs on Each Curtain Half
+      zCtx.save();
+      zCtx.beginPath();
+      zCtx.ellipse(
+        side === -1 ? vw * 0.22 : vw * 0.78,
+        vh * 0.50,
+        vw * 0.22,
+        vh * 0.38,
+        side * -0.18,
+        0,
+        Math.PI * 2
+      );
+      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      zCtx.lineWidth = 2;
+      zCtx.stroke();
+      zCtx.restore();
+
+      // Colorful Twinkling Prism Stars & Soft Glowing Bokeh Circles
       for (const st of stars) {
         const sx = st.x * vw;
         const sy = st.y * vh;
-        const alpha = 0.20 + 0.52 * (0.5 + 0.5 * Math.sin(tSec * 1.6 + st.phase));
-        zCtx.beginPath();
-        zCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
-        zCtx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
-        zCtx.fill();
+        const pulse = 0.5 + 0.5 * Math.sin(tSec * 1.7 + st.phase);
+        const [r, g, b] = st.rgb;
+        if (st.bokeh) {
+          const br = st.r * 5.2;
+          const bg = zCtx.createRadialGradient(sx, sy, 0, sx, sy, br);
+          bg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.24 * pulse + 0.08).toFixed(2)})`);
+          bg.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          zCtx.fillStyle = bg;
+          zCtx.beginPath();
+          zCtx.arc(sx, sy, br, 0, Math.PI * 2);
+          zCtx.fill();
+        } else {
+          const alpha = 0.28 + 0.62 * pulse;
+          zCtx.beginPath();
+          zCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
+          zCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+          zCtx.fill();
+        }
       }
       zCtx.restore();
 
-      // 2. Translucent Ice-Blue Frosted Glass Zipper Tape (hugging inner seam like the reference!)
+      // 2. Iridescent Opal-Prism Frosted Glass Zipper Tape (hugging inner seam!)
       zCtx.save();
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side), 0);
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side), y);
       zCtx.lineTo(cx + side * 14, sliderY);
       zCtx.lineTo(cx + side * 14, vh);
-      zCtx.lineTo(cx + side * 44, vh);
-      zCtx.lineTo(cx + side * 44, sliderY);
+      zCtx.lineTo(cx + side * 46, vh);
+      zCtx.lineTo(cx + side * 46, sliderY);
       for (let y = Math.floor(sliderY / 14) * 14; y >= 0; y -= 14) {
-        zCtx.lineTo(edgeX(y, side) + side * 30, y);
+        zCtx.lineTo(edgeX(y, side) + side * 32, y);
       }
-      zCtx.lineTo(edgeX(0, side) + side * 30, 0);
+      zCtx.lineTo(edgeX(0, side) + side * 32, 0);
       zCtx.closePath();
 
-      const tapeGrad = zCtx.createLinearGradient(cx - 50, 0, cx + 50, 0);
-      tapeGrad.addColorStop(0, 'rgba(224, 242, 254, 0.24)');
-      tapeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.34)');
-      tapeGrad.addColorStop(1, 'rgba(224, 242, 254, 0.24)');
+      const tapeGrad = zCtx.createLinearGradient(cx - 50, 0, cx + 50, vh);
+      tapeGrad.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+      tapeGrad.addColorStop(0.32, 'rgba(249, 168, 212, 0.36)');
+      tapeGrad.addColorStop(0.66, 'rgba(186, 230, 253, 0.38)');
+      tapeGrad.addColorStop(1, 'rgba(167, 243, 208, 0.36)');
       zCtx.fillStyle = tapeGrad;
       zCtx.fill();
 
-      // Specular outer glass seam + champagne stitching along the zipper tape
+      // Specular outer crystal rim + golden-rose stitching along the zipper tape
       zCtx.beginPath();
-      zCtx.moveTo(edgeX(0, side) + side * 29, 0);
-      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 29, y);
-      zCtx.lineTo(cx + side * 43, sliderY);
-      zCtx.lineTo(cx + side * 43, vh);
-      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-      zCtx.lineWidth = 1.6;
+      zCtx.moveTo(edgeX(0, side) + side * 31, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 31, y);
+      zCtx.lineTo(cx + side * 45, sliderY);
+      zCtx.lineTo(cx + side * 45, vh);
+      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+      zCtx.lineWidth = 1.8;
       zCtx.stroke();
 
       zCtx.beginPath();
-      zCtx.moveTo(edgeX(0, side) + side * 17, 0);
-      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 17, y);
-      zCtx.lineTo(cx + side * 31, sliderY);
-      zCtx.lineTo(cx + side * 31, vh);
-      zCtx.strokeStyle = 'rgba(253, 230, 138, 0.42)';
-      zCtx.lineWidth = 1.2;
+      zCtx.moveTo(edgeX(0, side) + side * 18, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 18, y);
+      zCtx.lineTo(cx + side * 32, sliderY);
+      zCtx.lineTo(cx + side * 32, vh);
+      zCtx.strokeStyle = 'rgba(254, 240, 138, 0.72)';
+      zCtx.lineWidth = 1.4;
       zCtx.setLineDash([5, 5]);
       zCtx.stroke();
       zCtx.setLineDash([]);
       zCtx.restore();
     }
 
-    // Center dark-glass channel behind closed teeth so interlocking silver/blue elements pop crisply
-    zCtx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+    // Center royal-velvet glass channel behind closed teeth so colorful crystal teeth pop crisply!
+    zCtx.fillStyle = 'rgba(18, 12, 48, 0.56)';
     zCtx.fillRect(cx - 14, sliderY, 28, Math.max(0, endY - sliderY + 8));
 
-    // 3. Draw Interlocking Ball-and-Hook Teeth (Elements) from Top to Bottom Stop!
+    // 3. Draw Interlocking Prismatic Ball-and-Hook Teeth (Elements) from Top to Bottom Stop!
     const toothStep = 17;
     const toothLen = 21;
     const toothH = 12.5;
@@ -402,28 +459,29 @@
         const angle = Math.atan2(18, exBelow - ex) - Math.PI / 2;
         zCtx.translate(ex, y);
         zCtx.rotate(angle);
-        drawBallHookTooth(zCtx, dir, toothLen, toothH);
+        drawBallHookTooth(zCtx, dir, toothLen, toothH, idx);
       } else if (y > sliderY + 10) {
         // Interlocking closed Chain down the center (shows cleanly through the hollow puller window!)
         zCtx.translate(cx + side * 15, y);
-        drawBallHookTooth(zCtx, dir, toothLen, toothH);
+        drawBallHookTooth(zCtx, dir, toothLen, toothH, idx);
       }
       zCtx.restore();
     }
 
-    // 4. Metallic Frosted Glass Bottom Stop Bar (matching reference diagram!)
-    const stopW = 46;
-    const stopH = 16;
+    // 4. Prismatic Gold-Opal Frosted Glass Bottom Stop Bar!
+    const stopW = 50;
+    const stopH = 17;
     const stopGrad = zCtx.createLinearGradient(cx - stopW / 2, endY - 4, cx + stopW / 2, endY + stopH);
-    stopGrad.addColorStop(0, '#f8fafc');
-    stopGrad.addColorStop(0.5, '#93c5fd');
-    stopGrad.addColorStop(1, '#6366f1');
+    stopGrad.addColorStop(0, '#fef08a');
+    stopGrad.addColorStop(0.35, '#f472b6');
+    stopGrad.addColorStop(0.7, '#a78bfa');
+    stopGrad.addColorStop(1, '#38bdf8');
     zCtx.save();
-    roundRect(zCtx, cx - stopW / 2, endY - 4, stopW, stopH, 6);
+    roundRect(zCtx, cx - stopW / 2, endY - 4, stopW, stopH, 7);
     zCtx.fillStyle = stopGrad;
     zCtx.fill();
-    zCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-    zCtx.lineWidth = 1.6;
+    zCtx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    zCtx.lineWidth = 1.8;
     zCtx.stroke();
     zCtx.restore();
 
