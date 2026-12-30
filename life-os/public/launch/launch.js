@@ -9,9 +9,9 @@
  */
 
 (() => {
-  const HEADING_TEXT = 'Papa, Happy New Year! ❤️';
+  const HEADING_TEXT = 'Mom & Papa, Happy New Year! ❤️';
   const BODY_TEXT =
-    'Everything I’ve achieved has your love and hard work behind it. You’ve done so much for me, encouraged me, and stood by me through every step. I may not say it enough, but I’m so lucky to have you as my Papa. I hope this year brings you all the joy you’ve given me. I love you more than words can say. 💛';
+    'Everything I’ve achieved has your love, care, and hard work behind it. You both have done so much for me, encouraged me, and stood by me through every step. I may not say it enough, but I’m so lucky to have you as my Mom and Papa. I hope this year brings you both all the joy you’ve given me. I love you both more than words can say. 💛';
 
   const zipperOverlay = document.getElementById('zipper-overlay');
   const zipCanvas = document.getElementById('zipper-canvas');
