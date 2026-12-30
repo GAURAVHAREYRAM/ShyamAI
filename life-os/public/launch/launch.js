@@ -1414,10 +1414,10 @@
     }
 
     const subject = `❤️ New Year Blessing from ${selectedSender}`;
-    const mailtoHref = `mailto:${GAURAV_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      `From: ${selectedSender}\n\n${msg}\n\n— Sent from Gaurav OS New Year Inauguration Page`
-    )}`;
-    if (blessMailtoFallback) blessMailtoFallback.href = mailtoHref;
+    const bodyText = `From: ${selectedSender}\n\n${msg}\n\n— Sent from Gaurav OS New Year Inauguration Page`;
+    const gmailComposeHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(GAURAV_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    const mailtoHref = `mailto:${GAURAV_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    if (blessMailtoFallback) blessMailtoFallback.href = gmailComposeHref;
 
     if (blessSubmitBtn) {
       blessSubmitBtn.disabled = true;
@@ -1426,23 +1426,34 @@
     if (blessStatus) blessStatus.textContent = 'Delivering your blessing straight to Gaurav’s Gmail...';
 
     try {
+      // Use standard FormData (avoids strict JSON CORS preflight issues on FormSubmit!)
+      const fd = new FormData();
+      fd.append('From', selectedSender);
+      fd.append('Message', msg);
+      fd.append('_subject', subject);
+      fd.append('_template', 'table');
+      fd.append('_captcha', 'false');
+
       const res = await fetch(`https://formsubmit.co/ajax/${GAURAV_EMAIL}`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify({
-          From: selectedSender,
-          Message: msg,
-          _subject: subject,
-          _template: 'table',
-          _captcha: 'false'
-        })
+        headers: { Accept: 'application/json' },
+        body: fd
       });
       const data = await res.json().catch(() => ({}));
+      const msgLower = String(data.message || '').toLowerCase();
+
+      // Handle FormSubmit's 1-time activation notice clearly!
+      if (msgLower.includes('activat')) {
+        if (blessStatus) {
+          blessStatus.innerHTML =
+            `📩 <strong>One-time setup sent!</strong> Open <strong>${GAURAV_EMAIL}</strong> and click FormSubmit’s <em>"Activate Form"</em> button once — then every blessing auto-delivers! ` +
+            `<br/>Or <a href="${gmailComposeHref}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">send right now via Gmail Web 📧</a>`;
+        }
+        return;
+      }
+
       if (!res.ok || data.success === 'false' || data.success === false) {
-        throw new Error(data.message || 'Delivery queued');
+        throw new Error(data.message || 'Auto-send unavailable');
       }
 
       // Grand celebratory burst on successful delivery!
@@ -1454,10 +1465,14 @@
       if (blessEcho) blessEcho.textContent = `“${msg}”\n— ${selectedSender}`;
       if (blessComposer) blessComposer.hidden = true;
       if (blessThanks) blessThanks.hidden = false;
-    } catch {
-      // Friendly fallback: never lose Mom & Papa's blessing!
+    } catch (err) {
+      // Friendly, crystal-clear fallback with BOTH Gmail Web (works on laptop & phone) + Mail App!
+      const reason = err && err.message && err.message !== 'Failed to fetch' ? ` (${err.message})` : '';
       if (blessStatus) {
-        blessStatus.innerHTML = `Could not auto-send right now — <a href="${mailtoHref}" style="color:#1d4ed8;text-decoration:underline;">tap here to send via Gmail app directly 📧</a>`;
+        blessStatus.innerHTML =
+          `Auto-send couldn’t reach FormSubmit${reason} — ` +
+          `<a href="${gmailComposeHref}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;font-weight:800;">Open in Gmail Web 📧</a> · ` +
+          `<a href="${mailtoHref}" style="color:#047857;text-decoration:underline;font-weight:800;">Open Mail App 📱</a>`;
       }
     } finally {
       if (blessSubmitBtn) {
