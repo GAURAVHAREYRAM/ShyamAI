@@ -47,6 +47,45 @@ body.locked {
 }
 
 /* ==========================================================================
+   FULL-SCREEN SLIGHTLY BLURRED FAMILY MEMORIES BACKGROUND SLIDESHOW (2s)
+   ========================================================================== */
+.bg-photo-slideshow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #e2e8f0;
+}
+
+.bg-slide {
+  position: absolute;
+  inset: -18px;
+  width: calc(100% + 36px);
+  height: calc(100% + 36px);
+  object-fit: cover;
+  object-position: center 22%;
+  filter: blur(5.5px) saturate(1.12) contrast(1.02);
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.85s ease-in-out, transform 2.4s ease-out;
+  will-change: opacity, transform;
+}
+
+.bg-slide.active {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.bg-photo-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(at 50% 18%, rgba(255, 255, 255, 0.14) 0%, rgba(15, 23, 42, 0.18) 100%),
+    linear-gradient(160deg, rgba(248, 250, 252, 0.34) 0%, rgba(255, 251, 240, 0.24) 50%, rgba(241, 245, 255, 0.34) 100%);
+}
+
+/* ==========================================================================
    FULL-SCREEN BALLOONS & CONFETTI CANVAS
    ========================================================================== */
 #celebration-canvas {
@@ -406,11 +445,11 @@ body.locked {
    1. HEARTFELT MESSAGE CARD + SEQUENTIAL WORD-BY-WORD REAL-TIME ZOOM
    ========================================================================== */
 .message-card {
-  background: linear-gradient(150deg, rgba(255, 253, 246, 0.88) 0%, rgba(255, 255, 255, 0.80) 55%, rgba(248, 250, 255, 0.86) 100%);
-  border: 1px solid rgba(217, 179, 112, 0.36);
+  background: linear-gradient(150deg, rgba(255, 253, 246, 0.74) 0%, rgba(255, 255, 255, 0.66) 55%, rgba(248, 250, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
   box-shadow:
     var(--glass-specular),
-    0 20px 54px rgba(15, 23, 42, 0.08);
+    0 20px 54px rgba(15, 23, 42, 0.14);
 }
 .message-card::before {
   content: '';
@@ -555,9 +594,9 @@ body.locked {
    2. SQUARE VIDEO SHOWCASE (1:1 ASPECT RATIO)
    ========================================================================== */
 .video-section {
-  background: linear-gradient(150deg, rgba(241, 245, 255, 0.86) 0%, rgba(255, 255, 255, 0.78) 55%, rgba(240, 249, 255, 0.86) 100%);
-  border: 1px solid rgba(99, 102, 241, 0.24);
-  box-shadow: var(--glass-specular), 0 18px 48px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(150deg, rgba(241, 245, 255, 0.72) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(240, 249, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: var(--glass-specular), 0 18px 48px rgba(15, 23, 42, 0.14);
 }
 .video-section::before {
   content: '';
@@ -754,16 +793,16 @@ body.locked {
 }
 
 .launch-link-card.card-app {
-  background: linear-gradient(148deg, rgba(219, 234, 254, 0.86) 0%, rgba(255, 255, 255, 0.72) 55%, rgba(237, 233, 254, 0.80) 100%);
-  border-color: rgba(99, 102, 241, 0.34);
+  background: linear-gradient(148deg, rgba(219, 234, 254, 0.74) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(237, 233, 254, 0.70) 100%);
+  border-color: rgba(255, 255, 255, 0.84);
 }
 .launch-link-card.card-app::before {
   background: linear-gradient(90deg, #2563eb, #6366f1, #a855f7);
 }
 
 .launch-link-card.card-portfolio {
-  background: linear-gradient(148deg, rgba(209, 250, 229, 0.86) 0%, rgba(255, 255, 255, 0.72) 55%, rgba(207, 250, 254, 0.80) 100%);
-  border-color: rgba(16, 185, 129, 0.36);
+  background: linear-gradient(148deg, rgba(209, 250, 229, 0.74) 0%, rgba(255, 255, 255, 0.64) 55%, rgba(207, 250, 254, 0.70) 100%);
+  border-color: rgba(255, 255, 255, 0.84);
 }
 .launch-link-card.card-portfolio::before {
   background: linear-gradient(90deg, #059669, #14b8a6, #0ea5e9);
@@ -847,9 +886,9 @@ body.locked {
    ========================================================================== */
 .blessing-card {
   text-align: center;
-  background: linear-gradient(150deg, rgba(255, 251, 242, 0.88) 0%, rgba(255, 255, 255, 0.80) 54%, rgba(255, 245, 246, 0.86) 100%);
-  border: 1px solid rgba(217, 179, 112, 0.34);
-  box-shadow: var(--glass-specular), 0 16px 42px rgba(15, 23, 42, 0.08);
+  background: linear-gradient(150deg, rgba(255, 251, 242, 0.74) 0%, rgba(255, 255, 255, 0.66) 54%, rgba(255, 245, 246, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: var(--glass-specular), 0 16px 42px rgba(15, 23, 42, 0.14);
 }
 
 .blessing-prompt {

@@ -919,8 +919,55 @@
   });
 
   /* ========================================================================
+     7. SLIGHTLY BLURRED FAMILY MEMORIES BACKGROUND SLIDESHOW (EVERY 2 SEC)
+     ======================================================================== */
+  const BG_PHOTOS = [
+    './photos/photo-4.jpg',
+    './photos/photo-2.jpg',
+    './photos/photo-6.jpg',
+    './photos/photo-9.jpg',
+    './photos/photo-3.jpg',
+    './photos/photo-5.jpg',
+    './photos/photo-7.jpg',
+    './photos/photo-8.jpg',
+    './photos/photo-1.jpg'
+  ];
+
+  function startBgSlideshow() {
+    const slideA = document.getElementById('bg-slide-a');
+    const slideB = document.getElementById('bg-slide-b');
+    if (!slideA || !slideB || BG_PHOTOS.length < 2) return;
+
+    // Preload all optimized memory photos for zero-flicker 2s crossfades
+    BG_PHOTOS.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    let photoIdx = 0;
+    let showingA = true;
+    slideA.src = BG_PHOTOS[0];
+    slideA.classList.add('active');
+    slideB.src = BG_PHOTOS[1];
+
+    setInterval(() => {
+      photoIdx = (photoIdx + 1) % BG_PHOTOS.length;
+      const incoming = showingA ? slideB : slideA;
+      const outgoing = showingA ? slideA : slideB;
+      incoming.src = BG_PHOTOS[photoIdx];
+      // Force clean animation restart on incoming slide
+      incoming.classList.remove('active');
+      void incoming.offsetWidth;
+      incoming.classList.add('active');
+      outgoing.classList.remove('active');
+      showingA = !showingA;
+    }, 2000);
+  }
+
+  /* ========================================================================
      INIT
      ======================================================================== */
+  startBgSlideshow();
   resizeCanvases();
   updateHandlePosition();
   window.addEventListener('resize', resizeCanvases);
