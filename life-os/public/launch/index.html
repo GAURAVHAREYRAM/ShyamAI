@@ -15,8 +15,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="./photos/zipper-bg.jpg" />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=18" />
+  <link rel="stylesheet" href="./launch.css?v=19" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -231,8 +232,8 @@
             src="./launch-video.mp4"
             controls
             playsinline
-            preload="metadata"
-            poster="../assets/logo-app.jpg"
+            preload="none"
+            poster="./photos/video-poster.jpg"
           ></video>
 
           <!-- Clean Fallback Placeholder shown only if video fails to load -->
@@ -267,7 +268,7 @@
             rel="noopener noreferrer"
           >
             <div class="link-card-bg" aria-hidden="true">
-              <img src="./photos/card-bg-app.jpg?v=18" alt="" />
+              <img src="./photos/card-bg-app.jpg?v=19" alt="" loading="lazy" decoding="async" />
               <div class="link-card-glass-veil veil-app"></div>
             </div>
             <div class="link-card-content">
@@ -300,7 +301,7 @@
             rel="noopener noreferrer"
           >
             <div class="link-card-bg" aria-hidden="true">
-              <img src="./photos/card-bg-portfolio.jpg?v=18" alt="" />
+              <img src="./photos/card-bg-portfolio.jpg?v=19" alt="" loading="lazy" decoding="async" />
               <div class="link-card-glass-veil veil-portfolio"></div>
             </div>
             <div class="link-card-content">
@@ -413,6 +414,6 @@
     <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="./launch.js?v=17"></script>
+  <script src="./launch.js?v=19"></script>
 </body>
 </html>

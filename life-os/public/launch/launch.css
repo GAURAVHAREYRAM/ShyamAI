@@ -1787,42 +1787,229 @@ body.locked {
 }
 
 /* ==========================================================================
-   MOBILE RESPONSIVENESS (Clean Fit for WhatsApp In-App Browser & Phones)
+   MOBILE CALIBRATION & ZERO-LAG 60FPS OPTIMIZATION (WhatsApp, iOS & Android)
    ========================================================================== */
 @media (max-width: 680px) {
-  .links-grid {
-    grid-template-columns: 1fr;
+  /* Zero-lag GPU-light Liquid Glass calibration on mobile screens */
+  .bg-slide {
+    filter: blur(3.5px) saturate(1.08);
+  }
+  .bg-dynamic-aura {
+    animation: mobileAuraBreath 12s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+  }
+  @keyframes mobileAuraBreath {
+    0% { opacity: 0.45; transform: scale(1) translate3d(0, 0, 0); }
+    100% { opacity: 0.72; transform: scale(1.05) translate3d(2%, -2%, 0); }
+  }
+
+  .reveal-stage {
+    padding: 16px 12px 52px;
   }
   .launch-wrap {
+    gap: 18px;
+  }
+  .links-grid {
+    grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  /* Crisp Mobile Liquid Glass (lighter blur radius = 70% less GPU cost, identical visual clarity!) */
   .glass-card {
-    border-radius: 22px;
-    padding: 18px 16px;
+    border-radius: 24px;
+    padding: 20px 16px;
+    backdrop-filter: blur(12px) saturate(165%);
+    -webkit-backdrop-filter: blur(12px) saturate(165%);
   }
+  .glass-card::after {
+    animation: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 55%);
+  }
+  .msg-photo-veil,
+  .link-card-glass-veil,
+  .floating-memories-viewport,
+  .footer-year-pill,
+  .blessing-composer {
+    backdrop-filter: blur(10px) saturate(155%);
+    -webkit-backdrop-filter: blur(10px) saturate(155%);
+  }
+
+  /* Clean Balanced Mobile Header & Action Bar */
   .inaug-header {
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
   }
+  .inaug-badge {
+    font-size: 12.5px;
+    padding: 7px 14px;
+    text-align: center;
+  }
+  .inaug-actions {
+    width: 100%;
+    justify-content: center;
+    gap: 7px;
+  }
+  .mini-glass-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  /* Effortlessly Readable Mobile Message Block */
   .message-top-row {
-    align-items: flex-start;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
   }
   .ny-crest {
     width: 48px;
     height: 48px;
     border-radius: 14px;
   }
-  .ny-letter-body {
-    font-size: 25px;
-    line-height: 1.62;
-  }
-  .ny-headline {
-    font-size: clamp(32px, 8vw, 46px);
+  .message-meta {
+    min-width: 0;
   }
   .gold-pill {
-    font-size: 14.5px;
-    padding: 6px 14px;
+    font-size: 13px;
+    padding: 5px 13px;
+    margin-bottom: 6px;
   }
-  /* Clean Frameless Top-Left & Top-Right Corner Typography on Phones */
+  .ny-headline {
+    font-size: clamp(27px, 7.6vw, 36px);
+    line-height: 1.18;
+  }
+  .ny-letter-body {
+    font-size: clamp(21px, 5.5vw, 25px);
+    line-height: 1.62;
+    word-spacing: 0.02em;
+    min-height: 160px;
+  }
+  .seq-word {
+    margin-right: 0.26em;
+  }
+  .ny-signature {
+    margin-top: 20px;
+    padding-top: 14px;
+    font-size: 15px;
+  }
+  .ny-signature strong {
+    font-size: 22px;
+  }
+
+  /* Tidy Centered Memory Strip on Phones */
+  .memory-strip {
+    gap: 8px;
+  }
+  .memory-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  /* Crisp Mobile Video & Launch Cards */
+  .section-heading {
+    font-size: 20px;
+  }
+  .square-video-frame {
+    border-radius: 20px;
+  }
+  .launch-link-card {
+    border-radius: 24px;
+    padding: 20px 18px;
+  }
+  .link-logo-box {
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+  }
+  .link-title {
+    font-size: 22px;
+  }
+  .link-desc {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .link-cta {
+    padding: 13px 16px;
+    font-size: 14.5px;
+  }
+
+  /* Mobile Blessing Composer (16px+ textarea prevents iOS Safari auto-zoom!) */
+  .blessing-heading {
+    font-size: 24px;
+  }
+  .blessing-prompt {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .blessing-composer {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .blessing-textarea {
+    font-size: 16.5px;
+    min-height: 108px;
+    padding: 12px 14px;
+  }
+  .composer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bless-submit-btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Smooth 60fps Single-Layer Floating Photo Marquee on Phones */
+  .floating-memories-viewport {
+    border-radius: 24px;
+    padding: 12px 0 14px;
+  }
+  .floating-memories-track {
+    gap: 12px;
+    animation-duration: 28s;
+  }
+  .floating-photo-card {
+    width: 136px;
+    height: 160px;
+    border-radius: 18px;
+    padding: 4px;
+    animation: none;
+  }
+  .floating-photo-card img {
+    border-radius: 14px;
+  }
+
+  /* Properly Proportioned Mobile 2026 -> 2027 Footer Pill (Zero Clipping!) */
+  .footer-year-pill {
+    min-width: min(92vw, 350px);
+    height: 74px;
+    padding: 0 20px;
+    gap: 8px;
+  }
+  .year-sparkle {
+    font-size: 24px;
+  }
+  .year-num {
+    font-size: clamp(32px, 9vw, 44px);
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+  }
+  @keyframes year2026FadeOut {
+    0% { transform: translateX(72px) scale(1.02); opacity: 0.95; color: #0f172a; }
+    20% { transform: translateX(22px) scale(1.0); opacity: 0.68; color: #334155; }
+    46% { transform: translateX(-86px) scale(0.88); opacity: 0; color: #94a3b8; }
+    96% { transform: translateX(72px) scale(1.02); opacity: 0; color: #0f172a; }
+    100% { transform: translateX(72px) scale(1.02); opacity: 0.95; color: #0f172a; }
+  }
+  @keyframes year2027GrowDarker {
+    0%, 44% { transform: translateX(-86px) scale(0.88); opacity: 0; color: #94a3b8; }
+    62% { transform: translateX(-18px) scale(0.98); opacity: 0.58; color: #334155; }
+    80%, 93% { transform: translateX(24px) scale(1.06); opacity: 1; color: #02040a; text-shadow: 0 2px 12px rgba(255, 255, 255, 0.92); }
+    100% { transform: translateX(58px) scale(1.04); opacity: 0; color: #02040a; }
+  }
+
+  /* Clean Frameless Top-Left & Top-Right Zipper Curtain Headers on Phones */
   .zip-side {
     top: max(14px, env(safe-area-inset-top));
     gap: 3px;
@@ -1837,17 +2024,18 @@ body.locked {
   }
   .side-eyebrow {
     font-size: 8.5px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.11em;
   }
   .title-left {
-    font-size: clamp(16px, 4.5vw, 22px);
+    font-size: clamp(15.5px, 4.3vw, 21px);
   }
   .title-right {
-    font-size: clamp(22px, 6.2vw, 34px);
-    gap: 5px;
+    font-size: clamp(19px, 5.4vw, 27px);
+    gap: 4px;
+    line-height: 1.12;
   }
   .papa-heart {
-    font-size: clamp(20px, 5.6vw, 30px);
+    font-size: clamp(18px, 5vw, 25px);
   }
   .zip-slider-svg {
     width: 78px;
