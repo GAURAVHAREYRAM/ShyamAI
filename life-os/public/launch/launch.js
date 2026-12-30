@@ -189,10 +189,98 @@
     if (!isOpened) drawZipper(performance.now());
   }
 
+  // Exact sampled colorful dot positions (u, v, r, g, b) from the geometric artwork for gentle aesthetic blinking!
+  const ART_DOTS = [
+    [0.5, 0.125, 247, 225, 113], [0.448, 0.16, 244, 176, 29], [0.5, 0.16, 40, 115, 235],
+    [0.552, 0.16, 241, 173, 40], [0.396, 0.194, 245, 138, 82], [0.448, 0.194, 56, 135, 225],
+    [0.5, 0.194, 250, 138, 76], [0.552, 0.194, 56, 130, 210], [0.604, 0.194, 242, 136, 85],
+    [0.344, 0.229, 72, 172, 118], [0.396, 0.229, 44, 112, 220], [0.448, 0.229, 232, 92, 82],
+    [0.552, 0.229, 235, 86, 72], [0.604, 0.229, 74, 176, 130], [0.344, 0.263, 72, 165, 210],
+    [0.396, 0.263, 102, 198, 118], [0.448, 0.263, 175, 92, 205], [0.552, 0.263, 185, 88, 172],
+    [0.656, 0.263, 98, 188, 128], [0.24, 0.297, 176, 88, 188], [0.292, 0.297, 134, 218, 104],
+    [0.448, 0.297, 148, 224, 114], [0.5, 0.297, 182, 88, 192], [0.604, 0.297, 184, 96, 172],
+    [0.708, 0.297, 136, 212, 112], [0.76, 0.297, 186, 94, 184], [0.188, 0.332, 122, 104, 224],
+    [0.24, 0.332, 182, 228, 92], [0.396, 0.332, 198, 224, 112], [0.448, 0.332, 124, 102, 218],
+    [0.5, 0.332, 178, 232, 108], [0.552, 0.332, 118, 104, 216], [0.76, 0.332, 194, 230, 136],
+    [0.24, 0.367, 48, 132, 245], [0.292, 0.367, 250, 220, 104], [0.396, 0.367, 56, 136, 242],
+    [0.448, 0.367, 248, 236, 108], [0.5, 0.367, 42, 126, 245], [0.552, 0.367, 245, 240, 124],
+    [0.604, 0.367, 48, 122, 235], [0.708, 0.367, 244, 236, 156], [0.76, 0.367, 54, 130, 242],
+    [0.292, 0.401, 88, 156, 222], [0.344, 0.401, 250, 206, 124], [0.396, 0.401, 255, 146, 94],
+    [0.448, 0.401, 56, 136, 224], [0.5, 0.401, 252, 194, 68], [0.552, 0.401, 66, 156, 228],
+    [0.604, 0.401, 255, 184, 62], [0.344, 0.435, 236, 94, 78], [0.396, 0.435, 246, 144, 86],
+    [0.448, 0.435, 224, 112, 96], [0.552, 0.435, 232, 168, 96], [0.604, 0.435, 218, 106, 96],
+    [0.656, 0.435, 252, 148, 84], [0.396, 0.47, 224, 208, 138], [0.448, 0.47, 245, 134, 112],
+    [0.5, 0.47, 144, 226, 124], [0.552, 0.47, 222, 84, 86], [0.604, 0.47, 182, 214, 124],
+    [0.448, 0.505, 192, 232, 112], [0.5, 0.505, 192, 92, 166], [0.552, 0.505, 194, 236, 116],
+    [0.5, 0.539, 252, 234, 120]
+  ].map(([u, v, r, g, b], i) => ({
+    u, v, r, g, b,
+    phase: (i * 1.37) % (Math.PI * 2),
+    speed: 1.15 + (i % 7) * 0.24,
+    driftPhase: (i * 2.13) % (Math.PI * 2)
+  }));
+
+  // Offscreen slightly blurred canvas cache for embedded Giant Split "20" | "26"
+  let yearStampCanvas = null;
+  let yearStampKey = '';
+
+  function getEmbeddedYearCanvas() {
+    const key = `${vw}x${vh}`;
+    if (yearStampCanvas && yearStampKey === key) return yearStampCanvas;
+    yearStampKey = key;
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, vw);
+    c.height = Math.max(1, vh);
+    const ctx = c.getContext('2d');
+    const isPortrait = vw < vh;
+    const fontSize = isPortrait
+      ? Math.round(Math.min(vw * 0.31, vh * 0.22, 190))
+      : Math.round(Math.min(vw * 0.22, vh * 0.33, 275));
+    const cx = vw / 2;
+    const cy = vh * (isPortrait ? 0.74 : 0.71);
+    const gap = Math.max(42, vw * (isPortrait ? 0.085 : 0.052));
+
+    ctx.save();
+    ctx.font = `800 ${fontSize}px "Google Sans Flex", "Outfit", sans-serif`;
+    ctx.textBaseline = 'middle';
+
+    // Draw slightly soft-blurred, painted-onto-canvas look (works at 60fps on iOS Safari + Android + Desktop!)
+    const drawSideDigits = (txt, x, align) => {
+      ctx.textAlign = align;
+      // Outer soft watercolor/glass blur layers so "20" & "26" look naturally blurred into the background art
+      const blurOffsets = [
+        [-4, -3, 0.08], [4, -3, 0.08], [-4, 3, 0.08], [4, 3, 0.08],
+        [-2, 0, 0.14], [2, 0, 0.14], [0, -2, 0.14], [0, 2, 0.14]
+      ];
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.38)';
+      ctx.shadowBlur = 22;
+      for (const [ox, oy, a] of blurOffsets) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
+        ctx.fillText(txt, x + ox, cy + oy);
+      }
+      // Main translucent frosted-art letter body (blends naturally into the blurred geometric background!)
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.36)';
+      ctx.shadowBlur = 16;
+      const g = ctx.createLinearGradient(0, cy - fontSize * 0.45, 0, cy + fontSize * 0.45);
+      g.addColorStop(0, 'rgba(255, 255, 255, 0.44)');
+      g.addColorStop(0.55, 'rgba(248, 250, 252, 0.30)');
+      g.addColorStop(1, 'rgba(254, 243, 199, 0.22)');
+      ctx.fillStyle = g;
+      ctx.fillText(txt, x, cy);
+    };
+
+    drawSideDigits('20', cx - gap, 'right');
+    drawSideDigits('26', cx + gap, 'left');
+    ctx.restore();
+
+    yearStampCanvas = c;
+    return c;
+  }
+
   function getZipBounds() {
-    // Unobstructed center zipper seam runs cleanly from top down to above the 2026 Liquid Glass badge
-    const startY = Math.max(72, vh * 0.10);
-    const endY = Math.max(startY + 180, vh - 146);
+    // Unobstructed center zipper seam runs cleanly from top down to near the bottom edge
+    const startY = Math.max(66, vh * 0.09);
+    const endY = Math.max(startY + 180, vh - 78);
     return { startY, endY, span: Math.max(160, endY - startY) };
   }
 
@@ -202,16 +290,16 @@
     zipHandle.style.top = `${y}px`;
     zipHandle.style.opacity = String(Math.max(0, 1 - Math.max(0, (zipProgress - 0.86) / 0.14)));
 
-    // Part Left ("Official Inauguration / Chief Guests") & Right ("New Year / Mom & Papa ❤️") smoothly with the curtains!
+    // Part Top-Left ("Official Inauguration / Chief Guests") & Top-Right ("New Year / Mom & Papa ❤️") smoothly outward!
     const sideFade = Math.max(0, 1 - zipProgress * 1.45);
-    const driftPx = zipProgress * Math.min(180, vw * 0.24);
+    const driftPx = zipProgress * Math.min(160, vw * 0.22);
     if (zipSideLeft) {
       zipSideLeft.style.opacity = String(sideFade);
-      zipSideLeft.style.transform = `translateY(-50%) translateX(${-driftPx}px)`;
+      zipSideLeft.style.transform = `translateX(${-driftPx}px)`;
     }
     if (zipSideRight) {
       zipSideRight.style.opacity = String(sideFade);
-      zipSideRight.style.transform = `translateY(-50%) translateX(${driftPx}px)`;
+      zipSideRight.style.transform = `translateX(${driftPx}px)`;
     }
     if (zipBottomBar) {
       zipBottomBar.style.opacity = String(Math.max(0, 1 - zipProgress * 2.4));
@@ -311,7 +399,7 @@
       zCtx.closePath();
       zCtx.clip();
 
-      // 1A. Matching Gallery-Charcoal Base + Full Slightly-Blurred Uploaded Geometric Artwork!
+      // 1A. Matching Gallery-Charcoal Base + Slightly-Blurred Uploaded Geometric Artwork with Gentle Breathing Motion!
       const baseSlate = zCtx.createLinearGradient(0, 0, vw, vh);
       baseSlate.addColorStop(0, '#4f5255');
       baseSlate.addColorStop(0.5, '#46494c');
@@ -319,35 +407,81 @@
       zCtx.fillStyle = baseSlate;
       zCtx.fillRect(0, 0, vw, vh);
 
+      // Compute exact artwork placement rect so animated blinking colorful dots align pixel-perfectly!
+      let artX = 0, artY = 0, artW = vw, artH = vh;
+      const swayX = Math.sin(tSec * 0.65) * 3.2;
+      const swayY = Math.cos(tSec * 0.52) * 3.6;
+
       if (zipperBgReady && zipperBgImg.naturalWidth > 0) {
         const iw = zipperBgImg.naturalWidth;
         const ih = zipperBgImg.naturalHeight;
         if (vw < vh) {
-          // Portrait phones: clean full-bleed cover fit showing the whole geometric ribbon tower
-          const sc = Math.max(vw / iw, vh / ih);
-          const dw = iw * sc;
-          const dh = ih * sc;
-          zCtx.drawImage(zipperBgImg, (vw - dw) / 2, (vh - dh) / 2, dw, dh);
+          const sc = Math.max(vw / iw, vh / ih) * 1.02;
+          artW = iw * sc;
+          artH = ih * sc;
+          artX = (vw - artW) / 2 + swayX;
+          artY = (vh - artH) / 2 + swayY;
+          zCtx.drawImage(zipperBgImg, artX, artY, artW, artH);
         } else {
-          // Landscape laptops: ambient soft backdrop fill + full-height centered artwork (zero cropping of ribbons!)
-          const scCover = Math.max(vw / iw, vh / ih);
+          const scCover = Math.max(vw / iw, vh / ih) * 1.02;
           zCtx.save();
           zCtx.globalAlpha = 0.28;
           zCtx.drawImage(
             zipperBgImg,
-            (vw - iw * scCover) / 2,
-            (vh - ih * scCover) / 2,
+            (vw - iw * scCover) / 2 - swayX,
+            (vh - ih * scCover) / 2 + swayY,
             iw * scCover,
             ih * scCover
           );
           zCtx.restore();
 
-          const scFit = vh / ih;
-          const dw = iw * scFit;
-          const dh = vh;
-          zCtx.drawImage(zipperBgImg, (vw - dw) / 2, 0, dw, dh);
+          const scFit = (vh * 1.02) / ih;
+          artW = iw * scFit;
+          artH = vh * 1.02;
+          artX = (vw - artW) / 2 + swayX;
+          artY = (vh - artH) / 2 + swayY;
+          zCtx.drawImage(zipperBgImg, artX, artY, artW, artH);
         }
       }
+
+      // 1A-2. Gently Blinking & Softly Floating Colorful Luminous Dots over the Artwork's Dot Matrix!
+      zCtx.save();
+      zCtx.globalCompositeOperation = 'screen';
+      const dotBaseR = Math.max(5.5, artW * 0.022);
+      for (const d of ART_DOTS) {
+        // Smooth organic twinkle & subtle breathing pulse (not harsh flashing!)
+        const blink = 0.5 + 0.5 * Math.sin(tSec * d.speed + d.phase);
+        const twinkle = Math.pow(blink, 2.2);
+        if (twinkle < 0.06) continue;
+        const dx = artX + d.u * artW + Math.sin(tSec * 0.9 + d.driftPhase) * 2.2;
+        const dy = artY + d.v * artH + Math.cos(tSec * 0.8 + d.driftPhase) * 2.2;
+        const glowR = dotBaseR * (1.15 + twinkle * 0.95);
+
+        const dg = zCtx.createRadialGradient(dx, dy, 0, dx, dy, glowR);
+        dg.addColorStop(0, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.72 * twinkle).toFixed(3)})`);
+        dg.addColorStop(0.45, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.32 * twinkle).toFixed(3)})`);
+        dg.addColorStop(1, `rgba(${d.r}, ${d.g}, ${d.b}, 0)`);
+        zCtx.fillStyle = dg;
+        zCtx.beginPath();
+        zCtx.arc(dx, dy, glowR, 0, Math.PI * 2);
+        zCtx.fill();
+
+        // Delicate specular pinpoint sparkle at peak blink
+        if (twinkle > 0.65) {
+          zCtx.beginPath();
+          zCtx.arc(dx, dy, Math.max(1.8, dotBaseR * 0.28), 0, Math.PI * 2);
+          zCtx.fillStyle = `rgba(255, 255, 255, ${((twinkle - 0.65) * 1.35).toFixed(3)})`;
+          zCtx.fill();
+        }
+      }
+      zCtx.restore();
+
+      // 1A-3. Giant Split Slightly-Blurred "20" (Left Curtain) & "26" (Right Curtain) Painted Into the Background!
+      const yearStamp = getEmbeddedYearCanvas();
+      const splitShift = side * zipProgress * openSpread * 0.42;
+      zCtx.save();
+      zCtx.drawImage(yearStamp, splitShift, 0);
+      zCtx.restore();
 
       // 1B. Ultra-Clear High-Quality Optical Liquid Glass Coating over the Slightly Blurred Art
       // (Crystal-clear translucent glaze + diagonal refracted glass sheen + subtle specular highlights)
@@ -1033,6 +1167,14 @@
       document.getElementById('bg-slide-b'),
       2000
     );
+  }
+
+  // Re-render embedded giant "20 | 26" once Google Sans Flex finishes loading
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      yearStampCanvas = null;
+      if (!isOpened) drawZipper(performance.now());
+    });
   }
 
   /* ========================================================================
