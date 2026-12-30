@@ -960,7 +960,7 @@
   });
 
   /* ========================================================================
-     7. SLIGHTLY BLURRED FAMILY MEMORIES BACKGROUND SLIDESHOW (EVERY 2 SEC)
+     7. SLIGHTLY BLURRED SHUFFLING FAMILY MEMORIES (MESSAGE BLOCK + PAGE BG, 2s)
      ======================================================================== */
   const BG_PHOTOS = [
     './photos/photo-4.jpg',
@@ -974,35 +974,65 @@
     './photos/photo-1.jpg'
   ];
 
-  function startBgSlideshow() {
-    const slideA = document.getElementById('bg-slide-a');
-    const slideB = document.getElementById('bg-slide-b');
+  function createShuffledDeck(list, avoidFirst = null) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (avoidFirst && arr[0] === avoidFirst && arr.length > 1) {
+      [arr[0], arr[1]] = [arr[1], arr[0]];
+    }
+    return arr;
+  }
+
+  function runCrossfadeSlideshow(slideA, slideB, intervalMs = 2000) {
     if (!slideA || !slideB || BG_PHOTOS.length < 2) return;
-
-    // Preload all optimized memory photos for zero-flicker 2s crossfades
-    BG_PHOTOS.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-
-    let photoIdx = 0;
+    let deck = createShuffledDeck(BG_PHOTOS);
+    let idx = 0;
     let showingA = true;
-    slideA.src = BG_PHOTOS[0];
+    slideA.src = deck[0];
     slideA.classList.add('active');
-    slideB.src = BG_PHOTOS[1];
+    slideB.src = deck[1];
 
     setInterval(() => {
-      photoIdx = (photoIdx + 1) % BG_PHOTOS.length;
+      idx += 1;
+      if (idx >= deck.length) {
+        const lastShown = deck[deck.length - 1];
+        deck = createShuffledDeck(BG_PHOTOS, lastShown);
+        idx = 0;
+      }
       const incoming = showingA ? slideB : slideA;
       const outgoing = showingA ? slideA : slideB;
-      incoming.src = BG_PHOTOS[photoIdx];
-      // Force clean animation restart on incoming slide
+      incoming.src = deck[idx];
       incoming.classList.remove('active');
       void incoming.offsetWidth;
       incoming.classList.add('active');
       outgoing.classList.remove('active');
       showingA = !showingA;
-    }, 2000);
+    }, intervalMs);
+  }
+
+  function startBgSlideshow() {
+    // Preload all 9 optimized memory photos for zero-flicker 2s shuffles
+    BG_PHOTOS.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    // Shuffle directly on the Message Block every 2 seconds!
+    runCrossfadeSlideshow(
+      document.getElementById('msg-slide-a'),
+      document.getElementById('msg-slide-b'),
+      2000
+    );
+
+    // Also keep the full-page blurred background gently shuffling in sync
+    runCrossfadeSlideshow(
+      document.getElementById('bg-slide-a'),
+      document.getElementById('bg-slide-b'),
+      2000
+    );
   }
 
   /* ========================================================================

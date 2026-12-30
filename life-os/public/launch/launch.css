@@ -498,18 +498,69 @@ body.locked {
    1. HEARTFELT MESSAGE CARD + SEQUENTIAL WORD-BY-WORD REAL-TIME ZOOM
    ========================================================================== */
 .message-card {
-  background: linear-gradient(150deg, rgba(255, 253, 246, 0.74) 0%, rgba(255, 255, 255, 0.66) 55%, rgba(248, 250, 255, 0.72) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     var(--glass-specular),
-    0 20px 54px rgba(15, 23, 42, 0.14);
+    0 22px 58px rgba(15, 23, 42, 0.18);
 }
 .message-card::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, rgba(217, 179, 112, 0.2), #d97706, #eab308, rgba(217, 179, 112, 0.2));
+  height: 3.5px;
+  z-index: 4;
+  background: linear-gradient(90deg, rgba(217, 179, 112, 0.25), #d97706, #eab308, rgba(217, 179, 112, 0.25));
+}
+
+/* Shuffling Slightly-Blurred Family Photos Inside the Message Card */
+.msg-photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.msg-slide {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  object-position: center 22%;
+  filter: blur(4px) saturate(1.12) brightness(1.04);
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.85s ease-in-out, transform 2.3s ease-out;
+  will-change: opacity, transform;
+}
+
+.msg-slide.active {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+/* Frosted Liquid Glass Readability Veil inside Message Card (photos clearly visible + text razor-sharp!) */
+.msg-photo-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 252, 245, 0.56) 50%,
+    rgba(248, 250, 255, 0.66) 100%
+  );
+  backdrop-filter: blur(3px) saturate(135%);
+  -webkit-backdrop-filter: blur(3px) saturate(135%);
+}
+
+.message-top-row,
+.ny-letter-body,
+.ny-signature {
+  position: relative;
+  z-index: 2;
 }
 
 .message-top-row {
@@ -526,8 +577,8 @@ body.locked {
   border-radius: 18px;
   background: #ffffff;
   padding: 5px;
-  border: 1.5px solid rgba(217, 179, 112, 0.45);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+  border: 1.5px solid rgba(217, 179, 112, 0.55);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
   flex-shrink: 0;
 }
 .ny-crest img {
@@ -547,12 +598,12 @@ body.locked {
   padding: 7px 17px;
   border-radius: 999px;
   font-size: clamp(14.5px, 3vw, 18.5px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.12em;
-  background: linear-gradient(135deg, rgba(254, 249, 195, 0.92), rgba(254, 243, 199, 0.72));
-  color: #92400e;
-  border: 1px solid rgba(217, 119, 6, 0.34);
-  box-shadow: 0 4px 14px rgba(180, 83, 9, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: rgba(255, 251, 235, 0.92);
+  color: #78350f;
+  border: 1.2px solid rgba(180, 83, 9, 0.36);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   margin-bottom: 10px;
 }
 
@@ -560,10 +611,11 @@ body.locked {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(36px, 7.2vw, 54px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.028em;
   line-height: 1.16;
-  color: #0f172a;
+  color: #05070e;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.88), 0 0 2px rgba(255, 255, 255, 0.95);
   min-height: 1.3em;
 }
 
@@ -571,8 +623,9 @@ body.locked {
   font-family: var(--font-sans);
   font-size: clamp(26px, 5.2vw, 35px);
   line-height: 1.62;
-  font-weight: 500;
-  color: #1e293b;
+  font-weight: 650;
+  color: #060913;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.92);
   min-height: 220px;
   letter-spacing: -0.012em;
 }
@@ -591,43 +644,45 @@ body.locked {
     text-shadow 0.35s ease;
 }
 
-/* Currently being read word: refined warm antique-gold spotlight zoom! */
+/* Currently being read word: bold deep espresso-amber spotlight zoom with crisp readability halo! */
 .seq-word.reading-now {
   opacity: 1;
   transform: scale(1.16) translateY(-2px);
-  color: #b45309;
-  text-shadow: 0 4px 18px rgba(217, 119, 6, 0.26);
-  font-weight: 700;
+  color: #7c2d12;
+  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.96), 0 0 4px rgba(254, 243, 199, 0.95);
+  font-weight: 800;
 }
 
 /* Settled word right after spotlight moves to next word */
 .seq-word.read-done {
   opacity: 1;
   transform: scale(1) translateY(0);
-  color: inherit;
-  text-shadow: none;
+  color: #060913;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.92);
 }
 
 .ny-headline .seq-word.read-done {
-  color: #0f172a;
+  color: #05070e;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.95);
 }
 
 .ny-headline .seq-word.reading-now {
-  color: #b45309;
-  text-shadow: 0 4px 20px rgba(217, 119, 6, 0.28);
+  color: #9a3412;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.96), 0 0 4px rgba(254, 243, 199, 0.95);
 }
 
 .ny-signature {
   margin-top: 26px;
   padding-top: 18px;
-  border-top: 1px solid rgba(148, 163, 184, 0.28);
+  border-top: 1.5px solid rgba(15, 23, 42, 0.20);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
-  font-size: 16.5px;
-  font-weight: 500;
-  color: #475569;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92);
   opacity: 0;
   transform: translateY(10px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -639,8 +694,9 @@ body.locked {
 .ny-signature strong {
   font-family: var(--font-display);
   font-size: clamp(25px, 4.6vw, 31px);
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 800;
+  color: #05070e;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.95);
 }
 
 /* ==========================================================================

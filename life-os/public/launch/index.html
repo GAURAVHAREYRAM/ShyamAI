@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=8" />
+  <link rel="stylesheet" href="./launch.css?v=9" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -180,8 +180,14 @@
         </div>
       </header>
 
-      <!-- 1. Heartfelt New Year Message Card (Sequential Word-by-Word Real-Time Reading Zoom!) -->
+      <!-- 1. Heartfelt New Year Message Card (Shuffling Slightly Blurred Family Photos + High-Contrast Dark Reading Zoom!) -->
       <section class="glass-card message-card" aria-labelledby="ny-heading">
+        <div class="msg-photo-bg" aria-hidden="true">
+          <img id="msg-slide-a" class="msg-slide active" src="./photos/photo-4.jpg" alt="" />
+          <img id="msg-slide-b" class="msg-slide" src="./photos/photo-2.jpg" alt="" />
+          <div class="msg-photo-veil"></div>
+        </div>
+
         <div class="message-top-row">
           <div class="ny-crest">
             <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
@@ -311,6 +317,6 @@
     </div>
   </main>
 
-  <script src="./launch.js?v=8"></script>
+  <script src="./launch.js?v=9"></script>
 </body>
 </html>
