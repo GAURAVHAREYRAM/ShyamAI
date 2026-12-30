@@ -193,7 +193,20 @@
     if (!isOpened) drawZipper(performance.now());
   }
 
-  // Exact sampled colorful dot positions (u, v, r, g, b) from the geometric artwork for gentle aesthetic blinking!
+  // Exact sampled colorful dot positions (u, v, r, g, b) boosted into pure color-matched luminous hues
+  // (Red blinks vivid Red, Blue blinks vivid Blue, Yellow blinks vivid Yellow, Green blinks Green, Purple blinks Purple!)
+  function boostDotHue(r, g, b) {
+    // Classify & boost pure saturation while preserving the exact color family of every dot on the artwork
+    if (r > 200 && g > 190 && b < 160) return [255, 230, 20];   // Pure Luminous Yellow
+    if (r > 200 && g > 120 && b < 120) return [255, 136, 18];   // Pure Vivid Orange
+    if (r > 180 && g < 125 && b < 110) return [255, 36, 56];    // Pure Vivid Red
+    if (b > 175 && r < 110) return [24, 128, 255];              // Pure Electric Blue
+    if (g > 170 && r < 200 && b < 150) return [52, 235, 92];    // Pure Vivid Green / Lime
+    if (r > 140 && b > 140 && g < 130) return [192, 56, 255];   // Pure Vivid Purple / Magenta
+    if (b > r && b > g) return [45, 145, 255];                  // Pure Cobalt Blue
+    return [Math.min(255, r + 25), Math.min(255, g + 20), Math.min(255, b + 15)];
+  }
+
   const ART_DOTS = [
     [0.5, 0.125, 247, 225, 113], [0.448, 0.16, 244, 176, 29], [0.5, 0.16, 40, 115, 235],
     [0.552, 0.16, 241, 173, 40], [0.396, 0.194, 245, 138, 82], [0.448, 0.194, 56, 135, 225],
@@ -217,12 +230,15 @@
     [0.5, 0.47, 144, 226, 124], [0.552, 0.47, 222, 84, 86], [0.604, 0.47, 182, 214, 124],
     [0.448, 0.505, 192, 232, 112], [0.5, 0.505, 192, 92, 166], [0.552, 0.505, 194, 236, 116],
     [0.5, 0.539, 252, 234, 120]
-  ].map(([u, v, r, g, b], i) => ({
-    u, v, r, g, b,
-    phase: (i * 1.37) % (Math.PI * 2),
-    speed: 1.15 + (i % 7) * 0.24,
-    driftPhase: (i * 2.13) % (Math.PI * 2)
-  }));
+  ].map(([u, v, r, g, b], i) => {
+    const [br, bg, bb] = boostDotHue(r, g, b);
+    return {
+      u, v, r: br, g: bg, b: bb,
+      phase: (i * 1.618) % (Math.PI * 2),
+      speed: 2.1 + (i % 6) * 0.45,
+      driftPhase: (i * 2.13) % (Math.PI * 2)
+    };
+  });
 
   // Offscreen slightly blurred canvas cache for embedded Giant Split "20" | "26"
   let yearStampCanvas = null;
@@ -448,33 +464,41 @@
         }
       }
 
-      // 1A-2. Gently Blinking & Softly Floating Colorful Luminous Dots over the Artwork's Dot Matrix!
+      // 1A-2. Vivid Color-Matched Blinking Dots over the Artwork (Red blinks Red, Blue blinks Blue, Yellow blinks Yellow!)
       zCtx.save();
-      zCtx.globalCompositeOperation = 'screen';
-      const dotBaseR = Math.max(5.5, artW * 0.022);
+      zCtx.globalCompositeOperation = 'lighter';
+      const dotBaseR = Math.max(7.5, artW * 0.028);
       for (const d of ART_DOTS) {
-        // Smooth organic twinkle & subtle breathing pulse (not harsh flashing!)
+        // Pronounced, aesthetic rhythmic color blink (red->red, blue->blue, yellow->yellow!)
         const blink = 0.5 + 0.5 * Math.sin(tSec * d.speed + d.phase);
-        const twinkle = Math.pow(blink, 2.2);
-        if (twinkle < 0.06) continue;
-        const dx = artX + d.u * artW + Math.sin(tSec * 0.9 + d.driftPhase) * 2.2;
-        const dy = artY + d.v * artH + Math.cos(tSec * 0.8 + d.driftPhase) * 2.2;
-        const glowR = dotBaseR * (1.15 + twinkle * 0.95);
+        const pulse = Math.pow(blink, 1.45);
+        if (pulse < 0.08) continue;
+        const dx = artX + d.u * artW + Math.sin(tSec * 1.1 + d.driftPhase) * 2.4;
+        const dy = artY + d.v * artH + Math.cos(tSec * 0.95 + d.driftPhase) * 2.4;
+        const glowR = dotBaseR * (1.25 + pulse * 1.45);
 
+        // Rich saturated outer color halo matching the exact dot hue
         const dg = zCtx.createRadialGradient(dx, dy, 0, dx, dy, glowR);
-        dg.addColorStop(0, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.72 * twinkle).toFixed(3)})`);
-        dg.addColorStop(0.45, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.32 * twinkle).toFixed(3)})`);
+        dg.addColorStop(0, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.95 * pulse).toFixed(3)})`);
+        dg.addColorStop(0.42, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.56 * pulse).toFixed(3)})`);
+        dg.addColorStop(0.75, `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.20 * pulse).toFixed(3)})`);
         dg.addColorStop(1, `rgba(${d.r}, ${d.g}, ${d.b}, 0)`);
         zCtx.fillStyle = dg;
         zCtx.beginPath();
         zCtx.arc(dx, dy, glowR, 0, Math.PI * 2);
         zCtx.fill();
 
-        // Delicate specular pinpoint sparkle at peak blink
-        if (twinkle > 0.65) {
+        // Crisp glowing solid colored LED-like dot core right on top of each artwork circle!
+        zCtx.beginPath();
+        zCtx.arc(dx, dy, dotBaseR * (0.48 + pulse * 0.24), 0, Math.PI * 2);
+        zCtx.fillStyle = `rgba(${d.r}, ${d.g}, ${d.b}, ${(0.82 * pulse).toFixed(3)})`;
+        zCtx.fill();
+
+        // Subtle bright center sparkle at peak blink
+        if (pulse > 0.72) {
           zCtx.beginPath();
-          zCtx.arc(dx, dy, Math.max(1.8, dotBaseR * 0.28), 0, Math.PI * 2);
-          zCtx.fillStyle = `rgba(255, 255, 255, ${((twinkle - 0.65) * 1.35).toFixed(3)})`;
+          zCtx.arc(dx, dy, Math.max(2.0, dotBaseR * 0.24), 0, Math.PI * 2);
+          zCtx.fillStyle = `rgba(255, 255, 255, ${((pulse - 0.72) * 2.2).toFixed(3)})`;
           zCtx.fill();
         }
       }
