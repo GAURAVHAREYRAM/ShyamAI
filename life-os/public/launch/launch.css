@@ -1095,33 +1095,35 @@ body.locked {
 .preview-file-btn:hover { transform: translateY(-2px); }
 
 /* ==========================================================================
-   3. DUAL LAUNCH LINKS (GAURAV OS + PORTFOLIO)
+   3. REDESIGNED BESPOKE LIQUID GLASS LAUNCH CARDS (GAURAV OS + PORTFOLIO)
    ========================================================================== */
 .links-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 20px;
 }
 
 .launch-link-card {
   position: relative;
   text-decoration: none;
-  color: var(--text-primary);
-  border-radius: 26px;
-  padding: 24px;
+  color: #090d1a;
+  border-radius: 30px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  backdrop-filter: blur(26px) saturate(205%);
-  -webkit-backdrop-filter: blur(26px) saturate(205%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-specular), var(--shadow-md);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.42),
+    0 22px 54px rgba(15, 23, 42, 0.16);
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .launch-link-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--glass-specular), var(--shadow-lg);
+  transform: translateY(-5px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.98),
+    0 28px 66px rgba(15, 23, 42, 0.22);
 }
 
 .launch-link-card::before {
@@ -1129,22 +1131,67 @@ body.locked {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 4px;
-}
-
-.launch-link-card.card-app {
-  background: linear-gradient(148deg, rgba(255, 255, 255, 0.50) 0%, rgba(224, 242, 254, 0.30) 55%, rgba(255, 255, 255, 0.46) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  z-index: 4;
 }
 .launch-link-card.card-app::before {
-  background: linear-gradient(90deg, #2563eb, #6366f1, #a855f7);
-}
-
-.launch-link-card.card-portfolio {
-  background: linear-gradient(148deg, rgba(255, 255, 255, 0.50) 0%, rgba(209, 250, 229, 0.30) 55%, rgba(255, 255, 255, 0.46) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(90deg, #1d4ed8, #6366f1, #38bdf8);
 }
 .launch-link-card.card-portfolio::before {
-  background: linear-gradient(90deg, #059669, #14b8a6, #0ea5e9);
+  background: linear-gradient(90deg, #047857, #14b8a6, #f59e0b);
+}
+
+/* Custom Bespoke Liquid Glass Art Backdrop Inside Each Launch Card */
+.link-card-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.link-card-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(2.2px) saturate(1.12);
+  transform: scale(1.06);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.launch-link-card:hover .link-card-bg img {
+  transform: scale(1.12);
+}
+
+.link-card-glass-veil {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(5px) saturate(165%);
+  -webkit-backdrop-filter: blur(5px) saturate(165%);
+}
+.veil-app {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(239, 246, 255, 0.44) 48%,
+    rgba(224, 231, 255, 0.56) 100%
+  );
+}
+.veil-portfolio {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(236, 253, 245, 0.44) 48%,
+    rgba(254, 249, 195, 0.42) 100%
+  );
+}
+
+.link-card-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
 }
 
 .link-card-top {
@@ -1155,121 +1202,346 @@ body.locked {
 }
 
 .link-logo-box {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: #ffffff;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
   padding: 5px;
-  box-shadow: 0 8px 20px rgba(24, 30, 72, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
   display: grid;
   place-items: center;
+  transition: transform 0.25s ease;
+}
+.launch-link-card:hover .link-logo-box {
+  transform: scale(1.06) rotate(-2deg);
+}
+.logo-ring-app {
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.24), 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+.logo-ring-portfolio {
+  box-shadow: 0 10px 26px rgba(5, 150, 105, 0.24), 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 .link-logo-box img {
   width: 100%;
   height: 100%;
-  border-radius: 11px;
+  border-radius: 12px;
   object-fit: cover;
-}
-.link-logo-box.portfolio-crest {
-  font-size: 28px;
-  background: linear-gradient(135deg, #ecfdf5, #e0f2fe);
 }
 
 .link-chip {
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 800;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
 }
-.chip-blue { background: rgba(59, 130, 246, 0.16); color: #1d4ed8; }
-.chip-emerald { background: rgba(16, 185, 129, 0.17); color: #047857; }
+.chip-blue {
+  background: rgba(239, 246, 255, 0.88);
+  color: #1d4ed8;
+}
+.chip-emerald {
+  background: rgba(236, 253, 245, 0.88);
+  color: #047857;
+}
 
 .link-title {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-family: var(--font-display);
+  font-size: 25px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  color: #070b18;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
+}
+
+.link-mini-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.link-mini-tags span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(10px);
 }
 
 .link-desc {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-secondary);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.56;
+  color: #1e293b;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.75);
   flex: 1;
 }
 
 .link-cta {
-  margin-top: 6px;
-  padding: 12px 16px;
-  border-radius: 14px;
+  margin-top: 8px;
+  padding: 13px 18px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 .cta-blue {
-  background: linear-gradient(135deg, #2563eb, #6366f1);
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 55%, #0284c7 100%);
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 .cta-emerald {
-  background: linear-gradient(135deg, #059669, #0d9488);
-  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+  background: linear-gradient(135deg, #047857 0%, #0d9488 58%, #0284c7 100%);
+  box-shadow: 0 12px 26px rgba(5, 150, 105, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
-.cta-arrow { font-size: 18px; }
+.cta-arrow {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+.launch-link-card:hover .cta-arrow {
+  transform: translateX(5px);
+}
 
 /* ==========================================================================
-   4. BLESSING CARD
+   4. INTERACTIVE BLESSING CARD + GMAIL MESSAGE BOX
    ========================================================================== */
 .blessing-card {
   text-align: center;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.28) 54%, rgba(255, 245, 246, 0.46) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 251, 242, 0.42) 54%, rgba(255, 245, 246, 0.52) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    0 18px 46px rgba(15, 23, 42, 0.14);
+    0 20px 52px rgba(15, 23, 42, 0.14);
+}
+.blessing-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.blessing-eyebrow {
+  font-size: 12px;
+  padding: 5px 14px;
+  margin-bottom: 8px;
+}
+
+.blessing-heading {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4.4vw, 32px);
+  font-weight: 800;
+  color: #090d1a;
+  letter-spacing: -0.02em;
 }
 
 .blessing-prompt {
-  margin: 0 0 14px;
+  margin: 0 0 18px;
   font-size: 15.5px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: #1e293b;
 }
 
 .bless-btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 28px;
+  padding: 15px 30px;
   border-radius: 999px;
-  border: none;
+  border: 1.2px solid rgba(255, 255, 255, 0.35);
   background: linear-gradient(135deg, #1e293b 0%, #334155 52%, #0f172a 100%);
   color: #fef3c7;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 16.5px;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 .bless-btn:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.32);
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.34);
+}
+
+/* Liquid Glass Blessing Composer Box */
+.blessing-composer {
+  margin: 18px auto 0;
+  max-width: 620px;
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: fadeInLb 0.25s ease;
+}
+.blessing-composer[hidden] {
+  display: none;
+}
+
+.composer-from-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.composer-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #334155;
+  margin-right: 4px;
+}
+
+.from-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.2px solid rgba(15, 23, 42, 0.14);
+  background: rgba(255, 255, 255, 0.8);
+  color: #1e293b;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.from-pill.active {
+  background: linear-gradient(135deg, #0f172a, #334155);
+  color: #fef3c7;
+  border-color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+
+.quick-bless-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.quick-bless-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 119, 6, 0.30);
+  background: rgba(255, 251, 235, 0.86);
+  color: #92400e;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.quick-bless-chip:hover {
+  background: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.blessing-textarea {
+  width: 100%;
+  min-height: 118px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.94);
+  color: #090d1a;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.55;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.blessing-textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bless-submit-btn {
+  flex: 1;
+  min-width: 210px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 24px;
+  border-radius: 15px;
+  border: none;
+  background: linear-gradient(135deg, #b45309 0%, #e11d48 56%, #7c3aed 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(225, 29, 72, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.bless-submit-btn:hover {
+  transform: translateY(-2px);
+}
+.bless-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.blessing-status {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b45309;
+  min-height: 1.2em;
 }
 
 .blessing-thanks {
-  margin-top: 16px;
-  padding: 14px 18px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(244, 63, 94, 0.28);
-  font-size: 15.5px;
-  font-weight: 700;
-  color: #9f1239;
-  line-height: 1.5;
+  margin: 18px auto 0;
+  max-width: 620px;
+  padding: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1.5px solid rgba(217, 119, 6, 0.34);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.10);
+}
+.thanks-head {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #065f46;
+  line-height: 1.45;
+}
+.blessing-echo {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 251, 235, 0.86);
+  border-left: 4px solid #d97706;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.thanks-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .launch-year-footer {

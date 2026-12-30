@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=13" />
+  <link rel="stylesheet" href="./launch.css?v=14" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -257,7 +257,7 @@
         </div>
       </section>
 
-      <!-- 3. Dual Launch Cards: Gaurav OS App & Portfolio -->
+      <!-- 3. Redesigned Bespoke Liquid Glass Launch Cards (Both with Authentic G Logo + Custom Glass Art Backdrops) -->
       <section class="links-section reveal-on-scroll" aria-label="Explore Gaurav's Work">
         <div class="links-grid">
           <a
@@ -266,19 +266,30 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div class="link-card-top">
-              <div class="link-logo-box">
-                <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
-              </div>
-              <span class="link-chip chip-blue">Live App</span>
+            <div class="link-card-bg" aria-hidden="true">
+              <img src="./photos/card-bg-app.jpg" alt="" />
+              <div class="link-card-glass-veil veil-app"></div>
             </div>
-            <h3 class="link-title">Open Gaurav OS</h3>
-            <p class="link-desc">
-              My personal Liquid Glass Study OS (UPSC Planner, Syllabus, Focus Timer) &amp; Life OS (Gym Workouts &amp; BMI).
-            </p>
-            <div class="link-cta cta-blue">
-              <span>Launch Gaurav OS</span>
-              <span class="cta-arrow">→</span>
+            <div class="link-card-content">
+              <div class="link-card-top">
+                <div class="link-logo-box logo-ring-app">
+                  <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
+                </div>
+                <span class="link-chip chip-blue">● Live App</span>
+              </div>
+              <h3 class="link-title">Open Gaurav OS</h3>
+              <div class="link-mini-tags">
+                <span>Study OS</span>
+                <span>UPSC Planner</span>
+                <span>Life OS</span>
+              </div>
+              <p class="link-desc">
+                My personal Liquid Glass workspace for UPSC preparation, focus sessions, workouts &amp; daily progress.
+              </p>
+              <div class="link-cta cta-blue">
+                <span>Launch Gaurav OS</span>
+                <span class="cta-arrow">→</span>
+              </div>
             </div>
           </a>
 
@@ -288,33 +299,86 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div class="link-card-top">
-              <div class="link-logo-box portfolio-crest">
-                <span>🌐</span>
-              </div>
-              <span class="link-chip chip-emerald">Portfolio</span>
+            <div class="link-card-bg" aria-hidden="true">
+              <img src="./photos/card-bg-portfolio.jpg" alt="" />
+              <div class="link-card-glass-veil veil-portfolio"></div>
             </div>
-            <h3 class="link-title">Visit My Portfolio</h3>
-            <p class="link-desc">
-              Explore my projects, skills, and everything I’ve been building with your encouragement and support.
-            </p>
-            <div class="link-cta cta-emerald">
-              <span>Explore Portfolio</span>
-              <span class="cta-arrow">→</span>
+            <div class="link-card-content">
+              <div class="link-card-top">
+                <div class="link-logo-box logo-ring-portfolio">
+                  <img src="../assets/logo-app.jpg" alt="Gaurav Portfolio Logo" />
+                </div>
+                <span class="link-chip chip-emerald">● Portfolio</span>
+              </div>
+              <h3 class="link-title">Visit My Portfolio</h3>
+              <div class="link-mini-tags">
+                <span>Projects</span>
+                <span>Skills</span>
+                <span>Journey</span>
+              </div>
+              <p class="link-desc">
+                Explore my creations, engineering skills, and everything I’ve built with your love and support.
+              </p>
+              <div class="link-cta cta-emerald">
+                <span>Explore Portfolio</span>
+                <span class="cta-arrow">→</span>
+              </div>
             </div>
           </a>
         </div>
       </section>
 
-      <!-- 4. Sweet Closing Blessing Button for Mom & Papa -->
-      <section class="glass-card blessing-card reveal-on-scroll">
-        <p class="blessing-prompt">Tap below to bless this new beginning for the New Year ✨</p>
+      <!-- 4. Sweet Interactive Blessing Box (Delivers Directly to Gaurav's Gmail!) -->
+      <section class="glass-card blessing-card reveal-on-scroll" aria-labelledby="blessing-title">
+        <span class="gold-pill blessing-eyebrow">🙏 NEW YEAR BLESSINGS</span>
+        <h2 id="blessing-title" class="blessing-heading">Send a Blessing to Gaurav</h2>
+        <p class="blessing-prompt">Tap below to write a loving New Year blessing — it goes straight to Gaurav’s Gmail ✨</p>
+
         <button id="bless-btn" class="bless-btn" type="button">
           <span>🙏</span>
           <span>Send Blessings to Gaurav</span>
         </button>
+
+        <!-- Expandable Liquid Glass Blessing Message Box -->
+        <form id="blessing-composer" class="blessing-composer" hidden>
+          <div class="composer-from-row" role="group" aria-label="Who is sending this blessing?">
+            <span class="composer-label">From:</span>
+            <button type="button" class="from-pill active" data-from="Mom & Papa ❤️">Mom &amp; Papa ❤️</button>
+            <button type="button" class="from-pill" data-from="Papa ❤️">Papa ❤️</button>
+            <button type="button" class="from-pill" data-from="Mom ❤️">Mom ❤️</button>
+          </div>
+
+          <div class="quick-bless-row" aria-label="Quick blessing ideas">
+            <button type="button" class="quick-bless-chip" data-text="Always proud of you, beta ❤️">+ Proud of you ❤️</button>
+            <button type="button" class="quick-bless-chip" data-text="May 2027 bring you great success, happiness, and good health! ✨">+ Success &amp; Health ✨</button>
+            <button type="button" class="quick-bless-chip" data-text="God bless you always. Happy New Year! 🙏">+ God Bless You 🙏</button>
+          </div>
+
+          <textarea
+            id="blessing-input"
+            class="blessing-textarea"
+            rows="4"
+            placeholder="Write your New Year blessing or message for Gaurav..."
+            required
+          ></textarea>
+
+          <div class="composer-actions">
+            <button id="bless-submit-btn" class="bless-submit-btn" type="submit">
+              <span>💌</span>
+              <span>Send to Gaurav’s Gmail</span>
+            </button>
+            <button id="bless-cancel-btn" class="mini-glass-btn" type="button">Cancel</button>
+          </div>
+          <div id="blessing-status" class="blessing-status" aria-live="polite"></div>
+        </form>
+
         <div id="blessing-thanks" class="blessing-thanks" hidden>
-          ❤️ Thank you, Mom &amp; Papa! With your love and blessings, this New Year begins with gratitude and determination.
+          <div class="thanks-head">❤️ Thank you, Mom &amp; Papa! Your blessing has been sent to Gaurav’s Gmail.</div>
+          <blockquote id="blessing-echo" class="blessing-echo"></blockquote>
+          <div class="thanks-actions">
+            <button id="bless-another-btn" class="mini-glass-btn" type="button">✍️ Write Another Blessing</button>
+            <a id="bless-mailto-fallback" class="mini-glass-btn" href="#" style="text-decoration:none;">📧 Open in Gmail App</a>
+          </div>
         </div>
       </section>
 
@@ -335,6 +399,6 @@
     <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="./launch.js?v=13"></script>
+  <script src="./launch.js?v=14"></script>
 </body>
 </html>

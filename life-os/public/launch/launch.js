@@ -1184,7 +1184,7 @@
   // Tap/Click anywhere on the open page background to launch a custom firework (or pop a floating balloon!)
   document.addEventListener('click', (e) => {
     if (!isOpened) return;
-    if (e.target.closest('button, a, input, label, video, .memory-lightbox')) return;
+    if (e.target.closest('button, a, input, textarea, form, label, video, .memory-lightbox')) return;
     // First check if user tapped right on a floating balloon!
     for (let i = balloons.length - 1; i >= 0; i--) {
       const b = balloons[i];
@@ -1338,15 +1338,133 @@
     drawZipper(performance.now());
   });
 
+  /* ========================================================================
+     6B. INTERACTIVE BLESSING COMPOSER -> DELIVERS TO GAURAV'S GMAIL
+     ======================================================================== */
   const blessBtn = document.getElementById('bless-btn');
+  const blessComposer = document.getElementById('blessing-composer');
+  const blessInput = document.getElementById('blessing-input');
+  const blessSubmitBtn = document.getElementById('bless-submit-btn');
+  const blessCancelBtn = document.getElementById('bless-cancel-btn');
+  const blessStatus = document.getElementById('blessing-status');
   const blessThanks = document.getElementById('blessing-thanks');
+  const blessEcho = document.getElementById('blessing-echo');
+  const blessAnotherBtn = document.getElementById('bless-another-btn');
+  const blessMailtoFallback = document.getElementById('bless-mailto-fallback');
+
+  const GAURAV_EMAIL = ['gauravsinghyadav868', 'gmail.com'].join('@');
+  let selectedSender = 'Mom & Papa ❤️';
+
   blessBtn?.addEventListener('click', () => {
     playCelebrationChime();
-    spawnBalloons(22);
-    spawnConfettiBurst(vw / 2, vh * 0.65, 110);
-    launchFireworkVolley(7);
-    if (blessThanks) blessThanks.hidden = false;
-    blessBtn.innerHTML = '<span>❤️</span><span>Blessings Received! Tap Again Anytime</span>';
+    spawnBalloons(14);
+    launchFireworkVolley(3);
+    if (blessComposer) {
+      blessComposer.hidden = false;
+      blessBtn.hidden = true;
+      if (blessThanks) blessThanks.hidden = true;
+      if (blessStatus) blessStatus.textContent = '';
+      setTimeout(() => {
+        blessInput?.focus();
+        blessComposer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+  });
+
+  blessCancelBtn?.addEventListener('click', () => {
+    if (blessComposer) blessComposer.hidden = true;
+    if (blessBtn) blessBtn.hidden = false;
+  });
+
+  blessAnotherBtn?.addEventListener('click', () => {
+    if (blessThanks) blessThanks.hidden = true;
+    if (blessComposer) blessComposer.hidden = false;
+    if (blessInput) {
+      blessInput.value = '';
+      blessInput.focus();
+    }
+    if (blessStatus) blessStatus.textContent = '';
+  });
+
+  document.querySelectorAll('.from-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.from-pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedSender = pill.dataset.from || 'Mom & Papa ❤️';
+    });
+  });
+
+  document.querySelectorAll('.quick-bless-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      if (!blessInput) return;
+      const snippet = chip.dataset.text || '';
+      const cur = blessInput.value.trim();
+      blessInput.value = cur ? `${cur} ${snippet}` : snippet;
+      blessInput.focus();
+    });
+  });
+
+  blessComposer?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = (blessInput?.value || '').trim();
+    if (!msg) {
+      if (blessStatus) blessStatus.textContent = 'Please type a short message or tap a quick blessing above ✨';
+      blessInput?.focus();
+      return;
+    }
+
+    const subject = `❤️ New Year Blessing from ${selectedSender}`;
+    const mailtoHref = `mailto:${GAURAV_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      `From: ${selectedSender}\n\n${msg}\n\n— Sent from Gaurav OS New Year Inauguration Page`
+    )}`;
+    if (blessMailtoFallback) blessMailtoFallback.href = mailtoHref;
+
+    if (blessSubmitBtn) {
+      blessSubmitBtn.disabled = true;
+      blessSubmitBtn.innerHTML = '<span>⏳</span><span>Sending Blessing...</span>';
+    }
+    if (blessStatus) blessStatus.textContent = 'Delivering your blessing straight to Gaurav’s Gmail...';
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${GAURAV_EMAIL}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          From: selectedSender,
+          Message: msg,
+          _subject: subject,
+          _template: 'table',
+          _captcha: 'false'
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === 'false' || data.success === false) {
+        throw new Error(data.message || 'Delivery queued');
+      }
+
+      // Grand celebratory burst on successful delivery!
+      playCelebrationChime();
+      spawnBalloons(24);
+      spawnConfettiBurst(vw / 2, vh * 0.62, 120);
+      launchFireworkVolley(7);
+
+      if (blessEcho) blessEcho.textContent = `“${msg}”\n— ${selectedSender}`;
+      if (blessComposer) blessComposer.hidden = true;
+      if (blessThanks) blessThanks.hidden = false;
+    } catch {
+      // Friendly fallback: never lose Mom & Papa's blessing!
+      if (blessStatus) {
+        blessStatus.innerHTML = `Could not auto-send right now — <a href="${mailtoHref}" style="color:#1d4ed8;text-decoration:underline;">tap here to send via Gmail app directly 📧</a>`;
+      }
+    } finally {
+      if (blessSubmitBtn) {
+        blessSubmitBtn.disabled = false;
+        blessSubmitBtn.innerHTML = '<span>💌</span><span>Send to Gaurav’s Gmail</span>';
+      }
+    }
   });
 
   /* ========================================================================
