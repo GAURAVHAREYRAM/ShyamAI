@@ -137,100 +137,91 @@ body.locked {
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* Tactile 3D Golden Zipper Slider Handle */
+/* Tactile Anatomical Liquid Glass Zipper Slider + Hollow Puller */
 .zipper-handle {
   position: absolute;
   left: 50%;
   top: 22%;
-  transform: translate(-50%, -22%);
+  transform: translate(-50%, -40px);
   z-index: 55;
   border: none;
   background: transparent;
-  padding: 12px 24px;
+  padding: 6px 18px;
   cursor: grab;
   touch-action: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .zipper-handle:active { cursor: grabbing; }
 
-.zip-slider-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
-  transition: transform 0.16s ease;
-}
-.zipper-handle:hover .zip-slider-body,
-.zipper-handle.dragging .zip-slider-body {
-  transform: scale(1.07);
-}
-
-.zip-crown {
-  width: 34px;
-  height: 26px;
-  border-radius: 9px 9px 12px 12px;
-  background: linear-gradient(145deg, #fef08a 0%, #f59e0b 45%, #b45309 100%);
-  border: 2px solid rgba(255, 251, 235, 0.82);
-  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.75);
+.zip-slider-svg-wrap {
   position: relative;
-}
-.zip-crown::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 10px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #fde68a, #d97706);
-}
-
-.zip-pull-ring {
-  margin-top: 2px;
-  width: 58px;
-  height: 76px;
-  border-radius: 20px 20px 28px 28px;
-  background: linear-gradient(160deg, #fef9c3 0%, #fbbf24 38%, #d97706 78%, #92400e 100%);
-  border: 2.5px solid rgba(255, 251, 235, 0.9);
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.85),
-    0 0 28px rgba(251, 191, 36, 0.55);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px;
+  filter:
+    drop-shadow(0 14px 28px rgba(15, 23, 54, 0.52))
+    drop-shadow(0 0 22px rgba(129, 140, 248, 0.42));
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
 }
 
-.zip-pull-ring img {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+.zipper-handle:hover .zip-slider-svg-wrap,
+.zipper-handle.dragging .zip-slider-svg-wrap {
+  transform: scale(1.07);
+  filter:
+    drop-shadow(0 18px 34px rgba(15, 23, 54, 0.62))
+    drop-shadow(0 0 32px rgba(251, 191, 36, 0.58));
+}
+
+.zip-slider-svg {
+  display: block;
   pointer-events: none;
+}
+
+.zip-g-crest {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #ffffff;
+  padding: 2px;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 12px rgba(30, 41, 88, 0.35);
+  pointer-events: none;
+}
+
+.zip-g-crest img {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
 }
 
 .zipper-hint {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 7px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1e2444;
-  font-size: 12.5px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+  color: #171c3a;
+  font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 26px rgba(15, 23, 54, 0.32), 0 0 18px rgba(167, 139, 250, 0.35);
   animation: gentleBounce 1.7s ease-in-out infinite;
   white-space: nowrap;
 }
 
 .hint-arrow {
-  color: #d97706;
+  color: #6366f1;
   font-size: 15px;
   font-weight: 900;
 }
@@ -857,8 +848,13 @@ body.locked {
     font-size: 22px;
     line-height: 1.64;
   }
-  .zip-pull-ring {
-    width: 54px;
-    height: 70px;
+  .zip-slider-svg {
+    width: 84px;
+    height: 130px;
+  }
+  .zip-g-crest {
+    top: 46px;
+    width: 24px;
+    height: 24px;
   }
 }

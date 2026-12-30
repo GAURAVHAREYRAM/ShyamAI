@@ -131,13 +131,31 @@
   let isOpened = false;
   let lastToothIndex = -1;
 
-  // Ambient twinkling stars on the velvet curtain
-  const stars = Array.from({ length: 48 }, () => ({
+  // Ambient twinkling bokeh & stars + diamond unzip sparks on the aurora glass curtain
+  const stars = Array.from({ length: 56 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    r: 0.9 + Math.random() * 1.9,
+    r: 0.9 + Math.random() * 2.1,
     phase: Math.random() * Math.PI * 2
   }));
+  const zipSparks = [];
+
+  function spawnZipSparks(x, y) {
+    const cols = ['#fef08a', '#fbbf24', '#93c5fd', '#f9a8d4', '#5eead4', '#ffffff'];
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+      const spd = 1.6 + Math.random() * 4.2;
+      zipSparks.push({
+        x: x + (Math.random() - 0.5) * 14,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(ang) * spd * (Math.random() < 0.5 ? -1 : 1),
+        vy: Math.sin(ang) * spd - 0.8,
+        r: 1.8 + Math.random() * 2.4,
+        color: cols[Math.floor(Math.random() * cols.length)],
+        life: 1.0
+      });
+    }
+  }
 
   function resizeCanvases() {
     vw = window.innerWidth;
@@ -176,6 +194,56 @@
     else zipHint.style.opacity = '1';
   }
 
+  /**
+   * Draws one anatomical ball-and-hook zipper tooth (matching the reference diagram):
+   * rectangular metallic base attached to the zipper tape + neck + rounded ball head!
+   * Local coords: origin (0, 0) at tape attachment edge, pointing toward +X if dir = +1 (left side) or -X if dir = -1 (right side)
+   */
+  function drawBallHookTooth(ctx, dir, toothLen, toothH) {
+    const baseW = toothLen * 0.58;
+    const headR = toothH * 0.44;
+    const neckY = toothH * 0.25;
+    const tipX = dir * (toothLen - headR);
+
+    const grad = ctx.createLinearGradient(0, -toothH * 0.5, dir * toothLen, toothH * 0.5);
+    grad.addColorStop(0, '#f8fafc');
+    grad.addColorStop(0.32, '#dbeafe');
+    grad.addColorStop(0.68, '#93c5fd');
+    grad.addColorStop(1, '#cbd5e1');
+
+    ctx.beginPath();
+    // Base block on tape edge
+    ctx.moveTo(0, -toothH * 0.46);
+    ctx.lineTo(dir * baseW, -toothH * 0.46);
+    // Curve into narrow neck + ball head
+    ctx.lineTo(dir * baseW, -neckY);
+    ctx.lineTo(tipX - dir * headR * 0.55, -neckY);
+    ctx.arc(tipX, 0, headR, dir === 1 ? -Math.PI * 0.72 : Math.PI * 0.28, dir === 1 ? Math.PI * 0.72 : -Math.PI * 0.28, dir === -1);
+    ctx.lineTo(dir * baseW, neckY);
+    ctx.lineTo(dir * baseW, toothH * 0.46);
+    ctx.lineTo(0, toothH * 0.46);
+    ctx.closePath();
+
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.05;
+    ctx.stroke();
+
+    // Specular metallic highlight across top ridge & ball tip
+    ctx.beginPath();
+    ctx.moveTo(dir * 2, -toothH * 0.26);
+    ctx.lineTo(dir * (baseW - 2), -toothH * 0.26);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(tipX - dir * 1, -1.2, headR * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.fill();
+  }
+
   function drawZipper(nowMs = 0) {
     zCtx.save();
     zCtx.scale(dpr, dpr);
@@ -184,125 +252,198 @@
     const cx = vw / 2;
     const { startY, endY, span } = getZipBounds();
     const sliderY = startY + zipProgress * span;
-    const openSpread = Math.min(vw * 0.56, zipProgress * vw * 0.54 + (zipProgress > 0.82 ? ((zipProgress - 0.82) / 0.18) * vw * 0.22 : 0));
+    const tSec = nowMs * 0.0014;
+    const openSpread = Math.min(
+      vw * 0.56,
+      zipProgress * vw * 0.54 + (zipProgress > 0.82 ? ((zipProgress - 0.82) / 0.18) * vw * 0.22 : 0)
+    );
 
     // Helper: X position of the left & right curtain inner edges at any y
     const edgeX = (y, side) => {
-      // side: -1 (left curtain) or +1 (right curtain)
-      if (y >= sliderY) return cx + side * 2;
-      const t = Math.max(0, Math.min(1, (sliderY - y) / Math.max(1, sliderY)));
-      // Smooth curved V-opening as curtains part left & right!
-      const curve = Math.pow(t, 1.35) * openSpread;
-      return cx + side * (2 + curve);
+      if (y >= sliderY) return cx + side * 14;
+      const u = Math.max(0, Math.min(1, (sliderY - y) / Math.max(1, sliderY)));
+      const curve = Math.pow(u, 1.32) * openSpread;
+      return cx + side * (14 + curve);
     };
 
-    // Draw Left & Right Luxury Midnight-Velvet Curtains
+    // 1. Draw Left & Right Luxury Iridescent Aurora Liquid Glass Curtains
     for (const side of [-1, 1]) {
-      const grad = zCtx.createLinearGradient(side === -1 ? 0 : cx, 0, side === -1 ? cx : vw, vh);
-      if (side === -1) {
-        grad.addColorStop(0, '#131733');
-        grad.addColorStop(0.5, '#1d2148');
-        grad.addColorStop(1, '#151936');
-      } else {
-        grad.addColorStop(0, '#171c3b');
-        grad.addColorStop(0.5, '#211c48');
-        grad.addColorStop(1, '#131834');
-      }
-
+      zCtx.save();
       zCtx.beginPath();
       if (side === -1) {
         zCtx.moveTo(0, 0);
         zCtx.lineTo(edgeX(0, -1), 0);
-        for (let y = 16; y <= sliderY; y += 16) {
-          zCtx.lineTo(edgeX(y, -1), y);
-        }
-        zCtx.lineTo(cx - 2, sliderY);
-        zCtx.lineTo(cx - 2, vh);
+        for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, -1), y);
+        zCtx.lineTo(cx - 14, sliderY);
+        zCtx.lineTo(cx - 14, vh);
         zCtx.lineTo(0, vh);
       } else {
         zCtx.moveTo(vw, 0);
         zCtx.lineTo(edgeX(0, 1), 0);
-        for (let y = 16; y <= sliderY; y += 16) {
-          zCtx.lineTo(edgeX(y, 1), y);
-        }
-        zCtx.lineTo(cx + 2, sliderY);
-        zCtx.lineTo(cx + 2, vh);
+        for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, 1), y);
+        zCtx.lineTo(cx + 14, sliderY);
+        zCtx.lineTo(cx + 14, vh);
         zCtx.lineTo(vw, vh);
       }
       zCtx.closePath();
-      zCtx.fillStyle = grad;
-      zCtx.fill();
+      zCtx.clip();
 
-      // Subtle luxury fabric fabric-tape strip along inner zipper edge
+      // Deep modern iridescent jewel-aurora base gradient
+      const bgGrad = zCtx.createLinearGradient(0, 0, vw, vh);
+      bgGrad.addColorStop(0, '#14193d');
+      bgGrad.addColorStop(0.38, '#231b4e');
+      bgGrad.addColorStop(0.72, '#182b4d');
+      bgGrad.addColorStop(1, '#121c3a');
+      zCtx.fillStyle = bgGrad;
+      zCtx.fillRect(0, 0, vw, vh);
+
+      // Softly drifting luminous Aurora Glass Orbs (Sapphire, Violet, Rose Quartz, Lagoon Teal, Champagne)
+      const orbs = [
+        [vw * (0.18 + 0.03 * Math.sin(tSec * 0.7)), vh * 0.18, Math.max(vw, vh) * 0.44, 'rgba(99, 102, 241, 0.42)'],
+        [vw * (0.84 + 0.03 * Math.cos(tSec * 0.6)), vh * 0.22, Math.max(vw, vh) * 0.42, 'rgba(56, 189, 248, 0.36)'],
+        [vw * (0.20 + 0.03 * Math.cos(tSec * 0.8)), vh * 0.82, Math.max(vw, vh) * 0.44, 'rgba(20, 184, 166, 0.34)'],
+        [vw * (0.82 + 0.03 * Math.sin(tSec * 0.65)), vh * 0.80, Math.max(vw, vh) * 0.44, 'rgba(236, 72, 153, 0.34)'],
+        [vw * 0.50, vh * 0.46, Math.max(vw, vh) * 0.36, 'rgba(251, 191, 36, 0.16)']
+      ];
+      for (const [ox, oy, rad, col] of orbs) {
+        const rg = zCtx.createRadialGradient(ox, oy, 10, ox, oy, rad);
+        rg.addColorStop(0, col);
+        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        zCtx.fillStyle = rg;
+        zCtx.fillRect(0, 0, vw, vh);
+      }
+
+      // Frosted Diagonal Glass Specular Sheen Reflection across both curtains
+      const sheen = zCtx.createLinearGradient(0, 0, vw, vh * 0.85);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+      sheen.addColorStop(0.28, 'rgba(255, 255, 255, 0.03)');
+      sheen.addColorStop(0.52, 'rgba(255, 255, 255, 0.11)');
+      sheen.addColorStop(0.75, 'rgba(255, 255, 255, 0.02)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
+      zCtx.fillStyle = sheen;
+      zCtx.fillRect(0, 0, vw, vh);
+
+      // Soft twinkling diamond bokeh stars on the curtain
+      for (const st of stars) {
+        const sx = st.x * vw;
+        const sy = st.y * vh;
+        const alpha = 0.20 + 0.52 * (0.5 + 0.5 * Math.sin(tSec * 1.6 + st.phase));
+        zCtx.beginPath();
+        zCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        zCtx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+        zCtx.fill();
+      }
+      zCtx.restore();
+
+      // 2. Translucent Ice-Blue Frosted Glass Zipper Tape (hugging inner seam like the reference!)
+      zCtx.save();
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side), 0);
-      for (let y = 16; y <= sliderY; y += 16) zCtx.lineTo(edgeX(y, side), y);
-      zCtx.lineTo(cx + side * 2, sliderY);
-      zCtx.lineTo(cx + side * 2, vh);
-      zCtx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
-      zCtx.lineWidth = 18;
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side), y);
+      zCtx.lineTo(cx + side * 14, sliderY);
+      zCtx.lineTo(cx + side * 14, vh);
+      zCtx.lineTo(cx + side * 44, vh);
+      zCtx.lineTo(cx + side * 44, sliderY);
+      for (let y = Math.floor(sliderY / 14) * 14; y >= 0; y -= 14) {
+        zCtx.lineTo(edgeX(y, side) + side * 30, y);
+      }
+      zCtx.lineTo(edgeX(0, side) + side * 30, 0);
+      zCtx.closePath();
+
+      const tapeGrad = zCtx.createLinearGradient(cx - 50, 0, cx + 50, 0);
+      tapeGrad.addColorStop(0, 'rgba(224, 242, 254, 0.24)');
+      tapeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.34)');
+      tapeGrad.addColorStop(1, 'rgba(224, 242, 254, 0.24)');
+      zCtx.fillStyle = tapeGrad;
+      zCtx.fill();
+
+      // Specular outer glass seam + champagne stitching along the zipper tape
+      zCtx.beginPath();
+      zCtx.moveTo(edgeX(0, side) + side * 29, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 29, y);
+      zCtx.lineTo(cx + side * 43, sliderY);
+      zCtx.lineTo(cx + side * 43, vh);
+      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      zCtx.lineWidth = 1.6;
       zCtx.stroke();
 
-      // Gold stitching hairline along the tape
-      zCtx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+      zCtx.beginPath();
+      zCtx.moveTo(edgeX(0, side) + side * 17, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 17, y);
+      zCtx.lineTo(cx + side * 31, sliderY);
+      zCtx.lineTo(cx + side * 31, vh);
+      zCtx.strokeStyle = 'rgba(253, 230, 138, 0.42)';
       zCtx.lineWidth = 1.2;
       zCtx.setLineDash([5, 5]);
       zCtx.stroke();
       zCtx.setLineDash([]);
+      zCtx.restore();
     }
 
-    // Soft twinkling gold stars on closed areas of curtains
-    const tSec = nowMs * 0.002;
-    for (const st of stars) {
-      const sx = st.x * vw;
-      const sy = st.y * vh;
-      const lx = edgeX(sy, -1);
-      const rx = edgeX(sy, 1);
-      if (sx > lx - 10 && sx < rx + 10) continue; // Inside open gap
-      const alpha = 0.22 + 0.45 * (0.5 + 0.5 * Math.sin(tSec + st.phase));
-      zCtx.beginPath();
-      zCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
-      zCtx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
-      zCtx.fill();
-    }
+    // Center dark-glass channel behind closed teeth so interlocking silver/blue elements pop crisply
+    zCtx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+    zCtx.fillRect(cx - 14, sliderY, 28, Math.max(0, endY - sliderY + 8));
 
-    // Draw Interlocking Golden ZIG-ZAG Teeth from top to bottom!
-    const toothStep = 14;
-    const toothLen = 15;
-    const toothThick = 6.2;
+    // 3. Draw Interlocking Ball-and-Hook Teeth (Elements) from Top to Bottom Stop!
+    const toothStep = 17;
+    const toothLen = 21;
+    const toothH = 12.5;
 
-    for (let y = 10, idx = 0; y < vh - 10; y += toothStep, idx++) {
+    for (let y = 12, idx = 0; y < endY - 8; y += toothStep, idx++) {
       const isLeft = idx % 2 === 0;
       const side = isLeft ? -1 : 1;
-
-      // Metallic gold gradient per tooth
-      const gx = edgeX(y, side);
-      const g = zCtx.createLinearGradient(gx - 12, y - 3, gx + 12, y + 3);
-      g.addColorStop(0, '#fef08a');
-      g.addColorStop(0.5, '#f59e0b');
-      g.addColorStop(1, '#b45309');
+      const dir = isLeft ? 1 : -1;
 
       zCtx.save();
-      if (y < sliderY - 6) {
-        // Unzipped tooth: follows the curved curtain edge & rotates naturally outward!
+      if (y < sliderY - 12) {
+        // Unzipped tooth along curved V-opened tape edge!
         const ex = edgeX(y, side);
         const exBelow = edgeX(Math.min(sliderY, y + 18), side);
         const angle = Math.atan2(18, exBelow - ex) - Math.PI / 2;
         zCtx.translate(ex, y);
         zCtx.rotate(angle);
-        zCtx.fillStyle = g;
-        roundRect(zCtx, isLeft ? -toothLen + 2 : -2, -toothThick / 2, toothLen, toothThick, 3);
-        zCtx.fill();
-      } else if (y > sliderY + 12) {
-        // Closed interlocking zig-zag teeth! Alternating left-right right across the center seam
-        const zigOffset = isLeft ? -toothLen + 5 : -5;
-        zCtx.fillStyle = g;
-        roundRect(zCtx, cx + zigOffset, y - toothThick / 2, toothLen, toothThick, 3);
-        zCtx.fill();
-        // Tiny metallic glint on each tooth
-        zCtx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-        zCtx.fillRect(cx + zigOffset + 3, y - 1.5, toothLen - 6, 1.3);
+        drawBallHookTooth(zCtx, dir, toothLen, toothH);
+      } else if (y > sliderY + 10) {
+        // Interlocking closed Chain down the center (shows cleanly through the hollow puller window!)
+        zCtx.translate(cx + side * 15, y);
+        drawBallHookTooth(zCtx, dir, toothLen, toothH);
       }
+      zCtx.restore();
+    }
+
+    // 4. Metallic Frosted Glass Bottom Stop Bar (matching reference diagram!)
+    const stopW = 46;
+    const stopH = 16;
+    const stopGrad = zCtx.createLinearGradient(cx - stopW / 2, endY - 4, cx + stopW / 2, endY + stopH);
+    stopGrad.addColorStop(0, '#f8fafc');
+    stopGrad.addColorStop(0.5, '#93c5fd');
+    stopGrad.addColorStop(1, '#6366f1');
+    zCtx.save();
+    roundRect(zCtx, cx - stopW / 2, endY - 4, stopW, stopH, 6);
+    zCtx.fillStyle = stopGrad;
+    zCtx.fill();
+    zCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    zCtx.lineWidth = 1.6;
+    zCtx.stroke();
+    zCtx.restore();
+
+    // 5. Render Shimmering Golden Diamond Unzip Sparks
+    for (let i = zipSparks.length - 1; i >= 0; i--) {
+      const s = zipSparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.08;
+      s.life -= 0.035;
+      if (s.life <= 0) {
+        zipSparks.splice(i, 1);
+        continue;
+      }
+      zCtx.save();
+      zCtx.globalAlpha = s.life;
+      zCtx.beginPath();
+      zCtx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2);
+      zCtx.fillStyle = s.color;
+      zCtx.fill();
       zCtx.restore();
     }
 
@@ -322,11 +463,13 @@
   function setProgress(next) {
     const clamped = Math.max(0, Math.min(1, next));
     zipProgress = clamped;
-    const { span } = getZipBounds();
-    const toothIdx = Math.floor((zipProgress * span) / 16);
+    const { startY, span } = getZipBounds();
+    const sliderY = startY + zipProgress * span;
+    const toothIdx = Math.floor((zipProgress * span) / 17);
     if (toothIdx !== lastToothIndex) {
       lastToothIndex = toothIdx;
       playZipTick(zipProgress);
+      spawnZipSparks(vw / 2, sliderY - 12);
       if (navigator.vibrate) {
         try { navigator.vibrate(6); } catch {}
       }
@@ -417,9 +560,9 @@
   zipHandle.addEventListener('pointercancel', endDrag);
   zipTapFallback.addEventListener('click', startAutoUnzip);
 
-  // Subtle ambient star twinkle loop while curtain is closed
+  // Continuous smooth aurora glow + spark animation loop while zipper curtain is visible
   function zipperIdleLoop(now) {
-    if (!isOpened && !isDragging && !isAutoUnzipping) {
+    if (!isOpened) {
       drawZipper(now);
     }
     requestAnimationFrame(zipperIdleLoop);
