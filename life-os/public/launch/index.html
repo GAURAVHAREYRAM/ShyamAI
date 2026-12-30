@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#3c4043" />
   <title>Happy New Year Mom &amp; Papa ❤️ — Official Launch of Gaurav OS</title>
 
   <!-- Rich WhatsApp / Social Link Preview -->
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=7" />
+  <link rel="stylesheet" href="./launch.css?v=8" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -152,10 +152,15 @@
       </span>
     </button>
 
-    <!-- Subtle Bottom Tap Fallback for One-Tap Accessibility -->
-    <button id="zipper-tap-fallback" class="zipper-tap-fallback" type="button">
-      Tap here or drag the zipper down ↓
-    </button>
+    <!-- Bottom Monumental Liquid Glass 2026 Emblem + One-Tap Open Action -->
+    <div id="zipper-bottom-bar" class="zipper-bottom-bar">
+      <button id="zipper-tap-fallback" class="zipper-tap-fallback" type="button">
+        Tap here or drag the zipper down ↓
+      </button>
+      <div class="year-glass-badge" aria-label="2026">
+        <span>2026</span>
+      </div>
+    </div>
   </div>
 
   <!-- =====================================================================
@@ -288,7 +293,7 @@
         </div>
       </section>
 
-      <!-- 4. Sweet Closing Blessing Button for Papa -->
+      <!-- 4. Sweet Closing Blessing Button for Mom & Papa -->
       <section class="glass-card blessing-card">
         <p class="blessing-prompt">Tap below to bless this new beginning for the New Year ✨</p>
         <button id="bless-btn" class="bless-btn" type="button">
@@ -299,9 +304,13 @@
           ❤️ Thank you, Mom &amp; Papa! With your love and blessings, this New Year begins with gratitude and determination.
         </div>
       </section>
+
+      <footer class="launch-year-footer" aria-label="2026">
+        <span class="footer-year-pill">✨ 2026 ✨</span>
+      </footer>
     </div>
   </main>
 
-  <script src="./launch.js?v=7"></script>
+  <script src="./launch.js?v=8"></script>
 </body>
 </html>

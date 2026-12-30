@@ -20,7 +20,17 @@
   const zipHint = document.getElementById('zipper-hint');
   const zipSideLeft = document.getElementById('zip-side-left');
   const zipSideRight = document.getElementById('zip-side-right');
+  const zipBottomBar = document.getElementById('zipper-bottom-bar');
   const zipTapFallback = document.getElementById('zipper-tap-fallback');
+
+  // High-resolution slightly blurred geometric artwork for the Liquid Glass Zipper Curtain
+  const zipperBgImg = new Image();
+  let zipperBgReady = false;
+  zipperBgImg.onload = () => {
+    zipperBgReady = true;
+    if (!isOpened) drawZipper(performance.now());
+  };
+  zipperBgImg.src = './photos/zipper-bg.jpg';
 
   const celebCanvas = document.getElementById('celebration-canvas');
   const cCtx = celebCanvas.getContext('2d');
@@ -180,10 +190,10 @@
   }
 
   function getZipBounds() {
-    // Unobstructed center zipper seam runs cleanly from near top down to the bottom stop
-    const startY = Math.max(76, vh * 0.11);
-    const endY = vh - 68;
-    return { startY, endY, span: Math.max(180, endY - startY) };
+    // Unobstructed center zipper seam runs cleanly from top down to above the 2026 Liquid Glass badge
+    const startY = Math.max(72, vh * 0.10);
+    const endY = Math.max(startY + 180, vh - 146);
+    return { startY, endY, span: Math.max(160, endY - startY) };
   }
 
   function updateHandlePosition() {
@@ -192,18 +202,20 @@
     zipHandle.style.top = `${y}px`;
     zipHandle.style.opacity = String(Math.max(0, 1 - Math.max(0, (zipProgress - 0.86) / 0.14)));
 
-    // Part Left ("Official Inauguration / Chief Guest") & Right ("New Year / Papa ❤️") smoothly with the curtains!
+    // Part Left ("Official Inauguration / Chief Guests") & Right ("New Year / Mom & Papa ❤️") smoothly with the curtains!
     const sideFade = Math.max(0, 1 - zipProgress * 1.45);
     const driftPx = zipProgress * Math.min(180, vw * 0.24);
     if (zipSideLeft) {
       zipSideLeft.style.opacity = String(sideFade);
-      zipSideLeft.style.transform = `translateY(-54%) translateX(${-driftPx}px)`;
+      zipSideLeft.style.transform = `translateY(-50%) translateX(${-driftPx}px)`;
     }
     if (zipSideRight) {
       zipSideRight.style.opacity = String(sideFade);
-      zipSideRight.style.transform = `translateY(-54%) translateX(${driftPx}px)`;
+      zipSideRight.style.transform = `translateY(-50%) translateX(${driftPx}px)`;
     }
-    zipTapFallback.style.opacity = String(Math.max(0, 1 - zipProgress * 3));
+    if (zipBottomBar) {
+      zipBottomBar.style.opacity = String(Math.max(0, 1 - zipProgress * 2.4));
+    }
     if (zipProgress > 0.10) zipHint.style.opacity = '0';
     else zipHint.style.opacity = '1';
   }
@@ -299,56 +311,85 @@
       zCtx.closePath();
       zCtx.clip();
 
-      // Quiet-Luxury Midnight Obsidian-Sapphire Silk Base
-      const bgGrad = zCtx.createLinearGradient(0, 0, vw, vh);
-      bgGrad.addColorStop(0, '#090e1a');
-      bgGrad.addColorStop(0.45, '#11192e');
-      bgGrad.addColorStop(0.78, '#162038');
-      bgGrad.addColorStop(1, '#0c1322');
-      zCtx.fillStyle = bgGrad;
+      // 1A. Matching Gallery-Charcoal Base + Full Slightly-Blurred Uploaded Geometric Artwork!
+      const baseSlate = zCtx.createLinearGradient(0, 0, vw, vh);
+      baseSlate.addColorStop(0, '#4f5255');
+      baseSlate.addColorStop(0.5, '#46494c');
+      baseSlate.addColorStop(1, '#3b3e42');
+      zCtx.fillStyle = baseSlate;
       zCtx.fillRect(0, 0, vw, vh);
 
-      // 4 Refined, Harmonious Editorial Atmospheric Glows (Moonlit Sapphire, Slate Indigo, Warm Champagne, Deep Teal)
-      const maxDim = Math.max(vw, vh);
-      const orbs = [
-        [vw * (0.18 + 0.02 * Math.sin(tSec * 0.45)), vh * 0.26, maxDim * 0.52, 79, 70, 229, 0.22],
-        [vw * (0.82 + 0.02 * Math.cos(tSec * 0.40)), vh * 0.30, maxDim * 0.50, 56, 130, 246, 0.20],
-        [vw * (0.74 + 0.02 * Math.sin(tSec * 0.38)), vh * 0.58, maxDim * 0.42, 217, 179, 112, 0.16],
-        [vw * (0.24 + 0.02 * Math.cos(tSec * 0.42)), vh * 0.78, maxDim * 0.46, 20, 148, 138, 0.13]
-      ];
-      for (const [ox, oy, rad, r, g, b, a] of orbs) {
-        const rg = zCtx.createRadialGradient(ox, oy, 10, ox, oy, rad);
-        rg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
-        rg.addColorStop(0.60, `rgba(${r}, ${g}, ${b}, ${(a * 0.28).toFixed(3)})`);
-        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        zCtx.fillStyle = rg;
-        zCtx.fillRect(0, 0, vw, vh);
+      if (zipperBgReady && zipperBgImg.naturalWidth > 0) {
+        const iw = zipperBgImg.naturalWidth;
+        const ih = zipperBgImg.naturalHeight;
+        if (vw < vh) {
+          // Portrait phones: clean full-bleed cover fit showing the whole geometric ribbon tower
+          const sc = Math.max(vw / iw, vh / ih);
+          const dw = iw * sc;
+          const dh = ih * sc;
+          zCtx.drawImage(zipperBgImg, (vw - dw) / 2, (vh - dh) / 2, dw, dh);
+        } else {
+          // Landscape laptops: ambient soft backdrop fill + full-height centered artwork (zero cropping of ribbons!)
+          const scCover = Math.max(vw / iw, vh / ih);
+          zCtx.save();
+          zCtx.globalAlpha = 0.28;
+          zCtx.drawImage(
+            zipperBgImg,
+            (vw - iw * scCover) / 2,
+            (vh - ih * scCover) / 2,
+            iw * scCover,
+            ih * scCover
+          );
+          zCtx.restore();
+
+          const scFit = vh / ih;
+          const dw = iw * scFit;
+          const dh = vh;
+          zCtx.drawImage(zipperBgImg, (vw - dw) / 2, 0, dw, dh);
+        }
       }
 
-      // Whisper-Subtle Architectural Smoked Glass Satin Sheen
-      const sheen = zCtx.createLinearGradient(0, 0, vw, vh * 0.85);
-      sheen.addColorStop(0, 'rgba(255, 255, 255, 0.045)');
-      sheen.addColorStop(0.35, 'rgba(255, 255, 255, 0.008)');
-      sheen.addColorStop(0.60, 'rgba(255, 255, 255, 0.04)');
-      sheen.addColorStop(1, 'rgba(255, 255, 255, 0.015)');
-      zCtx.fillStyle = sheen;
+      // 1B. Ultra-Clear High-Quality Optical Liquid Glass Coating over the Slightly Blurred Art
+      // (Crystal-clear translucent glaze + diagonal refracted glass sheen + subtle specular highlights)
+      const clearGlassVeil = zCtx.createLinearGradient(0, 0, vw, vh);
+      clearGlassVeil.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+      clearGlassVeil.addColorStop(0.28, 'rgba(255, 255, 255, 0.04)');
+      clearGlassVeil.addColorStop(0.52, 'rgba(255, 255, 255, 0.14)');
+      clearGlassVeil.addColorStop(0.76, 'rgba(15, 23, 42, 0.08)');
+      clearGlassVeil.addColorStop(1, 'rgba(255, 255, 255, 0.12)');
+      zCtx.fillStyle = clearGlassVeil;
       zCtx.fillRect(0, 0, vw, vh);
 
-      // Subtle Delicate Champagne & Pearl Micro-Stars
+      // Soft moving Liquid Glass specular light caustic wave across the crystal surface
+      const shimmerX = vw * (0.5 + 0.24 * Math.sin(tSec * 0.42));
+      const specGlow = zCtx.createRadialGradient(shimmerX, vh * 0.22, 10, shimmerX, vh * 0.22, Math.max(vw, vh) * 0.56);
+      specGlow.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+      specGlow.addColorStop(0.5, 'rgba(255, 255, 255, 0.04)');
+      specGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      zCtx.fillStyle = specGlow;
+      zCtx.fillRect(0, 0, vw, vh);
+
+      // Crisp Optical Top Glass Edge Specular Highlight
+      const topHighlight = zCtx.createLinearGradient(0, 0, 0, 26);
+      topHighlight.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      topHighlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      zCtx.fillStyle = topHighlight;
+      zCtx.fillRect(0, 0, vw, 26);
+
+      // Delicate Crystal Micro-Glints (subtle, high-craft)
       for (const st of stars) {
         const sx = st.x * vw;
         const sy = st.y * vh;
         const pulse = 0.5 + 0.5 * Math.sin(tSec * 1.1 + st.phase);
-        const [r, g, b] = st.rgb;
-        const alpha = 0.14 + 0.36 * pulse;
+        const alpha = 0.12 + 0.34 * pulse;
         zCtx.beginPath();
         zCtx.arc(sx, sy, st.r, 0, Math.PI * 2);
-        zCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+        zCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
         zCtx.fill();
       }
       zCtx.restore();
 
-      // 2. Refined Translucent Smoked-Pearl Frosted Glass Zipper Tape
+      // 2. Crystal-Clear Optical Liquid Glass Zipper Tape (with bright white refracted glass bevel!)
       zCtx.save();
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side), 0);
@@ -364,20 +405,20 @@
       zCtx.closePath();
 
       const tapeGrad = zCtx.createLinearGradient(cx - 48, 0, cx + 48, 0);
-      tapeGrad.addColorStop(0, 'rgba(226, 232, 240, 0.10)');
-      tapeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.17)');
-      tapeGrad.addColorStop(1, 'rgba(226, 232, 240, 0.10)');
+      tapeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+      tapeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.36)');
+      tapeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
       zCtx.fillStyle = tapeGrad;
       zCtx.fill();
 
-      // Crisp Hairline Frosted Glass Edge + Tailored Champagne Stitching
+      // Razor-Sharp Luminous Crystal Rim on Curtain Opening Edge
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side) + side * 29, 0);
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 29, y);
       zCtx.lineTo(cx + side * 43, sliderY);
       zCtx.lineTo(cx + side * 43, vh);
-      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-      zCtx.lineWidth = 1.2;
+      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.68)';
+      zCtx.lineWidth = 1.6;
       zCtx.stroke();
 
       zCtx.beginPath();
@@ -385,16 +426,16 @@
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 17, y);
       zCtx.lineTo(cx + side * 31, sliderY);
       zCtx.lineTo(cx + side * 31, vh);
-      zCtx.strokeStyle = 'rgba(234, 197, 122, 0.42)';
-      zCtx.lineWidth = 1.1;
+      zCtx.strokeStyle = 'rgba(254, 243, 199, 0.62)';
+      zCtx.lineWidth = 1.2;
       zCtx.setLineDash([5, 5]);
       zCtx.stroke();
       zCtx.setLineDash([]);
       zCtx.restore();
     }
 
-    // Deep obsidian center track behind closed champagne-gold teeth
-    zCtx.fillStyle = 'rgba(6, 10, 22, 0.78)';
+    // Subtle smoked-crystal center seam track behind closed champagne-gold teeth
+    zCtx.fillStyle = 'rgba(20, 24, 34, 0.44)';
     zCtx.fillRect(cx - 14, sliderY, 28, Math.max(0, endY - sliderY + 8));
 
     // 3. Draw Interlocking Brushed Champagne-Gold Ball-and-Hook Teeth (Elements)

@@ -124,30 +124,47 @@ body.locked {
   display: block;
 }
 
-/* Split-Curtain Architectural Invitation (Left: Official Inauguration / Chief Guest · Right: New Year / Papa ❤️) */
+/* Split-Curtain Crystal-Clear Liquid Glass Panels (Left: Official Inauguration / Chief Guests · Right: New Year / Mom & Papa ❤️) */
 .zip-side {
   position: absolute;
-  top: 50%;
-  transform: translateY(-54%);
+  top: 48%;
+  transform: translateY(-50%);
   pointer-events: none;
   z-index: 52;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  padding: clamp(16px, 2.4vw, 28px) clamp(20px, 3vw, 34px);
+  border-radius: 28px;
+  /* True High-Clarity Optical Liquid Glass (crystal-clear refraction, bright specular edge!) */
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.09) 48%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.46);
+  backdrop-filter: blur(18px) saturate(195%) brightness(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(195%) brightness(1.06);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.26),
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.34);
   transition: opacity 0.28s ease;
   will-change: transform, opacity;
 }
 
 .zip-side-left {
-  left: clamp(18px, 4.5vw, 68px);
-  right: calc(50% + clamp(64px, 7vw, 108px));
+  left: clamp(16px, 4vw, 60px);
+  right: calc(50% + clamp(58px, 6.2vw, 96px));
   align-items: flex-end;
   text-align: right;
 }
 
 .zip-side-right {
-  left: calc(50% + clamp(64px, 7vw, 108px));
-  right: clamp(18px, 4.5vw, 68px);
+  left: calc(50% + clamp(58px, 6.2vw, 96px));
+  right: clamp(16px, 4vw, 60px);
   align-items: flex-start;
   text-align: left;
 }
@@ -155,27 +172,27 @@ body.locked {
 .side-eyebrow {
   display: inline-flex;
   align-items: center;
-  padding: 7px 16px;
+  padding: 6px 15px;
   border-radius: 999px;
-  font-size: clamp(10.5px, 1.35vw, 12.5px);
+  font-size: clamp(10.5px, 1.3vw, 12.5px);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .eyebrow-left {
-  color: #e2e8f0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.44);
 }
 
 .eyebrow-right {
-  color: #fde68a;
-  background: rgba(217, 179, 112, 0.14);
-  border: 1px solid rgba(234, 197, 122, 0.38);
+  color: #fef3c7;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(254, 240, 138, 0.55);
 }
 
 .side-title {
@@ -186,35 +203,32 @@ body.locked {
 }
 
 .title-left {
-  font-size: clamp(34px, 5.4vw, 72px);
-  font-weight: 600;
-  color: #f8fafc;
-  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.38);
+  font-size: clamp(32px, 5vw, 66px);
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.34);
 }
 
 .title-right {
   display: inline-flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: clamp(8px, 1.2vw, 16px);
-  font-size: clamp(36px, 5.6vw, 78px);
+  gap: clamp(8px, 1.1vw, 14px);
+  font-size: clamp(34px, 5.2vw, 70px);
   font-weight: 700;
   line-height: 1.04;
 }
 
 .papa-name {
-  background: linear-gradient(155deg, #ffffff 0%, #fef3c7 46%, #e5c17b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 8px 28px rgba(217, 179, 112, 0.26));
+  color: #ffffff;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.36);
 }
 
 .papa-heart {
   display: inline-block;
-  font-size: clamp(32px, 5vw, 68px);
+  font-size: clamp(30px, 4.6vw, 62px);
   line-height: 1;
-  filter: drop-shadow(0 8px 22px rgba(225, 29, 72, 0.38));
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.32));
   animation: gentleHeartPulse 2.4s ease-in-out infinite;
 }
 
@@ -225,9 +239,10 @@ body.locked {
 
 .side-sub {
   margin: 2px 0 0;
-  font-size: clamp(12.5px, 1.4vw, 15.5px);
-  font-weight: 500;
-  color: rgba(203, 213, 225, 0.78);
+  font-size: clamp(12.5px, 1.35vw, 15px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
   letter-spacing: 0.01em;
 }
 
@@ -301,25 +316,26 @@ body.locked {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 600;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.14));
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.78);
   animation: gentleBounce 1.8s ease-in-out infinite;
   white-space: nowrap;
 }
 
 .hint-arrow {
-  color: #eab308;
+  color: #fef08a;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 @keyframes gentleBounce {
@@ -327,32 +343,69 @@ body.locked {
   50% { transform: translateY(5px); }
 }
 
-.zipper-tap-fallback {
+.zipper-bottom-bar {
   position: absolute;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  bottom: max(16px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   z-index: 54;
-  padding: 10px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.3s ease;
+}
+
+.zipper-tap-fallback {
+  padding: 9px 22px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: #e2e8f0;
+  border: 1.2px solid rgba(255, 255, 255, 0.48);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.10));
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  color: #ffffff;
   font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.30);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.65);
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease;
 }
 .zipper-tap-fallback:hover {
-  background: rgba(30, 41, 59, 0.78);
-  border-color: rgba(234, 197, 122, 0.45);
-  transform: translateX(-50%) translateY(-2px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
+  transform: translateY(-2px);
+}
+
+/* Monumental High-Clarity Liquid Glass 2026 Badge at Bottom */
+.year-glass-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 34px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.11) 55%, rgba(255, 255, 255, 0.22) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.64);
+  backdrop-filter: blur(22px) saturate(210%);
+  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 0 rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.year-glass-badge span {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4.2vw, 42px);
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #ffffff;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.34);
+  line-height: 1.08;
 }
 
 /* ==========================================================================
@@ -931,6 +984,30 @@ body.locked {
   line-height: 1.5;
 }
 
+.launch-year-footer {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 14px;
+}
+
+.footer-year-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 30px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #0f172a;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.50));
+  backdrop-filter: blur(22px) saturate(200%);
+  -webkit-backdrop-filter: blur(22px) saturate(200%);
+  border: 1.5px solid rgba(255, 255, 255, 0.90);
+  box-shadow: var(--glass-specular), 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
 /* ==========================================================================
    MOBILE RESPONSIVENESS (Clean Fit for WhatsApp In-App Browser & Phones)
    ========================================================================== */
@@ -967,36 +1044,44 @@ body.locked {
     font-size: 14.5px;
     padding: 6px 14px;
   }
-  /* Clean Split Left/Right Typography on Phones (zero overlap with center zipper!) */
+  /* Clean Split Left/Right Liquid Glass Panels on Phones (zero overlap with center zipper!) */
   .zip-side {
-    top: 48%;
-    gap: 8px;
+    top: 47%;
+    gap: 6px;
+    padding: 12px 12px;
+    border-radius: 20px;
   }
   .zip-side-left {
-    left: 12px;
-    right: calc(50% + 42px);
+    left: 10px;
+    right: calc(50% + 40px);
   }
   .zip-side-right {
-    left: calc(50% + 42px);
-    right: 12px;
+    left: calc(50% + 40px);
+    right: 10px;
   }
   .side-eyebrow {
-    padding: 5px 10px;
-    font-size: 9px;
-    letter-spacing: 0.12em;
+    padding: 4px 8px;
+    font-size: 8.5px;
+    letter-spacing: 0.10em;
   }
   .title-left {
-    font-size: clamp(20px, 5.6vw, 30px);
+    font-size: clamp(19px, 5.2vw, 28px);
   }
   .title-right {
-    font-size: clamp(22px, 6.2vw, 34px);
+    font-size: clamp(20px, 5.6vw, 30px);
     gap: 5px;
   }
   .papa-heart {
-    font-size: clamp(20px, 5.6vw, 30px);
+    font-size: clamp(18px, 5vw, 26px);
   }
   .side-sub {
-    font-size: 11px;
+    font-size: 10.5px;
+  }
+  .year-glass-badge {
+    padding: 6px 26px;
+  }
+  .year-glass-badge span {
+    font-size: 24px;
   }
   .zip-slider-svg {
     width: 78px;
