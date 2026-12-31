@@ -898,7 +898,7 @@ export function openSettingsModal(ctx) {
                     <button type="button" id="next-luminous-btn" class="btn btn-secondary btn-sm">Next Backdrop →</button>
                   </div>
                 `
-                : `<div class="field-hint" style="margin-top:6px;">Choose <strong>Luminous</strong> to automatically cycle through all 15 curated aesthetic backgrounds on every refresh or app open.</div>`
+                : `<div class="field-hint" style="margin-top:6px;">Choose <strong>Luminous</strong> to automatically cycle through all 14 curated aesthetic backgrounds on every refresh or app open.</div>`
             }
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">

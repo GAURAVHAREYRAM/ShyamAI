@@ -153,7 +153,7 @@
 }
 
 /* ==========================================================================
-   3rd Theme Option: LUMINOUS (Auto-shifts across 15 curated artworks every open/refresh)
+   3rd Theme Option: LUMINOUS (Auto-shifts across 14 curated artworks every open/refresh)
    Preserves Light & Dark untouched while keeping full Liquid Glass effect!
    ========================================================================== */
 :root[data-theme="luminous"] {
@@ -166,10 +166,33 @@
   --glass-topbar: rgba(255, 255, 255, 0.46);
   --glass-border: rgba(255, 255, 255, 0.86);
   --glass-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.62);
-  --glass-blur: blur(16px) saturate(180%);
+  --glass-blur: blur(13px) saturate(178%);
   --text-primary: #121524;
   --text-secondary: #384152;
   --text-muted: #5a6478;
+}
+
+/* Very slightly enhanced optical Liquid Glass ONLY on the very light / pale Luminous backdrops */
+:root[data-theme="luminous"][data-luminous-tone="light"] {
+  --glass-bg: linear-gradient(142deg, rgba(255, 255, 255, 0.72) 0%, rgba(238, 244, 255, 0.44) 55%, rgba(255, 255, 255, 0.62) 100%);
+  --glass-bg-strong: linear-gradient(142deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 246, 255, 0.66) 100%);
+  --glass-sidebar: rgba(248, 250, 255, 0.56);
+  --glass-topbar: rgba(248, 250, 255, 0.54);
+  --glass-border: rgba(255, 255, 255, 0.94);
+  --glass-specular: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1.5px 0 rgba(71, 85, 135, 0.14), inset 1px 0 0 rgba(255, 255, 255, 0.78), 0 0 0 1px rgba(99, 102, 241, 0.10);
+  --glass-blur: blur(15px) saturate(192%);
+  --shadow-sm: 0 5px 18px rgba(31, 41, 88, 0.085);
+  --shadow-md: 0 14px 38px rgba(31, 41, 88, 0.135);
+  --shadow-lg: 0 26px 68px rgba(24, 30, 72, 0.20);
+}
+
+/* Let Luminous cards honor the crisp adaptive --glass-blur so the backdrop artwork stays clearer */
+:root[data-theme="luminous"] .os-square-card,
+:root[data-theme="luminous"] .study-hero-glass,
+:root[data-theme="luminous"] .study-block-card,
+:root[data-theme="luminous"] .bmi-quick-card {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 :root[data-theme="luminous"],
@@ -1323,21 +1346,21 @@ svg.volume-chart {
   object-fit: contain;
   object-position: center;
   padding: 26px;
-  filter: blur(4px) saturate(1.25);
-  opacity: 0.34;
+  filter: blur(2.6px) saturate(1.25);
+  opacity: 0.36;
   transform: scale(1.02);
   pointer-events: none;
   z-index: 0;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, filter 0.3s ease;
 }
 :root[data-theme="dark"] .os-card-bg-img {
-  opacity: 0.32;
-  filter: blur(4px) brightness(1.05) saturate(1.3);
+  opacity: 0.34;
+  filter: blur(2.6px) brightness(1.05) saturate(1.3);
 }
 .os-square-card:hover .os-card-bg-img {
   transform: scale(1.09);
-  opacity: 0.46;
-  filter: blur(2.5px) saturate(1.35);
+  opacity: 0.48;
+  filter: blur(1.6px) saturate(1.35);
 }
 
 /* Soft translucent scrim so foreground typography stays razor sharp while showing the blurred logo */
@@ -3306,9 +3329,14 @@ input[type="date"].input {
 @media (max-width: 768px) {
   /* Mobile GPU-Light Liquid Glass: cuts blur fill-rate ~70% while keeping identical crisp frosted clarity */
   :root,
-  :root[data-theme="dark"],
-  :root[data-theme="luminous"] {
+  :root[data-theme="dark"] {
     --glass-blur: blur(10px) saturate(155%);
+  }
+  :root[data-theme="luminous"] {
+    --glass-blur: blur(9px) saturate(155%);
+  }
+  :root[data-theme="luminous"][data-luminous-tone="light"] {
+    --glass-blur: blur(11px) saturate(168%);
   }
   .study-day-pill,
   .rating-pill,

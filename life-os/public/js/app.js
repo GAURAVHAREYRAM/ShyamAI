@@ -48,21 +48,20 @@ const THEME_PREF_KEY = 'gaurav_os_theme_pref_v1';
 const LUMINOUS_IDX_KEY = 'gaurav_os_luminous_idx_v1';
 
 const LUMINOUS_THEMES = [
-  { file: './assets/luminous/lum-01.jpg', name: 'Mint Botanical Mist' },
-  { file: './assets/luminous/lum-02.jpg', name: 'Cobalt Silk Marble' },
-  { file: './assets/luminous/lum-03.jpg', name: 'Ocean Contour Waves' },
-  { file: './assets/luminous/lum-04.jpg', name: 'Lilac Cobalt Haze' },
-  { file: './assets/luminous/lum-05.jpg', name: 'Periwinkle Grain' },
-  { file: './assets/luminous/lum-06.jpg', name: 'Sage Frost Glass' },
-  { file: './assets/luminous/lum-07.jpg', name: 'Warm Peach Horizon' },
-  { file: './assets/luminous/lum-08.jpg', name: 'Sunbeam Sky Blend' },
-  { file: './assets/luminous/lum-09.jpg', name: 'Emerald Lagoon Frost' },
-  { file: './assets/luminous/lum-10.jpg', name: 'Apricot Kinetic Glass' },
-  { file: './assets/luminous/lum-11.jpg', name: 'Sapphire Contour Bloom' },
-  { file: './assets/luminous/lum-12.jpg', name: 'Coral Aqua Watercolor' },
-  { file: './assets/luminous/lum-13.jpg', name: 'Dream Petal Pastel' },
-  { file: './assets/luminous/lum-14.jpg', name: 'Cobalt Rose Stipple' },
-  { file: './assets/luminous/lum-15.jpg', name: 'Holographic Prism Silk' }
+  { file: './assets/luminous/lum-01.jpg', name: 'Mint Botanical Mist', tone: 'rich' },
+  { file: './assets/luminous/lum-02.jpg', name: 'Cobalt Silk Marble', tone: 'rich' },
+  { file: './assets/luminous/lum-03.jpg', name: 'Ocean Contour Waves', tone: 'rich' },
+  { file: './assets/luminous/lum-04.jpg', name: 'Lilac Cobalt Haze', tone: 'light' },
+  { file: './assets/luminous/lum-05.jpg', name: 'Periwinkle Grain', tone: 'rich' },
+  { file: './assets/luminous/lum-06.jpg', name: 'Sage Frost Glass', tone: 'rich' },
+  { file: './assets/luminous/lum-07.jpg', name: 'Warm Peach Horizon', tone: 'light' },
+  { file: './assets/luminous/lum-08.jpg', name: 'Sunbeam Sky Blend', tone: 'light' },
+  { file: './assets/luminous/lum-09.jpg', name: 'Emerald Lagoon Frost', tone: 'rich' },
+  { file: './assets/luminous/lum-10.jpg', name: 'Apricot Kinetic Glass', tone: 'light' },
+  { file: './assets/luminous/lum-11.jpg', name: 'Sapphire Contour Bloom', tone: 'light' },
+  { file: './assets/luminous/lum-12.jpg', name: 'Coral Aqua Watercolor', tone: 'light' },
+  { file: './assets/luminous/lum-13.jpg', name: 'Dream Petal Pastel', tone: 'light' },
+  { file: './assets/luminous/lum-15.jpg', name: 'Holographic Prism Silk', tone: 'light' }
 ];
 
 let currentLuminousIdx = 0;
@@ -88,6 +87,7 @@ function advanceLuminousBackdrop() {
   } catch {}
   const item = LUMINOUS_THEMES[currentLuminousIdx];
   document.documentElement.style.setProperty('--luminous-bg-url', `url("${item.file}")`);
+  document.documentElement.setAttribute('data-luminous-tone', item.tone || 'rich');
   return { idx: currentLuminousIdx, total: LUMINOUS_THEMES.length, ...item };
 }
 
@@ -114,9 +114,13 @@ function applyTheme(themePref = 'light', { advance = false } = {}) {
   if (effective === 'luminous') {
     if (advance || !document.documentElement.style.getPropertyValue('--luminous-bg-url')) {
       advanceLuminousBackdrop();
+    } else {
+      const item = LUMINOUS_THEMES[currentLuminousIdx] || LUMINOUS_THEMES[0];
+      document.documentElement.setAttribute('data-luminous-tone', item.tone || 'rich');
     }
   } else {
     document.documentElement.style.removeProperty('--luminous-bg-url');
+    document.documentElement.removeAttribute('data-luminous-tone');
   }
 
   const icon = document.getElementById('theme-toggle-icon');
