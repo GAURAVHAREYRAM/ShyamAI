@@ -1059,12 +1059,9 @@
     thumbGrabLeft?.classList.remove('active');
     thumbGrabRight?.classList.remove('active');
 
-    // Clear inline transition & transform overrides so CSS keyframe untie + clearly visible downward silk fall plays smoothly!
+    // Clear inline transition overrides so CSS grand untie + fall-downward choreography takes over seamlessly
     [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
-      if (el) {
-        el.style.transition = '';
-        el.style.transform = '';
-      }
+      if (el) el.style.transition = '';
     });
 
     playRibbonUntieSound();
@@ -1072,11 +1069,11 @@
       try { navigator.vibrate([12, 35, 18]); } catch {}
     }
 
-    // Begin animating the Zipper Screen behind the dissolving blur so it emerges alive & crisp while the ribbon falls past it!
+    // Begin animating the Zipper Screen behind the dissolving blur so it emerges alive & crisp!
     drawZipper(performance.now());
     startZipperIdleLoop();
 
-    // Force style frame then add .untying to open the bow & visibly tumble all red satin pieces downward off-screen
+    // Force style frame then add .untying to open the bow & let all red ribbon pieces fall gracefully downward
     requestAnimationFrame(() => {
       ribbonOverlay.classList.add('untying');
     });
@@ -1087,7 +1084,7 @@
       isRibbonUntying = false;
       ribbonOverlay.classList.add('unwrapped');
       ribbonOverlay.classList.remove('untying');
-    }, 2050);
+    }, 1220);
   }
 
   function resetRibbonOverlay() {
