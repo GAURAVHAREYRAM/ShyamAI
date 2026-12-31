@@ -2152,19 +2152,20 @@
   });
 
   /* ========================================================================
-     6B. INTERACTIVE BLESSING COMPOSER -> DELIVERS TO GAURAV'S GMAIL
+     6B. INTERACTIVE BLESSING COMPOSER -> OPENS STRAIGHT IN GAURAV'S WHATSAPP!
      ======================================================================== */
   const blessBtn = document.getElementById('bless-btn');
   const blessComposer = document.getElementById('blessing-composer');
   const blessInput = document.getElementById('blessing-input');
-  const blessSubmitBtn = document.getElementById('bless-submit-btn');
   const blessCancelBtn = document.getElementById('bless-cancel-btn');
   const blessStatus = document.getElementById('blessing-status');
   const blessThanks = document.getElementById('blessing-thanks');
   const blessEcho = document.getElementById('blessing-echo');
   const blessAnotherBtn = document.getElementById('bless-another-btn');
+  const blessWaReopen = document.getElementById('bless-wa-reopen');
   const blessMailtoFallback = document.getElementById('bless-mailto-fallback');
 
+  const GAURAV_WHATSAPP = ['91', '95808', '92975'].join('');
   const GAURAV_EMAIL = ['gauravsinghyadav868', 'gmail.com'].join('@');
   let selectedSender = 'Mom & Papa ❤️';
 
@@ -2217,7 +2218,7 @@
     });
   });
 
-  blessComposer?.addEventListener('submit', async (e) => {
+  blessComposer?.addEventListener('submit', (e) => {
     e.preventDefault();
     const msg = (blessInput?.value || '').trim();
     if (!msg) {
@@ -2226,72 +2227,34 @@
       return;
     }
 
+    const waText =
+      `✨ *Happy New Year 2027, Gaurav!* ❤️\n\n` +
+      `🙏 *Blessing from ${selectedSender}:*\n` +
+      `${msg}\n\n` +
+      `— Sent from your Official Inauguration Page 🎉`;
+    const waHref = `https://wa.me/${GAURAV_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+
     const subject = `❤️ New Year Blessing from ${selectedSender}`;
     const bodyText = `From: ${selectedSender}\n\n${msg}\n\n— Sent from Gaurav OS New Year Inauguration Page`;
     const gmailComposeHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(GAURAV_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
-    const mailtoHref = `mailto:${GAURAV_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+    if (blessWaReopen) blessWaReopen.href = waHref;
     if (blessMailtoFallback) blessMailtoFallback.href = gmailComposeHref;
 
-    if (blessSubmitBtn) {
-      blessSubmitBtn.disabled = true;
-      blessSubmitBtn.innerHTML = '<span>⏳</span><span>Sending Blessing...</span>';
-    }
-    if (blessStatus) blessStatus.textContent = 'Delivering your blessing straight to Gaurav’s Gmail...';
+    // Grand celebratory burst!
+    playCelebrationChime();
+    spawnBalloons(24);
+    spawnConfettiBurst(vw / 2, vh * 0.62, 120);
+    launchFireworkVolley(7);
 
-    try {
-      // Use standard FormData (avoids strict JSON CORS preflight issues on FormSubmit!)
-      const fd = new FormData();
-      fd.append('From', selectedSender);
-      fd.append('Message', msg);
-      fd.append('_subject', subject);
-      fd.append('_template', 'table');
-      fd.append('_captcha', 'false');
+    if (blessEcho) blessEcho.textContent = `“${msg}”\n— ${selectedSender}`;
+    if (blessComposer) blessComposer.hidden = true;
+    if (blessThanks) blessThanks.hidden = false;
 
-      const res = await fetch(`https://formsubmit.co/ajax/${GAURAV_EMAIL}`, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: fd
-      });
-      const data = await res.json().catch(() => ({}));
-      const msgLower = String(data.message || '').toLowerCase();
-
-      // Handle FormSubmit's 1-time activation notice clearly!
-      if (msgLower.includes('activat')) {
-        if (blessStatus) {
-          blessStatus.innerHTML =
-            `📩 <strong>One-time setup sent!</strong> Open <strong>${GAURAV_EMAIL}</strong> and click FormSubmit’s <em>"Activate Form"</em> button once — then every blessing auto-delivers! ` +
-            `<br/>Or <a href="${gmailComposeHref}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">send right now via Gmail Web 📧</a>`;
-        }
-        return;
-      }
-
-      if (!res.ok || data.success === 'false' || data.success === false) {
-        throw new Error(data.message || 'Auto-send unavailable');
-      }
-
-      // Grand celebratory burst on successful delivery!
-      playCelebrationChime();
-      spawnBalloons(24);
-      spawnConfettiBurst(vw / 2, vh * 0.62, 120);
-      launchFireworkVolley(7);
-
-      if (blessEcho) blessEcho.textContent = `“${msg}”\n— ${selectedSender}`;
-      if (blessComposer) blessComposer.hidden = true;
-      if (blessThanks) blessThanks.hidden = false;
-    } catch (err) {
-      // Friendly, crystal-clear fallback with BOTH Gmail Web (works on laptop & phone) + Mail App!
-      const reason = err && err.message && err.message !== 'Failed to fetch' ? ` (${err.message})` : '';
-      if (blessStatus) {
-        blessStatus.innerHTML =
-          `Auto-send couldn’t reach FormSubmit${reason} — ` +
-          `<a href="${gmailComposeHref}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;font-weight:800;">Open in Gmail Web 📧</a> · ` +
-          `<a href="${mailtoHref}" style="color:#047857;text-decoration:underline;font-weight:800;">Open Mail App 📱</a>`;
-      }
-    } finally {
-      if (blessSubmitBtn) {
-        blessSubmitBtn.disabled = false;
-        blessSubmitBtn.innerHTML = '<span>💌</span><span>Send to Gaurav’s Gmail</span>';
-      }
+    // Open WhatsApp straight into Gaurav's chat with the pre-filled blessing (zero server/CORS failures!)
+    const popup = window.open(waHref, '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      window.location.href = waHref;
     }
   });
 

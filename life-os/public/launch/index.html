@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./photos/zipper-bg.jpg?v=28" />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=34" />
+  <link rel="stylesheet" href="./launch.css?v=35" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -480,15 +480,15 @@
         </div>
       </section>
 
-      <!-- 4. Sweet Interactive Blessing Box (Delivers Directly to Gaurav's Gmail!) -->
+      <!-- 4. Sweet Interactive Blessing Box (Opens Straight in Gaurav's WhatsApp!) -->
       <section class="glass-card blessing-card reveal-on-scroll" aria-labelledby="blessing-title">
         <span class="gold-pill blessing-eyebrow">🙏 NEW YEAR BLESSINGS</span>
         <h2 id="blessing-title" class="blessing-heading">Send a Blessing to Gaurav</h2>
-        <p class="blessing-prompt">Tap below to write a loving New Year blessing — it goes straight to Gaurav’s Gmail ✨</p>
+        <p class="blessing-prompt">Tap below to write a loving New Year blessing — it opens right in Gaurav’s WhatsApp 💚✨</p>
 
         <button id="bless-btn" class="bless-btn" type="button">
           <span>🙏</span>
-          <span>Send Blessings to Gaurav</span>
+          <span>Send Blessings on WhatsApp</span>
         </button>
 
         <!-- Expandable Liquid Glass Blessing Message Box -->
@@ -516,8 +516,8 @@
 
           <div class="composer-actions">
             <button id="bless-submit-btn" class="bless-submit-btn" type="submit">
-              <span>💌</span>
-              <span>Send to Gaurav’s Gmail</span>
+              <span>💬</span>
+              <span>Send on Gaurav’s WhatsApp</span>
             </button>
             <button id="bless-cancel-btn" class="mini-glass-btn" type="button">Cancel</button>
           </div>
@@ -525,11 +525,12 @@
         </form>
 
         <div id="blessing-thanks" class="blessing-thanks" hidden>
-          <div class="thanks-head">❤️ Thank you, Mom &amp; Papa! Your blessing has been sent to Gaurav’s Gmail.</div>
+          <div class="thanks-head">💚 Thank you, Mom &amp; Papa! Just press Send in WhatsApp to deliver your blessing to Gaurav.</div>
           <blockquote id="blessing-echo" class="blessing-echo"></blockquote>
           <div class="thanks-actions">
-            <button id="bless-another-btn" class="mini-glass-btn" type="button">✍️ Write Another Blessing</button>
-            <a id="bless-mailto-fallback" class="mini-glass-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📧 Open in Gmail</a>
+            <a id="bless-wa-reopen" class="bless-wa-reopen-btn" href="#" target="_blank" rel="noopener noreferrer">💬 Open in WhatsApp</a>
+            <button id="bless-another-btn" class="mini-glass-btn" type="button">✍️ Write Another</button>
+            <a id="bless-mailto-fallback" class="mini-glass-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📧 Gmail Backup</a>
           </div>
         </div>
       </section>
@@ -565,6 +566,6 @@
     <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="./launch.js?v=34"></script>
+  <script src="./launch.js?v=35"></script>
 </body>
 </html>
