@@ -44,21 +44,116 @@ function updateSyncUI({ status, text, user }) {
   if (sideSub) sideSub.textContent = user ? 'Cloud Synced' : 'Local Workspace';
 }
 
-function applyTheme(themePref = 'light') {
+const THEME_PREF_KEY = 'gaurav_os_theme_pref_v1';
+const LUMINOUS_IDX_KEY = 'gaurav_os_luminous_idx_v1';
+
+const LUMINOUS_THEMES = [
+  { file: './assets/luminous/lum-01.jpg', name: 'Mint Botanical Mist' },
+  { file: './assets/luminous/lum-02.jpg', name: 'Cobalt Silk Marble' },
+  { file: './assets/luminous/lum-03.jpg', name: 'Ocean Contour Waves' },
+  { file: './assets/luminous/lum-04.jpg', name: 'Lilac Cobalt Haze' },
+  { file: './assets/luminous/lum-05.jpg', name: 'Periwinkle Grain' },
+  { file: './assets/luminous/lum-06.jpg', name: 'Sage Frost Glass' },
+  { file: './assets/luminous/lum-07.jpg', name: 'Warm Peach Horizon' },
+  { file: './assets/luminous/lum-08.jpg', name: 'Sunbeam Sky Blend' },
+  { file: './assets/luminous/lum-09.jpg', name: 'Emerald Lagoon Frost' },
+  { file: './assets/luminous/lum-10.jpg', name: 'Apricot Kinetic Glass' },
+  { file: './assets/luminous/lum-11.jpg', name: 'Sapphire Contour Bloom' },
+  { file: './assets/luminous/lum-12.jpg', name: 'Coral Aqua Watercolor' },
+  { file: './assets/luminous/lum-13.jpg', name: 'Dream Petal Pastel' },
+  { file: './assets/luminous/lum-14.jpg', name: 'Cobalt Rose Stipple' },
+  { file: './assets/luminous/lum-15.jpg', name: 'Holographic Prism Silk' }
+];
+
+let currentLuminousIdx = 0;
+
+function getSavedThemePref() {
+  try {
+    const saved = localStorage.getItem(THEME_PREF_KEY);
+    if (saved === 'light' || saved === 'dark' || saved === 'luminous') return saved;
+  } catch {}
+  return store.state.profile.theme || 'light';
+}
+
+function advanceLuminousBackdrop() {
+  let prev = -1;
+  try {
+    const raw = localStorage.getItem(LUMINOUS_IDX_KEY);
+    if (raw !== null && raw !== '') prev = parseInt(raw, 10);
+    if (Number.isNaN(prev)) prev = -1;
+  } catch {}
+  currentLuminousIdx = (prev + 1) % LUMINOUS_THEMES.length;
+  try {
+    localStorage.setItem(LUMINOUS_IDX_KEY, String(currentLuminousIdx));
+  } catch {}
+  const item = LUMINOUS_THEMES[currentLuminousIdx];
+  document.documentElement.style.setProperty('--luminous-bg-url', `url("${item.file}")`);
+  return { idx: currentLuminousIdx, total: LUMINOUS_THEMES.length, ...item };
+}
+
+function getCurrentLuminousInfo() {
+  const item = LUMINOUS_THEMES[currentLuminousIdx] || LUMINOUS_THEMES[0];
+  return { idx: currentLuminousIdx, total: LUMINOUS_THEMES.length, ...item };
+}
+
+function applyTheme(themePref = 'light', { advance = false } = {}) {
   let effective = themePref;
   if (themePref === 'system') {
     effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
+  if (effective !== 'light' && effective !== 'dark' && effective !== 'luminous') {
+    effective = 'light';
+  }
+
+  try {
+    localStorage.setItem(THEME_PREF_KEY, effective);
+  } catch {}
+
   document.documentElement.setAttribute('data-theme', effective);
+
+  if (effective === 'luminous') {
+    if (advance || !document.documentElement.style.getPropertyValue('--luminous-bg-url')) {
+      advanceLuminousBackdrop();
+    }
+  } else {
+    document.documentElement.style.removeProperty('--luminous-bg-url');
+  }
+
   const icon = document.getElementById('theme-toggle-icon');
-  if (icon) icon.textContent = effective === 'dark' ? '☀️' : '🌙';
+  const btn = document.getElementById('theme-toggle-btn');
+  if (icon) {
+    icon.textContent = effective === 'light' ? '☀️' : effective === 'dark' ? '🌙' : '✨';
+  }
+  if (btn) {
+    const label =
+      effective === 'luminous'
+        ? `Luminous (${currentLuminousIdx + 1}/${LUMINOUS_THEMES.length}) — click to switch`
+        : effective === 'dark'
+          ? 'Dark Theme — click for Luminous'
+          : 'Light Theme — click for Dark';
+    btn.title = label;
+  }
+}
+
+function setThemeMode(mode) {
+  // Keep Firestore profile.theme compatible with existing deployed rules ('light' | 'dark' | 'system')
+  // while persisting full 3-way preference ('light' | 'dark' | 'luminous') locally!
+  if (mode === 'light' || mode === 'dark') {
+    store.updateProfile({ theme: mode });
+  }
+  applyTheme(mode, { advance: mode === 'luminous' });
 }
 
 function toggleTheme() {
-  const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  const next = cur === 'dark' ? 'light' : 'dark';
-  store.updateProfile({ theme: next });
-  applyTheme(next);
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = cur === 'light' ? 'dark' : cur === 'dark' ? 'luminous' : 'light';
+  setThemeMode(next);
+  if (next === 'luminous') {
+    const info = getCurrentLuminousInfo();
+    showToast(`✨ Luminous Mode (${info.idx + 1}/${info.total} · ${info.name})`);
+  } else {
+    showToast(next === 'dark' ? '🌙 Dark Theme' : '☀️ Light Theme');
+  }
 }
 
 // Rest Timer with Web Audio chime
@@ -136,6 +231,10 @@ const ctx = {
   navigate,
   createPage,
   applyTheme,
+  setThemeMode,
+  getSavedThemePref,
+  advanceLuminousBackdrop,
+  getCurrentLuminousInfo,
   startRestTimer,
   openModal: (kind, initial) => openEditorModal(kind, initial, ctx)
 };
@@ -316,7 +415,9 @@ store.subscribe((_state, changed) => {
 
 // Wire global UI shell controls
 function initShell() {
-  applyTheme(store.state.profile.theme || 'light');
+  const initialTheme = getSavedThemePref();
+  // On every app open / refresh while in Luminous mode, automatically shift to the next artwork!
+  applyTheme(initialTheme, { advance: initialTheme === 'luminous' });
 
   const appShell = document.getElementById('app');
   document.getElementById('sidebar-collapse-btn')?.addEventListener('click', () => {

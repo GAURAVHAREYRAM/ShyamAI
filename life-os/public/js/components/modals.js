@@ -840,7 +840,7 @@ function wireCommonCancel(body, dialog) {
  * Settings & Firebase Cloud Sync Modal
  */
 export function openSettingsModal(ctx) {
-  const { store, syncEngine, applyTheme } = ctx;
+  const { store, syncEngine, setThemeMode, getSavedThemePref, advanceLuminousBackdrop, getCurrentLuminousInfo } = ctx;
   const dialog = document.getElementById('settings-dialog');
   const body = document.getElementById('settings-dialog-body');
   const profile = store.state.profile;
@@ -849,6 +849,8 @@ export function openSettingsModal(ctx) {
   const renderInner = () => {
     const user = syncEngine.user;
     const cfgJson = savedCfg ? JSON.stringify(savedCfg, null, 2) : '';
+    const activeTheme = getSavedThemePref ? getSavedThemePref() : (profile.theme || 'light');
+    const lumInfo = getCurrentLuminousInfo ? getCurrentLuminousInfo() : null;
 
     body.innerHTML = `
       <div class="form-grid" style="gap:20px;">
@@ -869,12 +871,35 @@ export function openSettingsModal(ctx) {
             </div>
           </div>
           <div class="field" style="margin-top:12px;">
-            <label for="set-theme">Appearance</label>
-            <select id="set-theme" class="select">
-              <option value="light" ${profile.theme === 'light' ? 'selected' : ''}>Classic Notion Light</option>
-              <option value="dark" ${profile.theme === 'dark' ? 'selected' : ''}>Classic Notion Dark</option>
-              <option value="system" ${profile.theme === 'system' ? 'selected' : ''}>Match System Theme</option>
-            </select>
+            <label>Appearance (3 Themes)</label>
+            <div class="theme-mode-grid" role="group" aria-label="Theme selection">
+              <button type="button" class="theme-mode-btn ${activeTheme === 'light' ? 'active' : ''}" data-pick-theme="light">
+                <span class="tm-ico">☀️</span>
+                <span>Light</span>
+              </button>
+              <button type="button" class="theme-mode-btn ${activeTheme === 'dark' ? 'active' : ''}" data-pick-theme="dark">
+                <span class="tm-ico">🌙</span>
+                <span>Dark</span>
+              </button>
+              <button type="button" class="theme-mode-btn ${activeTheme === 'luminous' ? 'active' : ''}" data-pick-theme="luminous">
+                <span class="tm-ico">✨</span>
+                <span>Luminous</span>
+              </button>
+            </div>
+            ${
+              activeTheme === 'luminous' && lumInfo
+                ? `
+                  <div class="luminous-swatch-bar">
+                    <div style="font-size:12px;">
+                      <strong>✨ Active Backdrop (${lumInfo.idx + 1}/${lumInfo.total}):</strong>
+                      <span class="muted">${escapeHtml(lumInfo.name)}</span>
+                      <div class="muted" style="font-size:11px;">Automatically shifts to the next artwork every time you open or refresh Gaurav OS.</div>
+                    </div>
+                    <button type="button" id="next-luminous-btn" class="btn btn-secondary btn-sm">Next Backdrop →</button>
+                  </div>
+                `
+                : `<div class="field-hint" style="margin-top:6px;">Choose <strong>Luminous</strong> to automatically cycle through all 15 curated aesthetic backgrounds on every refresh or app open.</div>`
+            }
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">
             <button id="save-prefs-btn" class="btn btn-primary btn-sm">Save Preferences</button>
@@ -970,13 +995,34 @@ export function openSettingsModal(ctx) {
       </div>
     `;
 
+    // Instant 3-Theme Switcher buttons (Light / Dark / Luminous)
+    body.querySelectorAll('[data-pick-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.pickTheme;
+        if (setThemeMode) setThemeMode(mode);
+        if (mode === 'luminous' && getCurrentLuminousInfo) {
+          const info = getCurrentLuminousInfo();
+          showToast(`✨ Luminous Mode (${info.idx + 1}/${info.total} · ${info.name})`);
+        } else {
+          showToast(mode === 'dark' ? '🌙 Dark Theme' : '☀️ Light Theme');
+        }
+        renderInner();
+      });
+    });
+
+    body.querySelector('#next-luminous-btn')?.addEventListener('click', () => {
+      if (advanceLuminousBackdrop) {
+        const info = advanceLuminousBackdrop();
+        showToast(`✨ Backdrop ${info.idx + 1}/${info.total}: ${info.name}`);
+        renderInner();
+      }
+    });
+
     // Wire preferences
     body.querySelector('#save-prefs-btn')?.addEventListener('click', () => {
       const displayName = body.querySelector('#set-name').value.trim() || 'Friend';
       const weightUnit = body.querySelector('#set-unit').value;
-      const theme = body.querySelector('#set-theme').value;
-      store.updateProfile({ displayName, weightUnit, theme });
-      applyTheme(theme);
+      store.updateProfile({ displayName, weightUnit });
       showToast('Preferences saved');
     });
 

@@ -152,6 +152,91 @@
   --shadow-lg: 0 26px 70px rgba(0, 0, 0, 0.65);
 }
 
+/* ==========================================================================
+   3rd Theme Option: LUMINOUS (Auto-shifts across 15 curated artworks every open/refresh)
+   Preserves Light & Dark untouched while keeping full Liquid Glass effect!
+   ========================================================================== */
+:root[data-theme="luminous"] {
+  color-scheme: light;
+  --bg-canvas: #eef4f8;
+  --luminous-bg-url: url("./assets/luminous/lum-01.jpg");
+  --glass-bg: linear-gradient(142deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 55%, rgba(255, 255, 255, 0.54) 100%);
+  --glass-bg-strong: linear-gradient(142deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
+  --glass-sidebar: rgba(255, 255, 255, 0.48);
+  --glass-topbar: rgba(255, 255, 255, 0.46);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.62);
+  --glass-blur: blur(26px) saturate(195%);
+  --text-primary: #121524;
+  --text-secondary: #384152;
+  --text-muted: #5a6478;
+}
+
+:root[data-theme="luminous"],
+:root[data-theme="luminous"] body {
+  background-color: var(--bg-canvas);
+  background-image: var(--luminous-bg-url, var(--bg-mesh));
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  transition: background-image 0.45s ease;
+}
+
+:root[data-theme="luminous"] body::before,
+:root[data-theme="luminous"] body::after {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* Theme 3-Way Segmented Selector inside Settings */
+.theme-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+.theme-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.theme-mode-btn:hover {
+  transform: translateY(-1px);
+  background: var(--bg-hover);
+}
+.theme-mode-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.22);
+}
+.theme-mode-btn .tm-ico {
+  font-size: 18px;
+  line-height: 1;
+}
+.luminous-swatch-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Base Reset */
 *, *::before, *::after {
   box-sizing: border-box;
