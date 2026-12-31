@@ -982,6 +982,7 @@
   const activeRibbonPointers = new Map();
   let lastSilkTickStep = 0;
   let ribbonUnwrapTimer = 0;
+  let ribbonFireworkTimer = 0;
 
   function playRibbonUntieSound() {
     try {
@@ -1431,9 +1432,6 @@
       try { navigator.vibrate([12, 35, 18]); } catch {}
     }
 
-    // Launch TWO real firecrackers from bottom -> blast in sky -> brighten screen + shiny sparkles!
-    launchRibbonSkyFirecrackers();
-
     // Begin animating the Zipper Screen behind the clearing blur so it emerges alive & glowing!
     drawZipper(performance.now());
     startZipperIdleLoop();
@@ -1441,6 +1439,13 @@
     requestAnimationFrame(() => {
       ribbonOverlay.classList.add('untying');
     });
+
+    // Wait cleanly (~1.15s) until the ribbon clears & zipper screen is fully visible,
+    // then launch the TWO firecrackers from bottom so they streak up & burst clearly (~1.5s–1.8s)!
+    clearTimeout(ribbonFireworkTimer);
+    ribbonFireworkTimer = setTimeout(() => {
+      if (!isOpened) launchRibbonSkyFirecrackers();
+    }, 1150);
 
     clearTimeout(ribbonUnwrapTimer);
     ribbonUnwrapTimer = setTimeout(() => {
@@ -1454,6 +1459,7 @@
   function resetRibbonOverlay() {
     if (!ribbonOverlay) return;
     clearTimeout(ribbonUnwrapTimer);
+    clearTimeout(ribbonFireworkTimer);
     isRibbonUnwrapped = false;
     isRibbonUntying = false;
     activeRibbonPointers.clear();
