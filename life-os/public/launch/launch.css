@@ -991,6 +991,124 @@ body.locked .year-2027 {
   z-index: 2;
 }
 
+/* ==========================================================================
+   PLAYFUL PEEKING SNOWMEN INSIDE MESSAGE CARD (MOBILE + DESKTOP!)
+   Peeks from Bottom (downward), Top (upward), Center-Left, Center-Right & Both Sides!
+   ========================================================================== */
+.card-peek-snowman {
+  position: absolute;
+  width: 78px;
+  height: 86px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.24));
+  will-change: transform, opacity;
+  transition: transform 0.44s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.26s ease;
+}
+.card-peek-snowman svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Hidden off-edge resting states -> bouncy .peeking pop-in states! */
+/* 1. Downward (Bottom Edge Peeking Up) */
+.card-peek-snowman.pos-bottom {
+  bottom: -6px;
+  left: 50%;
+  transform: translate3d(-50%, 105%, 0) scale(0.92);
+}
+.card-peek-snowman.pos-bottom.peeking {
+  opacity: 1;
+  transform: translate3d(-50%, 22%, 0) rotate(-3deg) scale(1);
+}
+.card-peek-snowman.pos-bottom-left {
+  bottom: -6px;
+  left: 18%;
+  transform: translate3d(-50%, 105%, 0) scale(0.92);
+}
+.card-peek-snowman.pos-bottom-left.peeking {
+  opacity: 1;
+  transform: translate3d(-50%, 22%, 0) rotate(6deg) scale(1);
+}
+.card-peek-snowman.pos-bottom-right {
+  bottom: -6px;
+  left: 82%;
+  transform: translate3d(-50%, 105%, 0) scale(0.92);
+}
+.card-peek-snowman.pos-bottom-right.peeking {
+  opacity: 1;
+  transform: translate3d(-50%, 22%, 0) rotate(-6deg) scale(1);
+}
+
+/* 2. Upward (Top Edge Peeking Down Playfully!) */
+.card-peek-snowman.pos-top {
+  top: -6px;
+  left: 50%;
+  transform: translate3d(-50%, -105%, 0) rotate(180deg) scale(0.92);
+}
+.card-peek-snowman.pos-top.peeking {
+  opacity: 1;
+  transform: translate3d(-50%, -22%, 0) rotate(176deg) scale(1);
+}
+.card-peek-snowman.pos-top-right {
+  top: -6px;
+  left: 76%;
+  transform: translate3d(-50%, -105%, 0) rotate(180deg) scale(0.92);
+}
+.card-peek-snowman.pos-top-right.peeking {
+  opacity: 1;
+  transform: translate3d(-50%, -24%, 0) rotate(188deg) scale(1);
+}
+
+/* 3. Center-Left & Left-Low (Left Edge Peeking Inward!) */
+.card-peek-snowman.pos-left {
+  left: -8px;
+  top: 48%;
+  transform: translate3d(-105%, -50%, 0) rotate(72deg) scale(0.92);
+}
+.card-peek-snowman.pos-left.peeking {
+  opacity: 1;
+  transform: translate3d(-24%, -50%, 0) rotate(72deg) scale(1);
+}
+.card-peek-snowman.pos-left-low {
+  left: -8px;
+  top: 72%;
+  transform: translate3d(-105%, -50%, 0) rotate(68deg) scale(0.92);
+}
+.card-peek-snowman.pos-left-low.peeking {
+  opacity: 1;
+  transform: translate3d(-24%, -50%, 0) rotate(68deg) scale(1);
+}
+
+/* 4. Center-Right & Right-High (Right Edge Peeking Inward!) */
+.card-peek-snowman.pos-right {
+  right: -8px;
+  top: 48%;
+  transform: translate3d(105%, -50%, 0) rotate(-72deg) scale(0.92);
+}
+.card-peek-snowman.pos-right.peeking {
+  opacity: 1;
+  transform: translate3d(24%, -50%, 0) rotate(-72deg) scale(1);
+}
+.card-peek-snowman.pos-right-high {
+  right: -8px;
+  top: 34%;
+  transform: translate3d(105%, -50%, 0) rotate(-68deg) scale(0.92);
+}
+.card-peek-snowman.pos-right-high.peeking {
+  opacity: 1;
+  transform: translate3d(24%, -50%, 0) rotate(-68deg) scale(1);
+}
+
+@media (max-width: 680px) {
+  .card-peek-snowman {
+    width: 64px;
+    height: 70px;
+  }
+}
+
 /* Interactive "Our Memories" Mini Liquid Glass Filmstrip inside Message Card */
 .memory-strip-wrap {
   margin-top: 20px;

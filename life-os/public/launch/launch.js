@@ -3022,10 +3022,98 @@
   }
 
   /* ========================================================================
+     8B. PLAYFUL INSIDE-MESSAGE-CARD PEEKING SNOWMEN (MOBILE + DESKTOP!)
+     2s Bottom -> 2s Top -> 2s Center-Left -> 2s Center-Right -> 2s Both Sides!
+     ======================================================================== */
+  const cardSnowmanA = document.getElementById('card-snowman-a');
+  const cardSnowmanB = document.getElementById('card-snowman-b');
+  const CARD_SNOWMAN_POS_CLASSES = [
+    'pos-bottom',
+    'pos-bottom-left',
+    'pos-bottom-right',
+    'pos-top',
+    'pos-top-right',
+    'pos-left',
+    'pos-left-low',
+    'pos-right',
+    'pos-right-high',
+    'peeking'
+  ];
+
+  // Choreographed 2-second peeks rotating across Downward -> Upward -> Center -> Both Sides!
+  const CARD_SNOWMAN_SCRIPT = [
+    { a: 'pos-bottom', b: null },
+    { a: null, b: 'pos-top' },
+    { a: 'pos-left', b: null },
+    { a: null, b: 'pos-right' },
+    { a: 'pos-left', b: 'pos-right' },
+    { a: 'pos-bottom-right', b: null },
+    { a: null, b: 'pos-top-right' },
+    { a: 'pos-left-low', b: 'pos-right-high' },
+    { a: 'pos-bottom-left', b: 'pos-top' }
+  ];
+
+  let cardSnowmanTimer = 0;
+  let cardSnowmanHideTimer = 0;
+  let cardSnowmanStep = 0;
+
+  function clearCardSnowman(el) {
+    if (!el) return;
+    el.classList.remove(...CARD_SNOWMAN_POS_CLASSES);
+  }
+
+  function runNextCardSnowmanPeek() {
+    if (!cardSnowmanA && !cardSnowmanB) return;
+    if (!isOpened || document.hidden || musicPausedForVideo) {
+      clearCardSnowman(cardSnowmanA);
+      clearCardSnowman(cardSnowmanB);
+      cardSnowmanTimer = setTimeout(runNextCardSnowmanPeek, 1000);
+      return;
+    }
+
+    const cue = CARD_SNOWMAN_SCRIPT[cardSnowmanStep % CARD_SNOWMAN_SCRIPT.length];
+    cardSnowmanStep += 1;
+
+    // Position off-edge first, then pop in smoothly on next animation frame!
+    clearCardSnowman(cardSnowmanA);
+    clearCardSnowman(cardSnowmanB);
+    if (cue.a && cardSnowmanA) cardSnowmanA.classList.add(cue.a);
+    if (cue.b && cardSnowmanB) cardSnowmanB.classList.add(cue.b);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!isOpened) return;
+        if (cue.a && cardSnowmanA) cardSnowmanA.classList.add('peeking');
+        if (cue.b && cardSnowmanB) cardSnowmanB.classList.add('peeking');
+      });
+    });
+
+    // Stay peeking for ~2 seconds, tuck back cleanly for 320ms, then jump to the next edge!
+    clearTimeout(cardSnowmanHideTimer);
+    cardSnowmanHideTimer = setTimeout(() => {
+      cardSnowmanA?.classList.remove('peeking');
+      cardSnowmanB?.classList.remove('peeking');
+    }, 2000);
+
+    clearTimeout(cardSnowmanTimer);
+    cardSnowmanTimer = setTimeout(runNextCardSnowmanPeek, 2350);
+  }
+
+  function startCardSnowmanShow() {
+    clearTimeout(cardSnowmanTimer);
+    clearTimeout(cardSnowmanHideTimer);
+    cardSnowmanStep = 0;
+    clearCardSnowman(cardSnowmanA);
+    clearCardSnowman(cardSnowmanB);
+    cardSnowmanTimer = setTimeout(runNextCardSnowmanPeek, 900);
+  }
+
+  /* ========================================================================
      INIT
      ======================================================================== */
   initWinterFlakes();
   startBgSlideshow();
+  startCardSnowmanShow();
   initScrollRevealAndTilt();
   resizeCanvases();
   updateHandlePosition();
