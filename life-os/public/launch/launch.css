@@ -47,7 +47,7 @@ body.locked {
 }
 
 /* ==========================================================================
-   LAYER 0: FULL-BLURRED RED SATIN RIBBON UNTYING CURTAIN (TWO-THUMB PULL!)
+   LAYER 0: REAL SOLID RED SILICONE RIBBON UNTYING CURTAIN + SKY FIRECRACKERS
    ========================================================================== */
 .ribbon-overlay {
   position: fixed;
@@ -64,15 +64,28 @@ body.locked {
   pointer-events: none;
 }
 
-/* Heavy frosted blur hiding the zipper screen completely until ribbon opens & falls */
+.ribbon-overlay.untying {
+  pointer-events: none;
+}
+
+/* Dedicated 60fps Aerial Firecrackers & Twinkling Sky Sparkles Canvas */
+.ribbon-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 98;
+  pointer-events: none;
+}
+
+/* Clean Soft Blur Veil (Zero White Glass Glaze!) */
 .ribbon-blur-veil {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.24) 0%, rgba(248, 250, 252, 0.34) 60%, rgba(15, 23, 42, 0.16) 100%);
-  backdrop-filter: blur(30px) saturate(135%) brightness(0.96);
-  -webkit-backdrop-filter: blur(30px) saturate(135%) brightness(0.96);
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(12, 14, 22, 0.24);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
   will-change: opacity;
 }
 
@@ -80,61 +93,87 @@ body.locked {
   opacity: 0;
 }
 
-/* Full-Screen Woven Crimson Satin Cross Bands */
+/* Real Solid Soft-Touch Red Silicone Ribbon Threads (Split at Center Knot So Both Open Cleanly!) */
 .ribbon-band {
   position: absolute;
   pointer-events: none;
   will-change: transform, opacity;
-  box-shadow: 0 8px 28px rgba(45, 2, 8, 0.38);
+  box-shadow: 0 8px 24px rgba(38, 1, 6, 0.44);
 }
 
-.ribbon-band-v {
-  top: -4%;
-  bottom: -4%;
+.ribbon-band-vt,
+.ribbon-band-vb {
   left: 50%;
-  width: clamp(46px, 9.6vw, 66px);
+  width: clamp(44px, 9.2vw, 62px);
   transform: translate3d(-50%, 0, 0);
   background: linear-gradient(
     90deg,
-    #6b0412 0%,
-    #a80b1f 10%,
-    #dc1430 30%,
-    #ef3349 48%,
-    #c80e24 72%,
-    #910819 90%,
-    #5c030f 100%
+    #6e0411 0%,
+    #a80b1d 14%,
+    #d4132a 36%,
+    #e6273e 50%,
+    #c40e24 68%,
+    #8f0718 88%,
+    #5d030e 100%
   );
-  border-left: 1px solid rgba(255, 195, 204, 0.36);
-  border-right: 1px solid rgba(255, 195, 204, 0.36);
+  box-shadow:
+    inset 3px 0 5px rgba(58, 2, 9, 0.42),
+    inset -3px 0 5px rgba(58, 2, 9, 0.42),
+    0 8px 24px rgba(38, 1, 6, 0.42);
 }
 
-.ribbon-band-h {
-  left: -4%;
-  right: -4%;
+.ribbon-band-vt {
+  top: -4%;
+  height: 52.5%;
+  transform-origin: 50% 0%;
+}
+
+.ribbon-band-vb {
   top: 48%;
-  height: clamp(46px, 9.6vw, 66px);
+  bottom: -4%;
+  transform-origin: 50% 100%;
+}
+
+.ribbon-band-hl,
+.ribbon-band-hr {
+  top: 48%;
+  height: clamp(44px, 9.2vw, 62px);
   transform: translate3d(0, -50%, 0);
   background: linear-gradient(
     180deg,
-    #6b0412 0%,
-    #a80b1f 12%,
-    #dc1430 32%,
-    #ef3349 48%,
-    #c80e24 74%,
-    #910819 90%,
-    #5c030f 100%
+    #6e0411 0%,
+    #a80b1d 14%,
+    #d4132a 36%,
+    #e6273e 50%,
+    #c40e24 68%,
+    #8f0718 88%,
+    #5d030e 100%
   );
-  border-top: 1px solid rgba(255, 195, 204, 0.36);
-  border-bottom: 1px solid rgba(255, 195, 204, 0.36);
+  box-shadow:
+    inset 0 3px 5px rgba(58, 2, 9, 0.40),
+    inset 0 -3px 5px rgba(58, 2, 9, 0.40),
+    0 10px 26px rgba(38, 1, 6, 0.44);
 }
 
-/* Sculpted Center Satin Bow Stage */
+.ribbon-band-hl {
+  left: -4%;
+  width: 54.5%;
+  transform-origin: 0% 50%;
+}
+
+.ribbon-band-hr {
+  right: -4%;
+  width: 54.5%;
+  transform-origin: 100% 50%;
+}
+
+/* Sculpted Center Silicone Bow Stage */
 .ribbon-bow-stage {
   position: absolute;
   left: 50%;
   top: 48%;
-  width: clamp(270px, 76vw, 370px);
-  height: clamp(270px, 76vw, 370px);
+  width: clamp(276px, 78vw, 376px);
+  height: clamp(276px, 78vw, 376px);
   transform: translate3d(-50%, -44%, 0);
   will-change: transform, opacity;
   z-index: 3;
@@ -192,88 +231,126 @@ body.locked {
   right: 4%;
 }
 
+/* Solid Tactile Thumb Pull Cue (No White Glass Halo) */
 .thumb-cue-ring {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(254, 226, 226, 0.72) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.96);
-  box-shadow:
-    0 6px 22px rgba(153, 27, 27, 0.45),
-    0 0 0 6px rgba(255, 255, 255, 0.24);
-  color: #b91c1c;
+  background: #b91c1c;
+  border: 2px solid #fef08a;
+  box-shadow: 0 8px 20px rgba(40, 2, 8, 0.55);
+  color: #fef9c3;
   font-size: 20px;
   font-weight: 900;
   pointer-events: none;
-  animation: thumbCuePulse 1.85s ease-in-out infinite;
+  animation: thumbCuePulse 1.8s ease-in-out infinite;
   transition: transform 0.16s ease, opacity 0.22s ease, background 0.16s ease;
 }
 
 .ribbon-thumb-grab.active .thumb-cue-ring {
   animation: none;
   transform: scale(1.14);
-  background: #ffffff;
-  box-shadow:
-    0 10px 28px rgba(185, 28, 28, 0.58),
-    0 0 0 10px rgba(254, 202, 202, 0.42);
+  background: #dc2626;
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 .ribbon-overlay.untying .thumb-cue-ring {
   opacity: 0;
-  transform: scale(0.5);
+  transform: scale(0.4);
 }
 
 @keyframes thumbCuePulse {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    box-shadow: 0 6px 20px rgba(153, 27, 27, 0.42), 0 0 0 4px rgba(255, 255, 255, 0.22);
-  }
-  50% {
-    transform: translate3d(0, 9px, 0) scale(1.06);
-    box-shadow: 0 12px 26px rgba(153, 27, 27, 0.52), 0 0 0 10px rgba(255, 255, 255, 0.36);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, 9px, 0) scale(1.06); }
 }
 
-/* Grand Untie & Fall Downward Animation (Locked 60fps Pure GPU Transforms!) */
+/* REAL PHYSICAL BOW UNTYING:
+   1. Both bow loops pull INWARD through the knot (shrinking to 0 like a real untied bow!)
+   2. Both swallowtail threads lengthen downward & sweep outward while falling
+   3. Left & Right horizontal threads unhook cleanly at center & swing downward-outward!
+   4. Top & Bottom vertical threads release & drop cleanly downward! */
 .ribbon-overlay.untying .bow-loop-left {
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease 0.22s;
-  transform: rotate(-42deg) scale(0.28, 0.72) translate3d(-44px, 18px, 0) !important;
-  opacity: 0;
+  animation: realLoopPullThroughL 0.42s cubic-bezier(0.4, 0, 0.85, 0.4) forwards;
 }
 .ribbon-overlay.untying .bow-loop-right {
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease 0.22s;
-  transform: rotate(42deg) scale(0.28, 0.72) translate3d(44px, 18px, 0) !important;
-  opacity: 0;
+  animation: realLoopPullThroughR 0.42s cubic-bezier(0.4, 0, 0.85, 0.4) forwards;
 }
 .ribbon-overlay.untying .bow-knot {
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease 0.16s;
-  transform: scale(0.55) translate3d(0, 26px, 0) !important;
-  opacity: 0;
+  animation: realKnotRelease 0.52s ease-out 0.14s forwards;
 }
 .ribbon-overlay.untying .ribbon-tail-left {
-  transition: transform 0.98s cubic-bezier(0.45, 0.04, 0.85, 0.42), opacity 0.55s ease 0.42s;
-  transform: translate3d(-54px, 108vh, 0) rotate(-26deg) scaleY(1.22) !important;
-  opacity: 0;
+  animation: realTailSweepDropL 1.15s cubic-bezier(0.28, 0.04, 0.72, 0.42) forwards;
 }
 .ribbon-overlay.untying .ribbon-tail-right {
-  transition: transform 0.98s cubic-bezier(0.45, 0.04, 0.85, 0.42), opacity 0.55s ease 0.42s;
-  transform: translate3d(54px, 108vh, 0) rotate(26deg) scaleY(1.22) !important;
-  opacity: 0;
+  animation: realTailSweepDropR 1.15s cubic-bezier(0.28, 0.04, 0.72, 0.42) forwards;
 }
-.ribbon-overlay.untying .ribbon-band-h {
-  transition: transform 1.05s cubic-bezier(0.42, 0.02, 0.85, 0.44) 0.08s, opacity 0.58s ease 0.52s;
-  transform: translate3d(0, 75vh, 0) rotate(5deg) scaleY(0.84) !important;
-  opacity: 0;
+.ribbon-overlay.untying .ribbon-band-hl {
+  animation: threadOpenLeft 1.25s cubic-bezier(0.32, 0.02, 0.78, 0.36) 0.16s forwards;
 }
-.ribbon-overlay.untying .ribbon-band-v {
-  transition: transform 1.12s cubic-bezier(0.42, 0.02, 0.85, 0.44) 0.12s, opacity 0.58s ease 0.56s;
-  transform: translate3d(-50%, 118vh, 0) rotate(-2.5deg) !important;
-  opacity: 0;
+.ribbon-overlay.untying .ribbon-band-hr {
+  animation: threadOpenRight 1.25s cubic-bezier(0.32, 0.02, 0.78, 0.36) 0.16s forwards;
+}
+.ribbon-overlay.untying .ribbon-band-vt {
+  animation: threadDropTop 1.2s cubic-bezier(0.35, 0.02, 0.82, 0.38) 0.2s forwards;
+}
+.ribbon-overlay.untying .ribbon-band-vb {
+  animation: threadDropBottom 1.15s cubic-bezier(0.35, 0.02, 0.82, 0.38) 0.16s forwards;
 }
 
-/* Subtle Bottom Instruction Pill */
+@keyframes realLoopPullThroughL {
+  0%   { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+  65%  { transform: scale(0.28, 0.52) rotate(16deg) translate3d(26px, 12px, 0); opacity: 1; }
+  100% { transform: scale(0.02, 0.18) rotate(24deg) translate3d(42px, 24px, 0); opacity: 0; }
+}
+@keyframes realLoopPullThroughR {
+  0%   { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+  65%  { transform: scale(0.28, 0.52) rotate(-16deg) translate3d(-26px, 12px, 0); opacity: 1; }
+  100% { transform: scale(0.02, 0.18) rotate(-24deg) translate3d(-42px, 24px, 0); opacity: 0; }
+}
+@keyframes realKnotRelease {
+  0%   { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+  45%  { transform: scale(0.76, 0.86) translate3d(0, 18px, 0); opacity: 0.92; }
+  100% { transform: scale(0.45) translate3d(0, 90px, 0); opacity: 0; }
+}
+@keyframes realTailSweepDropL {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); opacity: 1; }
+  30%  { transform: translate3d(-28px, 78px, 0) rotate(-12deg) scaleY(1.36); opacity: 1; }
+  75%  { transform: translate3d(-72px, 52vh, 0) rotate(-26deg) scaleY(1.25); opacity: 1; }
+  100% { transform: translate3d(-96px, 95vh, 0) rotate(-36deg) scaleY(1.1); opacity: 0; }
+}
+@keyframes realTailSweepDropR {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scaleY(1); opacity: 1; }
+  30%  { transform: translate3d(28px, 78px, 0) rotate(12deg) scaleY(1.36); opacity: 1; }
+  75%  { transform: translate3d(72px, 52vh, 0) rotate(26deg) scaleY(1.25); opacity: 1; }
+  100% { transform: translate3d(96px, 95vh, 0) rotate(36deg) scaleY(1.1); opacity: 0; }
+}
+@keyframes threadOpenLeft {
+  0%   { transform: translate3d(0, -50%, 0) rotate(0deg); opacity: 1; }
+  25%  { transform: translate3d(-6vw, calc(-50% + 6vh), 0) rotate(14deg); opacity: 1; }
+  78%  { transform: translate3d(-28vw, calc(-50% + 52vh), 0) rotate(38deg); opacity: 0.96; }
+  100% { transform: translate3d(-44vw, calc(-50% + 78vh), 0) rotate(52deg); opacity: 0; }
+}
+@keyframes threadOpenRight {
+  0%   { transform: translate3d(0, -50%, 0) rotate(0deg); opacity: 1; }
+  25%  { transform: translate3d(6vw, calc(-50% + 6vh), 0) rotate(-14deg); opacity: 1; }
+  78%  { transform: translate3d(28vw, calc(-50% + 52vh), 0) rotate(-38deg); opacity: 0.96; }
+  100% { transform: translate3d(44vw, calc(-50% + 78vh), 0) rotate(-52deg); opacity: 0; }
+}
+@keyframes threadDropTop {
+  0%   { transform: translate3d(-50%, 0, 0); opacity: 1; }
+  30%  { transform: translate3d(-50%, -18vh, 0); opacity: 1; }
+  100% { transform: translate3d(-50%, -64vh, 0); opacity: 0; }
+}
+@keyframes threadDropBottom {
+  0%   { transform: translate3d(-50%, 0, 0); opacity: 1; }
+  30%  { transform: translate3d(-50%, 16vh, 0); opacity: 1; }
+  100% { transform: translate3d(-50%, 72vh, 0); opacity: 0; }
+}
+
+/* Clean Solid Crimson Bottom Instruction Pill (No Glass Effect!) */
 .ribbon-hint-wrap {
   position: absolute;
   left: 50%;
@@ -283,7 +360,7 @@ body.locked {
   width: min(92vw, 440px);
   display: flex;
   justify-content: center;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .ribbon-overlay.untying .ribbon-hint-wrap {
@@ -299,25 +376,21 @@ body.locked {
   gap: 8px;
   padding: 11px 20px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  background: linear-gradient(135deg, rgba(153, 27, 27, 0.84), rgba(185, 28, 28, 0.76));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid #fca5a5;
+  background: #b91c1c;
   color: #ffffff;
   font-family: var(--font-display);
   font-size: clamp(13px, 3.4vw, 15px);
   font-weight: 700;
   letter-spacing: 0.01em;
   text-align: center;
-  box-shadow:
-    0 12px 30px rgba(69, 10, 10, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  box-shadow: 0 12px 26px rgba(40, 2, 8, 0.50);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, background 0.16s ease;
 }
 .ribbon-hint-pill:hover {
   transform: translateY(-2px);
-  box-shadow: 0 16px 34px rgba(69, 10, 10, 0.52);
+  background: #dc2626;
 }
 
 /* ==========================================================================

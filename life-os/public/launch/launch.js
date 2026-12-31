@@ -20,12 +20,16 @@
   const bowLoopLeft = document.getElementById('bow-loop-left');
   const bowLoopRight = document.getElementById('bow-loop-right');
   const bowKnot = document.getElementById('bow-knot');
-  const ribbonBandH = document.getElementById('ribbon-band-h');
-  const ribbonBandV = document.getElementById('ribbon-band-v');
+  const ribbonBandVt = document.getElementById('ribbon-band-vt');
+  const ribbonBandVb = document.getElementById('ribbon-band-vb');
+  const ribbonBandHl = document.getElementById('ribbon-band-hl');
+  const ribbonBandHr = document.getElementById('ribbon-band-hr');
   const thumbGrabLeft = document.getElementById('thumb-grab-left');
   const thumbGrabRight = document.getElementById('thumb-grab-right');
   const ribbonHintPill = document.getElementById('ribbon-hint-pill');
   const ribbonHintText = document.getElementById('ribbon-hint-text');
+  const ribbonFxCanvas = document.getElementById('ribbon-fx-canvas');
+  const rfxCtx = ribbonFxCanvas ? ribbonFxCanvas.getContext('2d') : null;
 
   let isRibbonUnwrapped = !ribbonOverlay;
   let isRibbonUntying = false;
@@ -320,7 +324,7 @@
     // Cap DPR at 1.5 across mobile & high-DPI desktop (cuts GPU pixel fill-rate by up to 75% while staying razor sharp!)
     dpr = Math.min(1.5, window.devicePixelRatio || 1);
 
-    [zipCanvas, celebCanvas, winterCanvas].forEach((c) => {
+    [zipCanvas, celebCanvas, winterCanvas, ribbonFxCanvas].forEach((c) => {
       if (!c) return;
       c.width = Math.round(vw * dpr);
       c.height = Math.round(vh * dpr);
@@ -1027,30 +1031,383 @@
     const trans = springBack ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
     const avgP = (leftP + rightP) * 0.5;
 
-    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
+    const ribbonEls = [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandVt, ribbonBandVb, ribbonBandHl, ribbonBandHr];
+    ribbonEls.forEach((el) => {
       if (el) el.style.transition = trans;
     });
 
+    // Real physical bow untying preview: as you pull downward, loops pull INWARD into the knot while tails lengthen!
     if (ribbonTailLeft) {
-      ribbonTailLeft.style.transform = `translate3d(${(-leftP * 14).toFixed(1)}px, ${(leftP * 62).toFixed(1)}px, 0) rotate(${(-leftP * 9).toFixed(1)}deg) scaleY(${(1 + leftP * 0.28).toFixed(3)})`;
+      ribbonTailLeft.style.transform = `translate3d(${(-leftP * 14).toFixed(1)}px, ${(leftP * 68).toFixed(1)}px, 0) rotate(${(-leftP * 8).toFixed(1)}deg) scaleY(${(1 + leftP * 0.34).toFixed(3)})`;
     }
     if (ribbonTailRight) {
-      ribbonTailRight.style.transform = `translate3d(${(rightP * 14).toFixed(1)}px, ${(rightP * 62).toFixed(1)}px, 0) rotate(${(rightP * 9).toFixed(1)}deg) scaleY(${(1 + rightP * 0.28).toFixed(3)})`;
+      ribbonTailRight.style.transform = `translate3d(${(rightP * 14).toFixed(1)}px, ${(rightP * 68).toFixed(1)}px, 0) rotate(${(rightP * 8).toFixed(1)}deg) scaleY(${(1 + rightP * 0.34).toFixed(3)})`;
     }
     if (bowLoopLeft) {
-      bowLoopLeft.style.transform = `rotate(${(-avgP * 16 - leftP * 12).toFixed(1)}deg) scale(${(1 - leftP * 0.26 - avgP * 0.14).toFixed(3)}, ${(1 - avgP * 0.10).toFixed(3)})`;
+      bowLoopLeft.style.transform = `translate3d(${(leftP * 20).toFixed(1)}px, ${(leftP * 8).toFixed(1)}px, 0) rotate(${(leftP * 12).toFixed(1)}deg) scale(${(1 - leftP * 0.48).toFixed(3)}, ${(1 - leftP * 0.24).toFixed(3)})`;
     }
     if (bowLoopRight) {
-      bowLoopRight.style.transform = `rotate(${(avgP * 16 + rightP * 12).toFixed(1)}deg) scale(${(1 - rightP * 0.26 - avgP * 0.14).toFixed(3)}, ${(1 - avgP * 0.10).toFixed(3)})`;
+      bowLoopRight.style.transform = `translate3d(${(-rightP * 20).toFixed(1)}px, ${(rightP * 8).toFixed(1)}px, 0) rotate(${(-rightP * 12).toFixed(1)}deg) scale(${(1 - rightP * 0.48).toFixed(3)}, ${(1 - rightP * 0.24).toFixed(3)})`;
     }
     if (bowKnot) {
       bowKnot.style.transform = `translate3d(0, ${(avgP * 8).toFixed(1)}px, 0) scale(${(1 - avgP * 0.14).toFixed(3)})`;
     }
-    if (ribbonBandH) {
-      ribbonBandH.style.transform = `translate3d(0, calc(-50% + ${(avgP * 14).toFixed(1)}px), 0)`;
+    if (ribbonBandHl) {
+      ribbonBandHl.style.transform = `translate3d(0, calc(-50% + ${(leftP * 10).toFixed(1)}px), 0) rotate(${(leftP * 3.5).toFixed(1)}deg)`;
     }
-    if (ribbonBandV) {
-      ribbonBandV.style.transform = `translate3d(-50%, ${(avgP * 12).toFixed(1)}px, 0)`;
+    if (ribbonBandHr) {
+      ribbonBandHr.style.transform = `translate3d(0, calc(-50% + ${(rightP * 10).toFixed(1)}px), 0) rotate(${(-rightP * 3.5).toFixed(1)}deg)`;
+    }
+    if (ribbonBandVb) {
+      ribbonBandVb.style.transform = `translate3d(-50%, ${(avgP * 10).toFixed(1)}px, 0)`;
+    }
+  }
+
+  /* ========================================================================
+     2C. TWIN AERIAL SKY FIRECRACKERS + FULL-SCREEN BRIGHT FLASH + SHINY SPARKLES
+     (Launches from bottom when the 2 ribbon threads open -> blasts in sky -> brightens screen!)
+     ======================================================================== */
+  const skyRockets = [];
+  const skyTrails = [];
+  const skySparkles = [];
+  let skyFlashAlpha = 0;
+  let skyFlashCenters = [];
+  let skyFxRafRunning = false;
+
+  function playRocketLaunchWhistle(delaySec = 0) {
+    try {
+      const ac = ensureAudio();
+      const t0 = ac.currentTime + delaySec;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, t0);
+      osc.frequency.exponentialRampToValueAtTime(2100, t0 + 0.56);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.032, t0 + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.58);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.6);
+    } catch {}
+  }
+
+  function playSkyCrackerBoom() {
+    try {
+      const ac = ensureAudio();
+      const now = ac.currentTime;
+      // Deep aerial shell thump
+      const osc = ac.createOscillator();
+      const og = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+      og.gain.setValueAtTime(0.24, now);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+      osc.connect(og);
+      og.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+
+      // Crisp aerial crackle burst
+      const len = Math.floor(ac.sampleRate * 0.48);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 1.8);
+        const crackle = Math.random() < 0.14 ? 1.8 : 0.65;
+        data[i] = (Math.random() * 2 - 1) * env * crackle;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1850, now);
+      bp.Q.value = 0.7;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.16, now);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+      src.connect(bp);
+      bp.connect(ng);
+      ng.connect(ac.destination);
+      src.start(now);
+    } catch {}
+  }
+
+  function draw4PointStar(ctx, x, y, r, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y);
+    ctx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r);
+    ctx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y);
+    ctx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function detonateSkyCracker(x, y, palette) {
+    playSkyCrackerBoom();
+    if (navigator.vibrate) {
+      try { navigator.vibrate([18, 25, 14]); } catch {}
+    }
+
+    // Whole screen gets warmly brighter & illuminated!
+    skyFlashAlpha = Math.min(0.62, skyFlashAlpha + 0.42);
+    skyFlashCenters.push({ x, y, life: 1.0 });
+
+    const streakCount = vw <= 680 ? 64 : 92;
+    for (let i = 0; i < streakCount; i++) {
+      const ang = (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.14;
+      const layer = i % 3;
+      const spd = (layer === 0 ? 3.2 : layer === 1 ? 5.6 : 7.8) * (0.72 + Math.random() * 0.45);
+      const col = palette[i % palette.length];
+      skyTrails.push({
+        x,
+        y,
+        px: x,
+        py: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.5,
+        color: col,
+        r: layer === 2 ? 2.4 : 1.8,
+        life: 1.0,
+        decay: 0.011 + Math.random() * 0.009,
+        glitter: Math.random() < 0.55
+      });
+    }
+
+    // Rain of shiny, twinkling sky sparkles across the illuminated screen!
+    const glitterCount = vw <= 680 ? 52 : 76;
+    for (let i = 0; i < glitterCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = Math.random() * Math.min(vw, vh) * 0.34;
+      const col = palette[i % palette.length];
+      skySparkles.push({
+        x: x + Math.cos(ang) * dist,
+        y: y + Math.sin(ang) * dist,
+        vx: Math.cos(ang) * (0.3 + Math.random() * 1.4),
+        vy: 0.35 + Math.random() * 1.15,
+        r: 2.2 + Math.random() * 4.4,
+        color: i % 3 === 0 ? '#ffffff' : col,
+        life: 1.0,
+        decay: 0.0055 + Math.random() * 0.0045,
+        twinkleFreq: 0.014 + Math.random() * 0.022,
+        phase: Math.random() * Math.PI * 2,
+        isStar: Math.random() < 0.58
+      });
+    }
+  }
+
+  function renderRibbonSkyFx(nowMs) {
+    if (!rfxCtx) {
+      skyFxRafRunning = false;
+      return;
+    }
+
+    rfxCtx.save();
+    rfxCtx.scale(dpr, dpr);
+    rfxCtx.clearRect(0, 0, vw, vh);
+
+    // 1. Whole-Screen Warm Luminous Brightness Flash when rockets blast!
+    if (skyFlashAlpha > 0.005) {
+      rfxCtx.save();
+      rfxCtx.globalCompositeOperation = 'screen';
+      rfxCtx.fillStyle = `rgba(255, 250, 232, ${(skyFlashAlpha * 0.56).toFixed(3)})`;
+      rfxCtx.fillRect(0, 0, vw, vh);
+      for (let i = skyFlashCenters.length - 1; i >= 0; i--) {
+        const fc = skyFlashCenters[i];
+        const rad = Math.max(vw, vh) * (0.48 + (1 - fc.life) * 0.28);
+        const g = rfxCtx.createRadialGradient(fc.x, fc.y, 4, fc.x, fc.y, rad);
+        g.addColorStop(0, `rgba(255, 255, 245, ${(fc.life * 0.72).toFixed(3)})`);
+        g.addColorStop(0.32, `rgba(254, 240, 138, ${(fc.life * 0.34).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        rfxCtx.fillStyle = g;
+        rfxCtx.fillRect(0, 0, vw, vh);
+        fc.life -= 0.026;
+        if (fc.life <= 0) skyFlashCenters.splice(i, 1);
+      }
+      rfxCtx.restore();
+      skyFlashAlpha *= 0.945;
+      if (skyFlashAlpha < 0.005) skyFlashAlpha = 0;
+    }
+
+    rfxCtx.globalCompositeOperation = 'lighter';
+
+    // 2. Two Rising Firecracker Rockets from Bottom -> Sky!
+    for (let i = skyRockets.length - 1; i >= 0; i--) {
+      const rk = skyRockets[i];
+      if (nowMs < rk.startMs) continue;
+      const p = Math.min(1, (nowMs - rk.startMs) / rk.durMs);
+      const ease = 1 - Math.pow(1 - p, 2.2);
+      const prevX = rk.x;
+      const prevY = rk.y;
+      rk.x = rk.startX + (rk.targetX - rk.startX) * ease + Math.sin(p * Math.PI) * rk.arcX;
+      rk.y = rk.startY + (rk.targetY - rk.startY) * ease;
+
+      // Blazing comet streak tail
+      const tailGrad = rfxCtx.createLinearGradient(rk.x, rk.y, prevX, prevY + 34);
+      tailGrad.addColorStop(0, 'rgba(255, 255, 245, 0.98)');
+      tailGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.85)');
+      tailGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      rfxCtx.strokeStyle = tailGrad;
+      rfxCtx.lineWidth = 4.2;
+      rfxCtx.lineCap = 'round';
+      rfxCtx.beginPath();
+      rfxCtx.moveTo(rk.x, rk.y);
+      rfxCtx.lineTo(prevX, prevY + 32);
+      rfxCtx.stroke();
+
+      // Glowing white-gold rocket nose
+      rfxCtx.fillStyle = '#ffffff';
+      rfxCtx.beginPath();
+      rfxCtx.arc(rk.x, rk.y, 4.5, 0, Math.PI * 2);
+      rfxCtx.fill();
+
+      // Shed tiny sizzling sparks behind rising rocket
+      for (let s = 0; s < 2; s++) {
+        skySparkles.push({
+          x: rk.x + (Math.random() - 0.5) * 6,
+          y: rk.y + 8 + Math.random() * 10,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: 1.0 + Math.random() * 1.8,
+          r: 1.4 + Math.random() * 1.8,
+          color: s === 0 ? '#fef08a' : '#fb923c',
+          life: 0.78,
+          decay: 0.032,
+          twinkleFreq: 0.03,
+          phase: Math.random() * Math.PI * 2,
+          isStar: false
+        });
+      }
+
+      if (p >= 1) {
+        detonateSkyCracker(rk.x, rk.y, rk.palette);
+        skyRockets.splice(i, 1);
+      }
+    }
+
+    // 3. Blazing Parabolic Firework Burst Trails
+    for (let i = skyTrails.length - 1; i >= 0; i--) {
+      const t = skyTrails[i];
+      t.px = t.x;
+      t.py = t.y;
+      t.x += t.vx;
+      t.y += t.vy;
+      t.vx *= 0.958;
+      t.vy = t.vy * 0.958 + 0.068;
+      t.life -= t.decay;
+      if (t.life <= 0) {
+        // Spawn a lingering glittering sky sparkle right at the tip as trail fades!
+        if (t.glitter && skySparkles.length < 220) {
+          skySparkles.push({
+            x: t.x,
+            y: t.y,
+            vx: t.vx * 0.25,
+            vy: 0.3 + Math.random() * 0.65,
+            r: 2.6 + Math.random() * 3.4,
+            color: '#ffffff',
+            life: 0.85,
+            decay: 0.011,
+            twinkleFreq: 0.025,
+            phase: Math.random() * Math.PI * 2,
+            isStar: true
+          });
+        }
+        skyTrails.splice(i, 1);
+        continue;
+      }
+      const flicker = t.glitter ? 0.65 + 0.35 * Math.sin(nowMs * 0.04 + i) : 1;
+      rfxCtx.globalAlpha = Math.max(0, t.life * flicker);
+      rfxCtx.strokeStyle = t.color;
+      rfxCtx.lineWidth = Math.max(1, t.r * t.life);
+      rfxCtx.lineCap = 'round';
+      rfxCtx.beginPath();
+      rfxCtx.moveTo(t.px, t.py);
+      rfxCtx.lineTo(t.x, t.y);
+      rfxCtx.stroke();
+
+      rfxCtx.fillStyle = '#ffffff';
+      rfxCtx.beginPath();
+      rfxCtx.arc(t.x, t.y, Math.max(0.8, t.r * 0.65 * t.life), 0, Math.PI * 2);
+      rfxCtx.fill();
+    }
+
+    // 4. Shiny Shiny Twinkling Sky Sparkles & 4-Point Diamond Glints!
+    for (let i = skySparkles.length - 1; i >= 0; i--) {
+      const sp = skySparkles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.985;
+      sp.vy = Math.min(1.65, sp.vy + 0.012);
+      sp.life -= sp.decay;
+      if (sp.life <= 0) {
+        skySparkles.splice(i, 1);
+        continue;
+      }
+      const twinkle = 0.22 + 0.78 * Math.pow(Math.abs(Math.sin(nowMs * sp.twinkleFreq + sp.phase)), 1.6);
+      const alpha = Math.max(0, sp.life * twinkle);
+      if (sp.isStar) {
+        draw4PointStar(rfxCtx, sp.x, sp.y, sp.r * (0.7 + 0.55 * twinkle), sp.color, alpha);
+      } else {
+        rfxCtx.globalAlpha = alpha;
+        rfxCtx.fillStyle = sp.color;
+        rfxCtx.beginPath();
+        rfxCtx.arc(sp.x, sp.y, sp.r * 0.52, 0, Math.PI * 2);
+        rfxCtx.fill();
+      }
+    }
+
+    rfxCtx.restore();
+
+    if (skyRockets.length || skyTrails.length || skySparkles.length || skyFlashAlpha > 0.005) {
+      requestAnimationFrame(renderRibbonSkyFx);
+    } else {
+      skyFxRafRunning = false;
+      rfxCtx.clearRect(0, 0, ribbonFxCanvas.width, ribbonFxCanvas.height);
+    }
+  }
+
+  function launchRibbonSkyFirecrackers() {
+    if (!rfxCtx) return;
+    const now = performance.now();
+    // Rocket 1 (Bottom-Left -> Upper-Left Sky: Golden Champagne & Diamond White!)
+    skyRockets.push({
+      startX: vw * 0.26,
+      startY: vh + 14,
+      x: vw * 0.26,
+      y: vh + 14,
+      targetX: vw * 0.30,
+      targetY: vh * 0.24,
+      arcX: -vw * 0.04,
+      startMs: now + 150,
+      durMs: 620,
+      palette: ['#ffffff', '#fef08a', '#fbbf24', '#fda4af', '#f59e0b']
+    });
+    // Rocket 2 (Bottom-Right -> Upper-Right Sky: Warm Gold, Silver-White & Rose Sparkle!)
+    skyRockets.push({
+      startX: vw * 0.74,
+      startY: vh + 14,
+      x: vw * 0.74,
+      y: vh + 14,
+      targetX: vw * 0.70,
+      targetY: vh * 0.21,
+      arcX: vw * 0.04,
+      startMs: now + 240,
+      durMs: 640,
+      palette: ['#ffffff', '#fef9c3', '#facc15', '#7dd3fc', '#fda4af']
+    });
+
+    playRocketLaunchWhistle(0.14);
+    playRocketLaunchWhistle(0.23);
+
+    if (!skyFxRafRunning) {
+      skyFxRafRunning = true;
+      requestAnimationFrame(renderRibbonSkyFx);
     }
   }
 
@@ -1061,9 +1418,12 @@
     thumbGrabLeft?.classList.remove('active');
     thumbGrabRight?.classList.remove('active');
 
-    // Clear inline transition overrides so CSS grand untie + fall-downward choreography takes over seamlessly
-    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
-      if (el) el.style.transition = '';
+    // Clear inline transforms so real physical bow-untying + thread-opening keyframes take over smoothly!
+    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandVt, ribbonBandVb, ribbonBandHl, ribbonBandHr].forEach((el) => {
+      if (el) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
     });
 
     playRibbonUntieSound();
@@ -1071,11 +1431,13 @@
       try { navigator.vibrate([12, 35, 18]); } catch {}
     }
 
-    // Begin animating the Zipper Screen behind the dissolving blur so it emerges alive & crisp!
+    // Launch TWO real firecrackers from bottom -> blast in sky -> brighten screen + shiny sparkles!
+    launchRibbonSkyFirecrackers();
+
+    // Begin animating the Zipper Screen behind the clearing blur so it emerges alive & glowing!
     drawZipper(performance.now());
     startZipperIdleLoop();
 
-    // Force style frame then add .untying to open the bow & let all red ribbon pieces fall gracefully downward
     requestAnimationFrame(() => {
       ribbonOverlay.classList.add('untying');
     });
@@ -1086,7 +1448,7 @@
       isRibbonUntying = false;
       ribbonOverlay.classList.add('unwrapped');
       ribbonOverlay.classList.remove('untying');
-    }, 1220);
+    }, 1450);
   }
 
   function resetRibbonOverlay() {
@@ -1096,10 +1458,16 @@
     isRibbonUntying = false;
     activeRibbonPointers.clear();
     lastSilkTickStep = 0;
+    skyRockets.length = 0;
+    skyTrails.length = 0;
+    skySparkles.length = 0;
+    skyFlashAlpha = 0;
+    skyFlashCenters = [];
+    if (rfxCtx && ribbonFxCanvas) rfxCtx.clearRect(0, 0, ribbonFxCanvas.width, ribbonFxCanvas.height);
     thumbGrabLeft?.classList.remove('active');
     thumbGrabRight?.classList.remove('active');
     ribbonOverlay.classList.remove('untying', 'unwrapped');
-    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
+    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandVt, ribbonBandVb, ribbonBandHl, ribbonBandHr].forEach((el) => {
       if (el) {
         el.style.transition = '';
         el.style.transform = '';
