@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./photos/zipper-bg.jpg" />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=21" />
+  <link rel="stylesheet" href="./launch.css?v=22" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -191,15 +191,19 @@
         </div>
 
         <div class="message-top-row">
+          <div class="message-top-left">
+            <span class="gold-pill">✨ HAPPY NEW YEAR ✨</span>
+            <button id="replay-msg-btn" class="mini-glass-btn" type="button" title="Replay word-by-word reading">↻ Replay</button>
+          </div>
           <div class="ny-crest">
             <img src="../assets/logo-app.jpg" alt="Gaurav OS Logo" />
           </div>
-          <div class="message-meta">
-            <span class="gold-pill">✨ HAPPY NEW YEAR ✨</span>
-            <h2 id="ny-heading" class="ny-headline" data-seq-heading></h2>
-          </div>
-          <button id="replay-msg-btn" class="mini-glass-btn" type="button" title="Replay word-by-word reading">↻ Replay</button>
         </div>
+
+        <h2 id="ny-heading" class="ny-headline" data-seq-heading>
+          <span id="ny-head-line1" class="ny-head-line1"></span>
+          <span id="ny-head-line2" class="ny-head-line2"></span>
+        </h2>
 
         <div id="ny-letter-body" class="ny-letter-body" aria-live="polite"></div>
 
@@ -414,6 +418,6 @@
     <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="./launch.js?v=21"></script>
+  <script src="./launch.js?v=22"></script>
 </body>
 </html>

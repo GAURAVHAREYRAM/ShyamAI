@@ -806,66 +806,87 @@ body.locked .year-2027 {
 .message-top-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.message-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .ny-crest {
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
   background: #ffffff;
-  padding: 5px;
+  padding: 4px;
   border: 1.5px solid rgba(217, 179, 112, 0.55);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
   flex-shrink: 0;
 }
 .ny-crest img {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
+  border-radius: 9px;
   object-fit: cover;
 }
 
-.message-meta {
-  flex: 1;
-  min-width: 220px;
-}
-
 .gold-pill {
-  display: inline-block;
-  padding: 7px 17px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
   border-radius: 999px;
-  font-size: clamp(14.5px, 3vw, 18.5px);
+  font-size: clamp(11px, 2.6vw, 13px);
   font-weight: 800;
-  letter-spacing: 0.12em;
-  background: rgba(255, 251, 235, 0.92);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  background: rgba(255, 251, 235, 0.94);
   color: #78350f;
   border: 1.2px solid rgba(180, 83, 9, 0.36);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  margin: 0;
 }
 
 .ny-headline {
-  margin: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-family: var(--font-display);
-  font-size: clamp(36px, 7.2vw, 54px);
   font-weight: 800;
   letter-spacing: -0.028em;
-  line-height: 1.16;
-  color: #05070e;
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.88), 0 0 2px rgba(255, 255, 255, 0.95);
-  min-height: 1.3em;
+  line-height: 1.15;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.96);
+  position: relative;
+  z-index: 2;
+}
+
+.ny-head-line1 {
+  display: block;
+  font-size: clamp(34px, 8.2vw, 56px);
+  color: #c81e1e;
+  white-space: nowrap;
+  min-height: 1.15em;
+}
+
+.ny-head-line2 {
+  display: block;
+  font-size: clamp(27px, 6.4vw, 44px);
+  color: #2e1065;
+  min-height: 1.18em;
 }
 
 .ny-letter-body {
   font-family: var(--font-sans);
-  font-size: clamp(26px, 5.2vw, 35px);
+  font-size: clamp(24px, 5.2vw, 34px);
   line-height: 1.62;
   font-weight: 650;
-  color: #060913;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.92);
+  color: #2e1065;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.94);
   min-height: 220px;
   letter-spacing: -0.012em;
 }
@@ -884,44 +905,54 @@ body.locked .year-2027 {
     text-shadow 0.35s ease;
 }
 
-/* Currently being read word: bold deep espresso-amber spotlight zoom with crisp readability halo! */
+/* Currently being read word: rich royal-violet spotlight zoom with crisp halo */
 .seq-word.reading-now {
   opacity: 1;
-  transform: scale(1.16) translateY(-2px);
-  color: #7c2d12;
-  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.96), 0 0 4px rgba(254, 243, 199, 0.95);
+  transform: scale(1.15) translateY(-2px);
+  color: #5b21b6;
+  text-shadow: 0 2px 16px rgba(255, 255, 255, 0.96), 0 0 4px rgba(237, 233, 254, 0.95);
   font-weight: 800;
 }
 
-/* Settled word right after spotlight moves to next word */
+/* Settled word right after spotlight moves to next word — deep dark violet! */
 .seq-word.read-done {
   opacity: 1;
   transform: scale(1) translateY(0);
-  color: #060913;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.92);
+  color: #2e1065;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.94);
 }
 
-.ny-headline .seq-word.read-done {
-  color: #05070e;
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.90), 0 0 2px rgba(255, 255, 255, 0.95);
+/* Line 1 ("Mom & Papa"): Vivid Rich Red */
+.ny-head-line1 .seq-word.read-done {
+  color: #c81e1e;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.94), 0 0 2px rgba(255, 255, 255, 0.98);
+}
+.ny-head-line1 .seq-word.reading-now {
+  color: #e11d48;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.98), 0 0 4px rgba(254, 226, 226, 0.95);
 }
 
-.ny-headline .seq-word.reading-now {
-  color: #9a3412;
-  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.96), 0 0 4px rgba(254, 243, 199, 0.95);
+/* Line 2 ("Happy New Year! ❤️"): Deep Dark Violet */
+.ny-head-line2 .seq-word.read-done {
+  color: #2e1065;
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.92), 0 0 2px rgba(255, 255, 255, 0.96);
+}
+.ny-head-line2 .seq-word.reading-now {
+  color: #6d28d9;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.96), 0 0 4px rgba(237, 233, 254, 0.95);
 }
 
 .ny-signature {
   margin-top: 26px;
   padding-top: 18px;
-  border-top: 1.5px solid rgba(15, 23, 42, 0.20);
+  border-top: 1.5px solid rgba(46, 16, 101, 0.22);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 3px;
   font-size: 17px;
   font-weight: 700;
-  color: #0f172a;
+  color: #3b0764;
   text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92);
   opacity: 0;
   transform: translateY(10px);
@@ -935,7 +966,7 @@ body.locked .year-2027 {
   font-family: var(--font-display);
   font-size: clamp(25px, 4.6vw, 31px);
   font-weight: 800;
-  color: #05070e;
+  color: #2e1065;
   text-shadow: 0 1px 12px rgba(255, 255, 255, 0.95);
 }
 
@@ -1850,25 +1881,32 @@ body.locked .year-2027 {
   /* Effortlessly Readable Mobile Message Block */
   .message-top-row {
     align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .message-top-left {
+    gap: 6px;
   }
   .ny-crest {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-  }
-  .message-meta {
-    min-width: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    padding: 3px;
   }
   .gold-pill {
-    font-size: 13px;
-    padding: 5px 13px;
-    margin-bottom: 6px;
+    font-size: 10.5px;
+    padding: 5px 10px;
+    letter-spacing: 0.08em;
   }
   .ny-headline {
-    font-size: clamp(27px, 7.6vw, 36px);
-    line-height: 1.18;
+    margin-bottom: 14px;
+    gap: 3px;
+  }
+  .ny-head-line1 {
+    font-size: clamp(32px, 9.2vw, 42px);
+  }
+  .ny-head-line2 {
+    font-size: clamp(24px, 6.8vw, 32px);
   }
   .ny-letter-body {
     font-size: clamp(21px, 5.5vw, 25px);

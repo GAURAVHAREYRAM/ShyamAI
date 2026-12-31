@@ -9,7 +9,8 @@
  */
 
 (() => {
-  const HEADING_TEXT = 'Mom & Papa, Happy New Year! ❤️';
+  const HEADING_LINE1 = 'Mom & Papa';
+  const HEADING_LINE2 = 'Happy New Year! ❤️';
   const BODY_TEXT =
     'Everything I’ve achieved has your love, care, and hard work behind it. You both have done so much for me, encouraged me, and stood by me through every step. I may not say it enough, but I’m so lucky to have you as my Mom and Papa. I hope this year brings you both all the joy you’ve given me. I love you both more than words can say. 💛';
 
@@ -42,7 +43,8 @@
   const messageCardEl = document.querySelector('.message-card');
 
   const revealStage = document.getElementById('reveal-stage');
-  const headingEl = document.getElementById('ny-heading');
+  const headingLine1El = document.getElementById('ny-head-line1');
+  const headingLine2El = document.getElementById('ny-head-line2');
   const bodyEl = document.getElementById('ny-letter-body');
   const sigEl = document.getElementById('ny-signature');
 
@@ -1294,14 +1296,16 @@
     clearSeqTimers();
     sigEl.classList.remove('shown');
 
-    const headSpans = buildWordSpans(headingEl, HEADING_TEXT);
+    const head1Spans = buildWordSpans(headingLine1El, HEADING_LINE1);
+    const head2Spans = buildWordSpans(headingLine2El, HEADING_LINE2);
     const bodySpans = buildWordSpans(bodyEl, BODY_TEXT);
-    const allSpans = [...headSpans, ...bodySpans];
+    const headCount = head1Spans.length + head2Spans.length;
+    const allSpans = [...head1Spans, ...head2Spans, ...bodySpans];
 
     let elapsed = 120;
     allSpans.forEach((span, i) => {
       const word = span.textContent;
-      const isHeading = i < headSpans.length;
+      const isHeading = i < headCount;
       const tShow = elapsed;
 
       const id = setTimeout(() => {
