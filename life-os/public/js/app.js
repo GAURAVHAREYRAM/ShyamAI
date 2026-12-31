@@ -137,6 +137,7 @@ function applyTheme(themePref = 'light', { advance = false } = {}) {
           : 'Light Theme — click for Dark';
     btn.title = label;
   }
+  syncScrollColorShift(true);
 }
 
 function setThemeMode(mode) {
@@ -243,11 +244,47 @@ const ctx = {
   openModal: (kind, initial) => openEditorModal(kind, initial, ctx)
 };
 
+let lastScrollTintP = -1;
+
+function syncScrollColorShift(force = false) {
+  const viewContainer = document.getElementById('view-container');
+  const tintMidEl = document.getElementById('scroll-tint-mid');
+  const tintDeepEl = document.getElementById('scroll-tint-deep');
+  if (!viewContainer || !tintMidEl || !tintDeepEl) return;
+
+  const maxScroll = Math.max(1, viewContainer.scrollHeight - viewContainer.clientHeight);
+  const p = Math.max(0, Math.min(1, viewContainer.scrollTop / maxScroll));
+  if (!force && Math.abs(p - lastScrollTintP) < 0.008) return;
+  lastScrollTintP = p;
+
+  const isLuminous = document.documentElement.getAttribute('data-theme') === 'luminous';
+  const maxIntensity = isLuminous ? 0.88 : 1;
+
+  // Smooth bell wave peaking mid-page, gliding seamlessly into deep-scroll hue
+  const mid = Math.sin(p * Math.PI) * maxIntensity;
+  const deepRaw = Math.max(0, (p - 0.34) / 0.66);
+  const deep = (deepRaw * deepRaw * (3 - 2 * deepRaw)) * maxIntensity;
+
+  // Subtle GPU-composited sliding drift across the backdrop as you scroll
+  const midX = (-3.2 * p).toFixed(2);
+  const midY = (4.5 - 9.5 * p).toFixed(2);
+  const deepX = (3.4 - 5.8 * p).toFixed(2);
+  const deepY = (6.0 - 10.5 * p).toFixed(2);
+
+  tintMidEl.style.opacity = mid.toFixed(3);
+  tintMidEl.style.transform = `translate3d(${midX}%, ${midY}%, 0)`;
+  tintDeepEl.style.opacity = deep.toFixed(3);
+  tintDeepEl.style.transform = `translate3d(${deepX}%, ${deepY}%, 0)`;
+}
+
 function navigate(route, opts = {}) {
   currentRoute = route;
   // Close mobile sidebar drawer on navigate
   document.getElementById('app')?.classList.remove('mobile-sidebar-open');
+  const vc = document.getElementById('view-container');
+  if (vc) vc.scrollTop = 0;
   renderAll(opts);
+  syncScrollColorShift(true);
 }
 
 function renderSidebar() {
@@ -518,37 +555,23 @@ function initShell() {
   renderAll();
   syncEngine.init();
 
-  // GPU-composited scroll-triggered background tint (directly updates 2 layer opacities — ZERO full-DOM style recalc!)
+  // GPU-composited sliding scroll-triggered color transition (works smoothly across Light, Dark & Luminous!)
   const viewContainer = document.getElementById('view-container');
-  const tintMidEl = document.getElementById('scroll-tint-mid');
-  const tintDeepEl = document.getElementById('scroll-tint-deep');
-  if (viewContainer && tintMidEl && tintDeepEl) {
+  if (viewContainer) {
     let scrollRaf = 0;
-    let lastMid = -1;
-    let lastDeep = -1;
-    const updateScrollTint = () => {
-      scrollRaf = 0;
-      if (document.documentElement.getAttribute('data-theme') === 'luminous') return;
-      const maxScroll = Math.max(1, viewContainer.scrollHeight - viewContainer.clientHeight);
-      const p = Math.max(0, Math.min(1, viewContainer.scrollTop / maxScroll));
-      const mid = p <= 0.5 ? p * 2 : (1 - p) * 2;
-      const deep = Math.max(0, (p - 0.42) / 0.58);
-      if (Math.abs(mid - lastMid) >= 0.015) {
-        lastMid = mid;
-        tintMidEl.style.opacity = mid.toFixed(3);
-      }
-      if (Math.abs(deep - lastDeep) >= 0.015) {
-        lastDeep = deep;
-        tintDeepEl.style.opacity = deep.toFixed(3);
-      }
-    };
     viewContainer.addEventListener(
       'scroll',
       () => {
-        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollTint);
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            syncScrollColorShift(false);
+          });
+        }
       },
       { passive: true }
     );
+    syncScrollColorShift(true);
   }
 
   // Register PWA service worker for offline gym access & phone install prompt

@@ -894,26 +894,23 @@ svg.volume-chart {
 }
 .callout-icon { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
 
-/* Scroll-Triggered Dynamic Ambient Color Transition Backdrop */
+/* Scroll-Triggered Dynamic Sliding Color Transition Backdrop */
 /* Dedicated GPU-Composited Scroll Tint Layers (Zero Full-DOM Recalc!) */
 .scroll-tint-layer {
   position: fixed;
-  inset: 0;
+  inset: -14%;
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  will-change: opacity;
-  transition: opacity 0.25s linear;
+  transform: translate3d(0, 4%, 0);
+  will-change: opacity, transform;
+  transition: opacity 0.24s linear;
 }
 .app-shell {
   position: relative;
   z-index: 1;
 }
-:root[data-theme="luminous"] .scroll-tint-layer {
-  display: none !important;
-  opacity: 0 !important;
-}
-/* Mid-scroll Aurora Layer (Violet -> Magenta -> Coral) */
+/* Mid-scroll Aurora Layer (Violet -> Magenta -> Warm Coral) */
 .scroll-tint-mid {
   background:
     radial-gradient(at 15% 18%, rgba(236, 72, 153, 0.42) 0px, transparent 52%),
@@ -930,6 +927,21 @@ svg.volume-chart {
     radial-gradient(at 78% 86%, rgba(59, 130, 246, 0.36) 0px, transparent 52%),
     radial-gradient(at 16% 84%, rgba(20, 184, 166, 0.34) 0px, transparent 50%),
     linear-gradient(140deg, #ecfdf5 0%, #ecfeff 50%, #eff6ff 100%);
+}
+/* Luminous Mode: Translucent sliding color washes so the artwork stays visible while gently shifting hue on scroll */
+:root[data-theme="luminous"] .scroll-tint-mid {
+  background:
+    radial-gradient(ellipse 75% 65% at 18% 22%, rgba(236, 72, 153, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 65% at 84% 28%, rgba(139, 92, 246, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 72% 62% at 54% 82%, rgba(251, 146, 60, 0.22) 0%, transparent 62%),
+    linear-gradient(135deg, rgba(244, 114, 182, 0.16) 0%, rgba(167, 139, 250, 0.16) 52%, rgba(253, 186, 116, 0.16) 100%);
+}
+:root[data-theme="luminous"] .scroll-tint-deep {
+  background:
+    radial-gradient(ellipse 75% 65% at 16% 24%, rgba(16, 185, 129, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 65% at 84% 26%, rgba(6, 182, 212, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 72% 62% at 62% 84%, rgba(59, 130, 246, 0.24) 0%, transparent 62%),
+    linear-gradient(135deg, rgba(52, 211, 153, 0.16) 0%, rgba(34, 211, 238, 0.16) 52%, rgba(96, 165, 250, 0.16) 100%);
 }
 :root[data-theme="dark"] .scroll-tint-mid {
   background:
