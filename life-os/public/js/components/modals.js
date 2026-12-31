@@ -840,7 +840,16 @@ function wireCommonCancel(body, dialog) {
  * Settings & Firebase Cloud Sync Modal
  */
 export function openSettingsModal(ctx) {
-  const { store, syncEngine, setThemeMode, getSavedThemePref, advanceLuminousBackdrop, getCurrentLuminousInfo } = ctx;
+  const {
+    store,
+    syncEngine,
+    setThemeMode,
+    getSavedThemePref,
+    advanceLuminousBackdrop,
+    selectLuminousBackdrop,
+    getAllLuminousThemes,
+    getCurrentLuminousInfo
+  } = ctx;
   const dialog = document.getElementById('settings-dialog');
   const body = document.getElementById('settings-dialog-body');
   const profile = store.state.profile;
@@ -893,12 +902,36 @@ export function openSettingsModal(ctx) {
                     <div style="font-size:12px;">
                       <strong>✨ Active Backdrop (${lumInfo.idx + 1}/${lumInfo.total}):</strong>
                       <span class="muted">${escapeHtml(lumInfo.name)}</span>
-                      <div class="muted" style="font-size:11px;">Automatically shifts to the next artwork every time you open or refresh Gaurav OS.</div>
+                      <div class="muted" style="font-size:11px;">Automatically shifts to the next artwork on every refresh — or pick any of all ${lumInfo.total} below.</div>
                     </div>
                     <button type="button" id="next-luminous-btn" class="btn btn-secondary btn-sm">Next Backdrop →</button>
                   </div>
+                  ${
+                    getAllLuminousThemes
+                      ? `
+                        <div class="luminous-gallery-grid" role="list" aria-label="Luminous Backdrops">
+                          ${getAllLuminousThemes()
+                            .map(
+                              (bg, idx) => `
+                                <button
+                                  type="button"
+                                  class="luminous-thumb-btn ${idx === lumInfo.idx ? 'active' : ''}"
+                                  data-pick-luminous="${idx}"
+                                  title="${idx + 1}. ${escapeHtml(bg.name)}"
+                                  aria-label="${escapeHtml(bg.name)}"
+                                >
+                                  <img src="${escapeHtml(bg.file)}" alt="${escapeHtml(bg.name)}" loading="lazy" decoding="async" />
+                                  <span class="lt-name">${escapeHtml(bg.name)}</span>
+                                </button>
+                              `
+                            )
+                            .join('')}
+                        </div>
+                      `
+                      : ''
+                  }
                 `
-                : `<div class="field-hint" style="margin-top:6px;">Choose <strong>Luminous</strong> to automatically cycle through all 14 curated aesthetic backgrounds on every refresh or app open.</div>`
+                : `<div class="field-hint" style="margin-top:6px;">Choose <strong>Luminous</strong> to automatically cycle through all 30 curated aesthetic backgrounds on every refresh or app open.</div>`
             }
           </div>
           <div style="margin-top:12px;display:flex;justify-content:flex-end;">
@@ -1016,6 +1049,17 @@ export function openSettingsModal(ctx) {
         showToast(`✨ Backdrop ${info.idx + 1}/${info.total}: ${info.name}`);
         renderInner();
       }
+    });
+
+    body.querySelectorAll('[data-pick-luminous]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.pickLuminous, 10);
+        if (!Number.isNaN(idx) && selectLuminousBackdrop) {
+          const info = selectLuminousBackdrop(idx);
+          showToast(`✨ Backdrop ${info.idx + 1}/${info.total}: ${info.name}`);
+          renderInner();
+        }
+      });
     });
 
     // Wire preferences

@@ -48,19 +48,35 @@ const THEME_PREF_KEY = 'gaurav_os_theme_pref_v1';
 const LUMINOUS_IDX_KEY = 'gaurav_os_luminous_idx_v1';
 
 const LUMINOUS_THEMES = [
+  { file: './assets/luminous/lum-16.jpg', name: 'Rose Quartz Dawn', tone: 'light' },
   { file: './assets/luminous/lum-01.jpg', name: 'Mint Botanical Mist', tone: 'rich' },
-  { file: './assets/luminous/lum-02.jpg', name: 'Cobalt Silk Marble', tone: 'rich' },
+  { file: './assets/luminous/lum-29.jpg', name: 'Velvet Indigo Flow', tone: 'rich' },
+  { file: './assets/luminous/lum-18.jpg', name: 'Golden Apricot Glow', tone: 'light' },
+  { file: './assets/luminous/lum-24.jpg', name: 'Frosted Eucalyptus', tone: 'light' },
+  { file: './assets/luminous/lum-20.jpg', name: 'Lavender Dusk Grain', tone: 'rich' },
+  { file: './assets/luminous/lum-28.jpg', name: 'Pearl Opal Wave', tone: 'light' },
   { file: './assets/luminous/lum-03.jpg', name: 'Ocean Contour Waves', tone: 'rich' },
-  { file: './assets/luminous/lum-04.jpg', name: 'Lilac Cobalt Haze', tone: 'light' },
+  { file: './assets/luminous/lum-25.jpg', name: 'Fluted Prism Light', tone: 'light' },
+  { file: './assets/luminous/lum-22.jpg', name: 'Sunset Coral Silk', tone: 'rich' },
+  { file: './assets/luminous/lum-17.jpg', name: 'Glacier Iris Mist', tone: 'light' },
+  { file: './assets/luminous/lum-21.jpg', name: 'Matcha Cream Frost', tone: 'light' },
+  { file: './assets/luminous/lum-02.jpg', name: 'Cobalt Silk Marble', tone: 'rich' },
+  { file: './assets/luminous/lum-26.jpg', name: 'Champagne Amber Silk', tone: 'light' },
+  { file: './assets/luminous/lum-23.jpg', name: 'Nordic Fjord Haze', tone: 'rich' },
+  { file: './assets/luminous/lum-30.jpg', name: 'Blush Contour Waves', tone: 'light' },
+  { file: './assets/luminous/lum-19.jpg', name: 'Mint Breeze Aurora', tone: 'light' },
   { file: './assets/luminous/lum-05.jpg', name: 'Periwinkle Grain', tone: 'rich' },
-  { file: './assets/luminous/lum-06.jpg', name: 'Sage Frost Glass', tone: 'rich' },
+  { file: './assets/luminous/lum-31.jpg', name: 'Aqua Prism Ribbon', tone: 'light' },
   { file: './assets/luminous/lum-07.jpg', name: 'Warm Peach Horizon', tone: 'light' },
-  { file: './assets/luminous/lum-08.jpg', name: 'Sunbeam Sky Blend', tone: 'light' },
   { file: './assets/luminous/lum-09.jpg', name: 'Emerald Lagoon Frost', tone: 'rich' },
-  { file: './assets/luminous/lum-10.jpg', name: 'Apricot Kinetic Glass', tone: 'light' },
-  { file: './assets/luminous/lum-11.jpg', name: 'Sapphire Contour Bloom', tone: 'light' },
-  { file: './assets/luminous/lum-12.jpg', name: 'Coral Aqua Watercolor', tone: 'light' },
+  { file: './assets/luminous/lum-04.jpg', name: 'Lilac Cobalt Haze', tone: 'light' },
+  { file: './assets/luminous/lum-27.jpg', name: 'Morning Dew Glass', tone: 'light' },
+  { file: './assets/luminous/lum-06.jpg', name: 'Sage Frost Glass', tone: 'rich' },
   { file: './assets/luminous/lum-13.jpg', name: 'Dream Petal Pastel', tone: 'light' },
+  { file: './assets/luminous/lum-11.jpg', name: 'Sapphire Contour Bloom', tone: 'light' },
+  { file: './assets/luminous/lum-08.jpg', name: 'Sunbeam Sky Blend', tone: 'light' },
+  { file: './assets/luminous/lum-12.jpg', name: 'Coral Aqua Watercolor', tone: 'light' },
+  { file: './assets/luminous/lum-10.jpg', name: 'Apricot Kinetic Glass', tone: 'light' },
   { file: './assets/luminous/lum-15.jpg', name: 'Holographic Prism Silk', tone: 'light' }
 ];
 
@@ -74,6 +90,22 @@ function getSavedThemePref() {
   return store.state.profile.theme || 'light';
 }
 
+function selectLuminousBackdrop(idx) {
+  const n = LUMINOUS_THEMES.length;
+  currentLuminousIdx = ((idx % n) + n) % n;
+  try {
+    localStorage.setItem(LUMINOUS_IDX_KEY, String(currentLuminousIdx));
+  } catch {}
+  const item = LUMINOUS_THEMES[currentLuminousIdx];
+  document.documentElement.style.setProperty('--luminous-bg-url', `url("${item.file}")`);
+  document.documentElement.setAttribute('data-luminous-tone', item.tone || 'rich');
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn && document.documentElement.getAttribute('data-theme') === 'luminous') {
+    btn.title = `Luminous (${currentLuminousIdx + 1}/${n} · ${item.name}) — click to switch`;
+  }
+  return { idx: currentLuminousIdx, total: n, ...item };
+}
+
 function advanceLuminousBackdrop() {
   let prev = -1;
   try {
@@ -81,14 +113,11 @@ function advanceLuminousBackdrop() {
     if (raw !== null && raw !== '') prev = parseInt(raw, 10);
     if (Number.isNaN(prev)) prev = -1;
   } catch {}
-  currentLuminousIdx = (prev + 1) % LUMINOUS_THEMES.length;
-  try {
-    localStorage.setItem(LUMINOUS_IDX_KEY, String(currentLuminousIdx));
-  } catch {}
-  const item = LUMINOUS_THEMES[currentLuminousIdx];
-  document.documentElement.style.setProperty('--luminous-bg-url', `url("${item.file}")`);
-  document.documentElement.setAttribute('data-luminous-tone', item.tone || 'rich');
-  return { idx: currentLuminousIdx, total: LUMINOUS_THEMES.length, ...item };
+  return selectLuminousBackdrop(prev + 1);
+}
+
+function getAllLuminousThemes() {
+  return LUMINOUS_THEMES;
 }
 
 function getCurrentLuminousInfo() {
@@ -239,6 +268,8 @@ const ctx = {
   setThemeMode,
   getSavedThemePref,
   advanceLuminousBackdrop,
+  selectLuminousBackdrop,
+  getAllLuminousThemes,
   getCurrentLuminousInfo,
   startRestTimer,
   openModal: (kind, initial) => openEditorModal(kind, initial, ctx)
