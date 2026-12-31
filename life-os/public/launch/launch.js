@@ -71,6 +71,78 @@
   const launchVideo = document.getElementById('launch-video');
   const videoPlaceholder = document.getElementById('video-placeholder');
   const localVideoPicker = document.getElementById('local-video-picker');
+  const fsToggleBtn = document.getElementById('fullscreen-toggle-btn');
+  const themeColorMeta = document.getElementById('theme-color-meta');
+
+  /* ========================================================================
+     0. AUTOMATIC FULLSCREEN ON FIRST INTERACTION + DYNAMIC BROWSER THEME COLOR
+     ======================================================================== */
+  let hasAttemptedAutoFs = false;
+
+  function canUseFullscreen() {
+    const el = document.documentElement;
+    return Boolean(
+      (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      (el.requestFullscreen || el.webkitRequestFullscreen)
+    );
+  }
+
+  function isInFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenButton() {
+    if (!fsToggleBtn) return;
+    if (!canUseFullscreen()) {
+      fsToggleBtn.hidden = true;
+      return;
+    }
+    fsToggleBtn.hidden = false;
+    fsToggleBtn.textContent = isInFullscreen() ? '↙ Exit Full' : '⛶ Fullscreen';
+  }
+
+  function tryEnterFullscreen(force = false) {
+    if (!canUseFullscreen()) return;
+    if (isInFullscreen()) return;
+    if (!force && hasAttemptedAutoFs) return;
+    hasAttemptedAutoFs = true;
+    const el = document.documentElement;
+    try {
+      const p = el.requestFullscreen
+        ? el.requestFullscreen({ navigationUI: 'hide' })
+        : el.webkitRequestFullscreen();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch {}
+  }
+
+  function toggleFullscreen() {
+    if (!canUseFullscreen()) return;
+    if (isInFullscreen()) {
+      try {
+        const p = document.exitFullscreen
+          ? document.exitFullscreen()
+          : document.webkitExitFullscreen?.();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {}
+    } else {
+      tryEnterFullscreen(true);
+    }
+  }
+
+  function setThemeColor(hex) {
+    if (themeColorMeta) themeColorMeta.setAttribute('content', hex);
+  }
+
+  syncFullscreenButton();
+  fsToggleBtn?.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    syncFullscreenButton();
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    syncFullscreenButton();
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+  });
 
   /* ========================================================================
      1. WEB AUDIO SYNTHESIZER (Zipper Teeth Clicks + Festive Harp Chime + Pop)
@@ -899,6 +971,7 @@
     document.body.classList.remove('locked');
     revealStage.classList.add('visible');
     revealStage.setAttribute('aria-hidden', 'false');
+    setThemeColor('#f3e8ff');
 
     // Launch joyful rising balloons + golden confetti + luxury champagne fireworks + warm piano melody!
     spawnBalloons(26);
@@ -917,6 +990,7 @@
   // Pointer Events (Works smoothly on touch phones + desktop mouse!)
   zipHandle.addEventListener('pointerdown', (e) => {
     if (isOpened || isAutoUnzipping) return;
+    tryEnterFullscreen();
     ensureAudio();
     isDragging = true;
     didDragMove = false;
@@ -1547,6 +1621,7 @@
     ribbonOverlay.addEventListener('pointerdown', (e) => {
       if (isRibbonUntying || isRibbonUnwrapped) return;
       if (e.target.closest('#ribbon-hint-pill')) return;
+      tryEnterFullscreen();
       ensureAudio();
       const grabEl = e.target.closest('[data-ribbon-side]');
       const side = grabEl ? grabEl.dataset.ribbonSide : e.clientX < window.innerWidth * 0.5 ? 'left' : 'right';
@@ -2142,6 +2217,7 @@
     lastToothIndex = -1;
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.body.classList.add('locked');
+    setThemeColor('#262830');
     revealStage.classList.remove('visible');
     revealStage.setAttribute('aria-hidden', 'true');
     zipperOverlay.classList.remove('opened');

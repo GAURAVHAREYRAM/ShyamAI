@@ -1,0 +1,26 @@
+{
+  "name": "Happy New Year Mom & Papa ❤️ — Official Launch",
+  "short_name": "New Year 2027 ❤️",
+  "description": "Official New Year Inauguration of Gaurav OS for Mom & Papa ❤️",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#262830",
+  "theme_color": "#262830",
+  "icons": [
+    {
+      "src": "../assets/logo-app.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../assets/logo-app.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

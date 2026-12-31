@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#3c4043" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta id="theme-color-meta" name="theme-color" content="#262830" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="New Year 2027 ❤️" />
+  <link rel="manifest" href="./manifest.json?v=36" />
+  <link rel="apple-touch-icon" href="../assets/logo-app.jpg" />
   <title>Happy New Year Mom &amp; Papa ❤️ — Official Launch of Gaurav OS</title>
 
   <!-- Rich WhatsApp / Social Link Preview (v14) -->
@@ -17,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="./photos/zipper-bg.jpg?v=28" />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@1..1000&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./launch.css?v=35" />
+  <link rel="stylesheet" href="./launch.css?v=36" />
 </head>
 <body class="locked">
   <!-- Full-Screen Slightly Blurred Family Memories Slideshow (Changes Smoothly Every 2s Behind Liquid Glass) -->
@@ -272,6 +278,7 @@
           <span>Officially Inaugurated by Mom &amp; Papa</span>
         </div>
         <div class="inaug-actions">
+          <button id="fullscreen-toggle-btn" class="mini-glass-btn" type="button" title="Toggle true full-screen cinema mode" hidden>⛶ Fullscreen</button>
           <button id="music-toggle-btn" class="mini-glass-btn" type="button" title="Toggle warm New Year piano melody">🔊 Music</button>
           <button id="fireworks-btn" class="mini-glass-btn" type="button" title="Launch champagne fireworks">🎆 Fireworks</button>
           <button id="more-balloons-btn" class="mini-glass-btn" type="button" title="Release more balloons">🎈 Balloons</button>
@@ -566,6 +573,6 @@
     <button id="lb-next" class="lb-btn lb-nav lb-next" type="button" aria-label="Next photo">›</button>
   </div>
 
-  <script src="./launch.js?v=35"></script>
+  <script src="./launch.js?v=36"></script>
 </body>
 </html>
