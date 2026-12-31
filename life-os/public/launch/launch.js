@@ -1274,10 +1274,56 @@
      4. SEQUENTIAL WORD-BY-WORD REAL-TIME ZOOM READING ANIMATION
      ======================================================================== */
   let seqTimerIds = [];
+  let autoScrollRaf = 0;
+  let userScrolledManually = false;
+
+  function cancelAutoScroll() {
+    if (autoScrollRaf) {
+      cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = 0;
+    }
+  }
+
+  function smoothScrollToY(targetY, durationMs = 650) {
+    if (userScrolledManually || !isOpened) return;
+    cancelAutoScroll();
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const clampedTarget = Math.max(0, Math.min(maxY, targetY));
+    const startY = window.scrollY || window.pageYOffset || 0;
+    const delta = clampedTarget - startY;
+    if (Math.abs(delta) < 6) return;
+
+    const t0 = performance.now();
+    const step = (now) => {
+      if (userScrolledManually || !isOpened) {
+        autoScrollRaf = 0;
+        return;
+      }
+      const p = Math.min(1, (now - t0) / Math.max(1, durationMs));
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo(0, Math.round(startY + delta * ease));
+      if (p < 1) {
+        autoScrollRaf = requestAnimationFrame(step);
+      } else {
+        autoScrollRaf = 0;
+      }
+    };
+    autoScrollRaf = requestAnimationFrame(step);
+  }
+
+  // Respect Mom & Papa immediately if they touch-scroll or wheel-scroll manually
+  const markManualScroll = () => {
+    if (!isOpened) return;
+    userScrolledManually = true;
+    cancelAutoScroll();
+  };
+  window.addEventListener('wheel', markManualScroll, { passive: true });
+  window.addEventListener('touchmove', markManualScroll, { passive: true });
 
   function clearSeqTimers() {
     seqTimerIds.forEach((id) => clearTimeout(id));
     seqTimerIds = [];
+    cancelAutoScroll();
   }
 
   function buildWordSpans(container, text) {
@@ -1295,6 +1341,7 @@
 
   function playSequentialMessage() {
     clearSeqTimers();
+    userScrolledManually = false;
     if (sigEl) sigEl.classList.remove('shown');
 
     let l1 = headingLine1El || document.getElementById('ny-head-line1');
@@ -1314,7 +1361,9 @@
     const headCount = head1Spans.length + head2Spans.length;
     const allSpans = [...head1Spans, ...head2Spans, ...bodySpans];
 
-    let elapsed = 120;
+    let elapsed = 160;
+    let lastLineTop = -1;
+
     allSpans.forEach((span, i) => {
       const word = span.textContent;
       const isHeading = i < headCount;
@@ -1327,19 +1376,34 @@
           allSpans[i - 1].classList.add('read-done');
         }
         span.classList.add('reading-now');
+
+        // Smoothly glide the whole page upward as new lines appear downward
+        if (!userScrolledManually && isOpened) {
+          const curLineTop = span.offsetTop;
+          if (curLineTop !== lastLineTop) {
+            lastLineTop = curLineTop;
+            const rect = span.getBoundingClientRect();
+            const comfortBottom = window.innerHeight * 0.60;
+            if (rect.bottom > comfortBottom) {
+              const targetY = (window.scrollY || window.pageYOffset || 0) + (rect.bottom - window.innerHeight * 0.54);
+              smoothScrollToY(targetY, 520);
+            }
+          }
+        }
       }, tShow);
       seqTimerIds.push(id);
 
-      // Natural human reading cadence (longer warm pause after periods, commas & heading)
-      let stepMs = isHeading ? 310 : 230;
-      if (/[.!?❤️💛]$/.test(word)) stepMs += 260;
-      else if (/,$/.test(word)) stepMs += 130;
-      if (i === head1Spans.length - 1) stepMs += 180;
-      if (i === headCount - 1) stepMs += 320;
+      // Calm, warm, easy-to-read cadence for Mom & Papa (slightly slower!)
+      let stepMs = isHeading ? 380 : 295;
+      if (/[.!?❤️💛]$/.test(word)) stepMs += 340;
+      else if (/,$/.test(word)) stepMs += 175;
+      if (i === head1Spans.length - 1) stepMs += 240;
+      if (i === headCount - 1) stepMs += 420;
       elapsed += stepMs;
     });
 
     // Settle final word & gently reveal Gaurav's signature
+    const finishMs = elapsed + 200;
     seqTimerIds.push(
       setTimeout(() => {
         const last = allSpans[allSpans.length - 1];
@@ -1347,8 +1411,31 @@
           last.classList.remove('reading-now');
           last.classList.add('read-done');
         }
-        if (sigEl) sigEl.classList.add('shown');
-      }, elapsed + 160)
+        if (sigEl) {
+          sigEl.classList.add('shown');
+          if (!userScrolledManually && isOpened) {
+            const sigRect = sigEl.getBoundingClientRect();
+            if (sigRect.bottom > window.innerHeight * 0.80) {
+              const targetY = (window.scrollY || window.pageYOffset || 0) + (sigRect.bottom - window.innerHeight * 0.72);
+              smoothScrollToY(targetY, 620);
+            }
+          }
+        }
+      }, finishMs)
+    );
+
+    // After the whole message & signature have been shown, wait 5 full seconds,
+    // then smoothly scroll upward so the Launch Video & App/Portfolio cards roll into view!
+    seqTimerIds.push(
+      setTimeout(() => {
+        if (userScrolledManually || !isOpened) return;
+        const videoSec = document.querySelector('.video-section');
+        if (videoSec) {
+          const vRect = videoSec.getBoundingClientRect();
+          const targetY = (window.scrollY || window.pageYOffset || 0) + vRect.top - 16;
+          smoothScrollToY(targetY, 1200);
+        }
+      }, finishMs + 5000)
     );
   }
 
