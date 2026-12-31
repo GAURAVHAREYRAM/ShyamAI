@@ -1281,6 +1281,7 @@
   }
 
   function buildWordSpans(container, text) {
+    if (!container) return [];
     container.innerHTML = '';
     const words = text.trim().split(/\s+/);
     return words.map((w) => {
@@ -1294,10 +1295,21 @@
 
   function playSequentialMessage() {
     clearSeqTimers();
-    sigEl.classList.remove('shown');
+    if (sigEl) sigEl.classList.remove('shown');
 
-    const head1Spans = buildWordSpans(headingLine1El, HEADING_LINE1);
-    const head2Spans = buildWordSpans(headingLine2El, HEADING_LINE2);
+    let l1 = headingLine1El || document.getElementById('ny-head-line1');
+    let l2 = headingLine2El || document.getElementById('ny-head-line2');
+    if (!l1 || !l2) {
+      const h2 = document.getElementById('ny-heading');
+      if (h2) {
+        h2.innerHTML = '<span id="ny-head-line1" class="ny-head-line1"></span><span id="ny-head-line2" class="ny-head-line2"></span>';
+        l1 = document.getElementById('ny-head-line1');
+        l2 = document.getElementById('ny-head-line2');
+      }
+    }
+
+    const head1Spans = buildWordSpans(l1, HEADING_LINE1);
+    const head2Spans = buildWordSpans(l2, HEADING_LINE2);
     const bodySpans = buildWordSpans(bodyEl, BODY_TEXT);
     const headCount = head1Spans.length + head2Spans.length;
     const allSpans = [...head1Spans, ...head2Spans, ...bodySpans];
@@ -1319,10 +1331,11 @@
       seqTimerIds.push(id);
 
       // Natural human reading cadence (longer warm pause after periods, commas & heading)
-      let stepMs = isHeading ? 330 : 235;
+      let stepMs = isHeading ? 310 : 230;
       if (/[.!?❤️💛]$/.test(word)) stepMs += 260;
       else if (/,$/.test(word)) stepMs += 130;
-      if (i === headSpans.length - 1) stepMs += 340;
+      if (i === head1Spans.length - 1) stepMs += 180;
+      if (i === headCount - 1) stepMs += 320;
       elapsed += stepMs;
     });
 
@@ -1334,7 +1347,7 @@
           last.classList.remove('reading-now');
           last.classList.add('read-done');
         }
-        sigEl.classList.add('shown');
+        if (sigEl) sigEl.classList.add('shown');
       }, elapsed + 160)
     );
   }
