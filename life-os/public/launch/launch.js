@@ -470,8 +470,8 @@
   }
 
   /**
-   * Draws one anatomical ball-and-hook zipper tooth (matching the reference diagram):
-   * uniform brushed 24K champagne-gold luxury metal with crisp specular ridge!
+   * Draws one anatomical ball-and-hook zipper tooth:
+   * sleek dark black anodized obsidian metal with crisp specular ridge!
    */
   function drawBallHookTooth(ctx, dir, toothLen, toothH) {
     const baseW = toothLen * 0.58;
@@ -480,10 +480,10 @@
     const tipX = dir * (toothLen - headR);
 
     const grad = ctx.createLinearGradient(0, -toothH * 0.5, dir * toothLen, toothH * 0.5);
-    grad.addColorStop(0, '#fef9c3');
-    grad.addColorStop(0.32, '#ebd08e');
-    grad.addColorStop(0.70, '#c89b4b');
-    grad.addColorStop(1, '#9a6f28');
+    grad.addColorStop(0, '#3a4152');
+    grad.addColorStop(0.28, '#191d27');
+    grad.addColorStop(0.68, '#0b0d13');
+    grad.addColorStop(1, '#040508');
 
     ctx.beginPath();
     ctx.moveTo(0, -toothH * 0.46);
@@ -498,21 +498,21 @@
 
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 251, 235, 0.55)';
-    ctx.lineWidth = 0.9;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+    ctx.lineWidth = 0.85;
     ctx.stroke();
 
-    // Subtle brushed-gold specular catchlight
+    // Crisp brushed dark-obsidian specular catchlight
     ctx.beginPath();
     ctx.moveTo(dir * 2, -toothH * 0.26);
     ctx.lineTo(dir * (baseW - 2), -toothH * 0.26);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.30)';
+    ctx.lineWidth = 1.1;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(tipX - dir * 1, -1.2, headR * 0.34, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.arc(tipX - dir * 1, -1.2, headR * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
     ctx.fill();
   }
 
@@ -695,20 +695,20 @@
       zCtx.closePath();
 
       const tapeGrad = zCtx.createLinearGradient(cx - 48, 0, cx + 48, 0);
-      tapeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-      tapeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.36)');
-      tapeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
+      tapeGrad.addColorStop(0, 'rgba(6, 8, 12, 0.90)');
+      tapeGrad.addColorStop(0.5, 'rgba(16, 19, 27, 0.95)');
+      tapeGrad.addColorStop(1, 'rgba(6, 8, 12, 0.90)');
       zCtx.fillStyle = tapeGrad;
       zCtx.fill();
 
-      // Razor-Sharp Luminous Crystal Rim on Curtain Opening Edge
+      // Subtle Satin Dark-Chrome Rim on Tape Outer Edge
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side) + side * 29, 0);
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 29, y);
       zCtx.lineTo(cx + side * 43, sliderY);
       zCtx.lineTo(cx + side * 43, vh);
-      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.68)';
-      zCtx.lineWidth = 1.6;
+      zCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      zCtx.lineWidth = 1.4;
       zCtx.stroke();
 
       zCtx.beginPath();
@@ -716,19 +716,19 @@
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 17, y);
       zCtx.lineTo(cx + side * 31, sliderY);
       zCtx.lineTo(cx + side * 31, vh);
-      zCtx.strokeStyle = 'rgba(254, 243, 199, 0.62)';
-      zCtx.lineWidth = 1.2;
+      zCtx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
+      zCtx.lineWidth = 1.1;
       zCtx.setLineDash([5, 5]);
       zCtx.stroke();
       zCtx.setLineDash([]);
       zCtx.restore();
     }
 
-    // Subtle smoked-crystal center seam track behind closed champagne-gold teeth
-    zCtx.fillStyle = 'rgba(20, 24, 34, 0.44)';
+    // Deep pitch-black center seam track behind closed dark-black teeth
+    zCtx.fillStyle = 'rgba(3, 5, 8, 0.94)';
     zCtx.fillRect(cx - 14, sliderY, 28, Math.max(0, endY - sliderY + 8));
 
-    // 3. Draw Interlocking Brushed Champagne-Gold Ball-and-Hook Teeth (Elements)
+    // 3. Draw Interlocking Dark Black Obsidian Ball-and-Hook Teeth (Elements)
     const toothStep = 17;
     const toothLen = 21;
     const toothH = 12.5;
@@ -753,19 +753,19 @@
       zCtx.restore();
     }
 
-    // 4. Brushed Champagne-Gold Bottom Stop Bar
+    // 4. Matte Dark-Black Anodized Bottom Stop Bar
     const stopW = 46;
     const stopH = 15;
     const stopGrad = zCtx.createLinearGradient(cx - stopW / 2, endY - 4, cx + stopW / 2, endY + stopH);
-    stopGrad.addColorStop(0, '#fef9c3');
-    stopGrad.addColorStop(0.5, '#d4af37');
-    stopGrad.addColorStop(1, '#926720');
+    stopGrad.addColorStop(0, '#2c3240');
+    stopGrad.addColorStop(0.5, '#10131b');
+    stopGrad.addColorStop(1, '#040508');
     zCtx.save();
     roundRect(zCtx, cx - stopW / 2, endY - 4, stopW, stopH, 6);
     zCtx.fillStyle = stopGrad;
     zCtx.fill();
-    zCtx.strokeStyle = 'rgba(255, 251, 235, 0.72)';
-    zCtx.lineWidth = 1.4;
+    zCtx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+    zCtx.lineWidth = 1.3;
     zCtx.stroke();
     zCtx.restore();
 
