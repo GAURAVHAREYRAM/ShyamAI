@@ -605,6 +605,65 @@ svg.volume-chart {
   border: 1px solid var(--glass-border);
 }
 
+/* Primary Sidebar Modules (Home / Study OS / Life OS) — Larger, Crisp Liquid Glass Nav */
+.sidebar-scroll .nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+.sidebar-scroll .nav-section .nav-item {
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  border: 1px solid transparent;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.sidebar-scroll .nav-section .nav-item:hover {
+  background: rgba(255, 255, 255, 0.36);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateX(2px);
+}
+:root[data-theme="dark"] .sidebar-scroll .nav-section .nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.sidebar-scroll .nav-section .nav-item.active {
+  font-weight: 700;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), 0 6px 20px rgba(31, 41, 88, 0.10);
+  transform: none;
+}
+.sidebar-scroll .nav-section .nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3.5px;
+  border-radius: 0 99px 99px 0;
+  background: var(--grad-study);
+}
+.sidebar-scroll .nav-section .nav-item[data-route="workouts"].active::before {
+  background: var(--grad-life);
+}
+.sidebar-scroll .nav-section .nav-icon {
+  width: 28px;
+  height: 28px;
+}
+.sidebar-scroll .nav-section .nav-logo-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  padding: 2.5px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+}
+
 .nav-icon {
   width: 20px;
   display: inline-flex;

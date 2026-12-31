@@ -428,7 +428,7 @@ function renderBreadcrumbs() {
   const routeMeta = {
     home: ['./assets/logo-app.jpg', 'Home'],
     study: ['./assets/logo-study.jpg', 'Study OS'],
-    workouts: ['./assets/logo-life.jpg', 'Life OS · Workouts & BMI']
+    workouts: ['./assets/logo-life.jpg', 'Life OS']
   };
 
   if (currentRoute.startsWith('page:')) {
