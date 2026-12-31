@@ -47,6 +47,280 @@ body.locked {
 }
 
 /* ==========================================================================
+   LAYER 0: FULL-BLURRED RED SATIN RIBBON UNTYING CURTAIN (TWO-THUMB PULL!)
+   ========================================================================== */
+.ribbon-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ribbon-overlay.unwrapped {
+  display: none;
+  pointer-events: none;
+}
+
+/* Heavy frosted blur hiding the zipper screen completely until ribbon opens & falls */
+.ribbon-blur-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.24) 0%, rgba(248, 250, 252, 0.34) 60%, rgba(15, 23, 42, 0.16) 100%);
+  backdrop-filter: blur(30px) saturate(135%) brightness(0.96);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) brightness(0.96);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.ribbon-overlay.untying .ribbon-blur-veil {
+  opacity: 0;
+}
+
+/* Full-Screen Woven Crimson Satin Cross Bands */
+.ribbon-band {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  box-shadow: 0 8px 28px rgba(45, 2, 8, 0.38);
+}
+
+.ribbon-band-v {
+  top: -4%;
+  bottom: -4%;
+  left: 50%;
+  width: clamp(46px, 9.6vw, 66px);
+  transform: translate3d(-50%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    #6b0412 0%,
+    #a80b1f 10%,
+    #dc1430 30%,
+    #ef3349 48%,
+    #c80e24 72%,
+    #910819 90%,
+    #5c030f 100%
+  );
+  border-left: 1px solid rgba(255, 195, 204, 0.36);
+  border-right: 1px solid rgba(255, 195, 204, 0.36);
+}
+
+.ribbon-band-h {
+  left: -4%;
+  right: -4%;
+  top: 48%;
+  height: clamp(46px, 9.6vw, 66px);
+  transform: translate3d(0, -50%, 0);
+  background: linear-gradient(
+    180deg,
+    #6b0412 0%,
+    #a80b1f 12%,
+    #dc1430 32%,
+    #ef3349 48%,
+    #c80e24 74%,
+    #910819 90%,
+    #5c030f 100%
+  );
+  border-top: 1px solid rgba(255, 195, 204, 0.36);
+  border-bottom: 1px solid rgba(255, 195, 204, 0.36);
+}
+
+/* Sculpted Center Satin Bow Stage */
+.ribbon-bow-stage {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: clamp(270px, 76vw, 370px);
+  height: clamp(270px, 76vw, 370px);
+  transform: translate3d(-50%, -44%, 0);
+  will-change: transform, opacity;
+  z-index: 3;
+}
+
+.ribbon-bow-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ribbon-part {
+  transform-box: fill-box;
+  will-change: transform, opacity;
+}
+.bow-loop-left {
+  transform-origin: 96% 62%;
+}
+.bow-loop-right {
+  transform-origin: 4% 62%;
+}
+.bow-knot {
+  transform-origin: 50% 50%;
+}
+.ribbon-tail-left {
+  transform-origin: 86% 6%;
+}
+.ribbon-tail-right {
+  transform-origin: 14% 6%;
+}
+
+/* Dual Generous Thumb-Pull Grab Zones Over Left & Right Swallowtail Ends */
+.ribbon-thumb-grab {
+  position: absolute;
+  width: 44%;
+  height: 48%;
+  bottom: 2%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14%;
+  cursor: grab;
+  touch-action: none;
+  z-index: 6;
+}
+.ribbon-thumb-grab:active {
+  cursor: grabbing;
+}
+.grab-left {
+  left: 4%;
+}
+.grab-right {
+  right: 4%;
+}
+
+.thumb-cue-ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(254, 226, 226, 0.72) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 22px rgba(153, 27, 27, 0.45),
+    0 0 0 6px rgba(255, 255, 255, 0.24);
+  color: #b91c1c;
+  font-size: 20px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: thumbCuePulse 1.85s ease-in-out infinite;
+  transition: transform 0.16s ease, opacity 0.22s ease, background 0.16s ease;
+}
+
+.ribbon-thumb-grab.active .thumb-cue-ring {
+  animation: none;
+  transform: scale(1.14);
+  background: #ffffff;
+  box-shadow:
+    0 10px 28px rgba(185, 28, 28, 0.58),
+    0 0 0 10px rgba(254, 202, 202, 0.42);
+}
+
+.ribbon-overlay.untying .thumb-cue-ring {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+@keyframes thumbCuePulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 6px 20px rgba(153, 27, 27, 0.42), 0 0 0 4px rgba(255, 255, 255, 0.22);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0) scale(1.06);
+    box-shadow: 0 12px 26px rgba(153, 27, 27, 0.52), 0 0 0 10px rgba(255, 255, 255, 0.36);
+  }
+}
+
+/* Grand Untie & Fall Downward Animation (Locked 60fps Pure GPU Transforms!) */
+.ribbon-overlay.untying .bow-loop-left {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease 0.22s;
+  transform: rotate(-42deg) scale(0.28, 0.72) translate3d(-44px, 18px, 0) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .bow-loop-right {
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease 0.22s;
+  transform: rotate(42deg) scale(0.28, 0.72) translate3d(44px, 18px, 0) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .bow-knot {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease 0.16s;
+  transform: scale(0.55) translate3d(0, 26px, 0) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .ribbon-tail-left {
+  transition: transform 0.98s cubic-bezier(0.45, 0.04, 0.85, 0.42), opacity 0.55s ease 0.42s;
+  transform: translate3d(-54px, 108vh, 0) rotate(-26deg) scaleY(1.22) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .ribbon-tail-right {
+  transition: transform 0.98s cubic-bezier(0.45, 0.04, 0.85, 0.42), opacity 0.55s ease 0.42s;
+  transform: translate3d(54px, 108vh, 0) rotate(26deg) scaleY(1.22) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .ribbon-band-h {
+  transition: transform 1.05s cubic-bezier(0.42, 0.02, 0.85, 0.44) 0.08s, opacity 0.58s ease 0.52s;
+  transform: translate3d(0, 75vh, 0) rotate(5deg) scaleY(0.84) !important;
+  opacity: 0;
+}
+.ribbon-overlay.untying .ribbon-band-v {
+  transition: transform 1.12s cubic-bezier(0.42, 0.02, 0.85, 0.44) 0.12s, opacity 0.58s ease 0.56s;
+  transform: translate3d(-50%, 118vh, 0) rotate(-2.5deg) !important;
+  opacity: 0;
+}
+
+/* Subtle Bottom Instruction Pill */
+.ribbon-hint-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: max(26px, env(safe-area-inset-bottom) + 18px);
+  transform: translateX(-50%);
+  z-index: 8;
+  width: min(92vw, 440px);
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.ribbon-overlay.untying .ribbon-hint-wrap {
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  pointer-events: none;
+}
+
+.ribbon-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.84), rgba(185, 28, 28, 0.76));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 3.4vw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-align: center;
+  box-shadow:
+    0 12px 30px rgba(69, 10, 10, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.ribbon-hint-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(69, 10, 10, 0.52);
+}
+
+/* ==========================================================================
    FULL-SCREEN SLIGHTLY BLURRED FAMILY MEMORIES BACKGROUND SLIDESHOW (2s)
    ========================================================================== */
 .bg-photo-slideshow {

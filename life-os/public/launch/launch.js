@@ -14,6 +14,22 @@
   const BODY_TEXT =
     'Everything I’ve achieved has your love, care, and hard work behind it. You both have done so much for me, encouraged me, and stood by me through every step. I may not say it enough, but I’m so lucky to have you as my Mom and Papa. I hope this year brings you both all the joy you’ve given me. I love you both more than words can say. 💛';
 
+  const ribbonOverlay = document.getElementById('ribbon-overlay');
+  const ribbonTailLeft = document.getElementById('ribbon-tail-left');
+  const ribbonTailRight = document.getElementById('ribbon-tail-right');
+  const bowLoopLeft = document.getElementById('bow-loop-left');
+  const bowLoopRight = document.getElementById('bow-loop-right');
+  const bowKnot = document.getElementById('bow-knot');
+  const ribbonBandH = document.getElementById('ribbon-band-h');
+  const ribbonBandV = document.getElementById('ribbon-band-v');
+  const thumbGrabLeft = document.getElementById('thumb-grab-left');
+  const thumbGrabRight = document.getElementById('thumb-grab-right');
+  const ribbonHintPill = document.getElementById('ribbon-hint-pill');
+  const ribbonHintText = document.getElementById('ribbon-hint-text');
+
+  let isRibbonUnwrapped = !ribbonOverlay;
+  let isRibbonUntying = false;
+
   const zipperOverlay = document.getElementById('zipper-overlay');
   const zipCanvas = document.getElementById('zipper-canvas');
   const zCtx = zipCanvas.getContext('2d');
@@ -931,14 +947,14 @@
   zipHandle.addEventListener('pointercancel', endDrag);
   zipTapFallback.addEventListener('click', startAutoUnzip);
 
-  // Smooth animation loop while zipper curtain is visible: 30fps idle -> instant 60fps during drag/unzip -> 0fps once opened!
+  // Smooth animation loop while zipper curtain is visible: paused while Red Ribbon fully blurs it -> 30fps idle -> 60fps drag -> 0fps opened!
   let zipperRafActive = false;
   let lastZipDrawMs = 0;
   function startZipperIdleLoop() {
-    if (zipperRafActive || isOpened) return;
+    if (zipperRafActive || isOpened || (!isRibbonUnwrapped && !isRibbonUntying)) return;
     zipperRafActive = true;
     const loop = (now) => {
-      if (isOpened) {
+      if (isOpened || (!isRibbonUnwrapped && !isRibbonUntying)) {
         zipperRafActive = false;
         return;
       }
@@ -952,6 +968,250 @@
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+
+  /* ========================================================================
+     2B. LAYER 0: TWO-THUMB RED SATIN RIBBON UNTYING & SILK FALL PHYSICS
+     ======================================================================== */
+  const activeRibbonPointers = new Map();
+  let lastSilkTickStep = 0;
+  let ribbonUnwrapTimer = 0;
+
+  function playRibbonUntieSound() {
+    try {
+      const ac = ensureAudio();
+      const now = ac.currentTime;
+      // Silky soft filtered noise swoosh as satin ribbon unties
+      const bufLen = Math.floor(ac.sampleRate * 0.42);
+      const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI);
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400, now);
+      bp.frequency.exponentialRampToValueAtTime(420, now + 0.4);
+      bp.Q.value = 1.6;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ac.destination);
+      src.start(now);
+
+      // Warm sparkling bell note as the ribbon falls away to reveal the zipper
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ac.createOscillator();
+        const ng = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + 0.1 + idx * 0.07);
+        ng.gain.setValueAtTime(0.0001, now + 0.1 + idx * 0.07);
+        ng.gain.linearRampToValueAtTime(0.06, now + 0.13 + idx * 0.07);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.72 + idx * 0.07);
+        osc.connect(ng);
+        ng.connect(ac.destination);
+        osc.start(now + 0.1 + idx * 0.07);
+        osc.stop(now + 0.76 + idx * 0.07);
+      });
+    } catch {}
+  }
+
+  function applyRibbonPullVisuals(leftP, rightP, springBack = false) {
+    const trans = springBack ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    const avgP = (leftP + rightP) * 0.5;
+
+    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
+      if (el) el.style.transition = trans;
+    });
+
+    if (ribbonTailLeft) {
+      ribbonTailLeft.style.transform = `translate3d(${(-leftP * 14).toFixed(1)}px, ${(leftP * 62).toFixed(1)}px, 0) rotate(${(-leftP * 9).toFixed(1)}deg) scaleY(${(1 + leftP * 0.28).toFixed(3)})`;
+    }
+    if (ribbonTailRight) {
+      ribbonTailRight.style.transform = `translate3d(${(rightP * 14).toFixed(1)}px, ${(rightP * 62).toFixed(1)}px, 0) rotate(${(rightP * 9).toFixed(1)}deg) scaleY(${(1 + rightP * 0.28).toFixed(3)})`;
+    }
+    if (bowLoopLeft) {
+      bowLoopLeft.style.transform = `rotate(${(-avgP * 16 - leftP * 12).toFixed(1)}deg) scale(${(1 - leftP * 0.26 - avgP * 0.14).toFixed(3)}, ${(1 - avgP * 0.10).toFixed(3)})`;
+    }
+    if (bowLoopRight) {
+      bowLoopRight.style.transform = `rotate(${(avgP * 16 + rightP * 12).toFixed(1)}deg) scale(${(1 - rightP * 0.26 - avgP * 0.14).toFixed(3)}, ${(1 - avgP * 0.10).toFixed(3)})`;
+    }
+    if (bowKnot) {
+      bowKnot.style.transform = `translate3d(0, ${(avgP * 8).toFixed(1)}px, 0) scale(${(1 - avgP * 0.14).toFixed(3)})`;
+    }
+    if (ribbonBandH) {
+      ribbonBandH.style.transform = `translate3d(0, calc(-50% + ${(avgP * 14).toFixed(1)}px), 0)`;
+    }
+    if (ribbonBandV) {
+      ribbonBandV.style.transform = `translate3d(-50%, ${(avgP * 12).toFixed(1)}px, 0)`;
+    }
+  }
+
+  function triggerRibbonUntie() {
+    if (!ribbonOverlay || isRibbonUntying || isRibbonUnwrapped) return;
+    isRibbonUntying = true;
+    activeRibbonPointers.clear();
+    thumbGrabLeft?.classList.remove('active');
+    thumbGrabRight?.classList.remove('active');
+
+    // Clear inline transition overrides so CSS grand untie + fall-downward choreography takes over seamlessly
+    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
+      if (el) el.style.transition = '';
+    });
+
+    playRibbonUntieSound();
+    if (navigator.vibrate) {
+      try { navigator.vibrate([12, 35, 18]); } catch {}
+    }
+
+    // Begin animating the Zipper Screen behind the dissolving blur so it emerges alive & crisp!
+    drawZipper(performance.now());
+    startZipperIdleLoop();
+
+    // Force style frame then add .untying to open the bow & let all red ribbon pieces fall gracefully downward
+    requestAnimationFrame(() => {
+      ribbonOverlay.classList.add('untying');
+    });
+
+    clearTimeout(ribbonUnwrapTimer);
+    ribbonUnwrapTimer = setTimeout(() => {
+      isRibbonUnwrapped = true;
+      isRibbonUntying = false;
+      ribbonOverlay.classList.add('unwrapped');
+      ribbonOverlay.classList.remove('untying');
+    }, 1220);
+  }
+
+  function resetRibbonOverlay() {
+    if (!ribbonOverlay) return;
+    clearTimeout(ribbonUnwrapTimer);
+    isRibbonUnwrapped = false;
+    isRibbonUntying = false;
+    activeRibbonPointers.clear();
+    lastSilkTickStep = 0;
+    thumbGrabLeft?.classList.remove('active');
+    thumbGrabRight?.classList.remove('active');
+    ribbonOverlay.classList.remove('untying', 'unwrapped');
+    [ribbonTailLeft, ribbonTailRight, bowLoopLeft, bowLoopRight, bowKnot, ribbonBandH, ribbonBandV].forEach((el) => {
+      if (el) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+    });
+    if (ribbonHintText) {
+      ribbonHintText.textContent = 'Pull both ribbon ends down with both thumbs ↓';
+    }
+  }
+
+  if (ribbonOverlay) {
+    const updateRibbonFromPointers = (lastPointerType = 'touch') => {
+      if (isRibbonUntying || isRibbonUnwrapped) return;
+      const pullDist = Math.max(82, Math.min(165, window.innerHeight * 0.19));
+      let leftDy = 0;
+      let rightDy = 0;
+      let hasLeft = false;
+      let hasRight = false;
+
+      activeRibbonPointers.forEach((rec) => {
+        if (rec.side === 'left') {
+          hasLeft = true;
+          leftDy = Math.max(leftDy, rec.dy);
+        } else {
+          hasRight = true;
+          rightDy = Math.max(rightDy, rec.dy);
+        }
+      });
+
+      thumbGrabLeft?.classList.toggle('active', hasLeft);
+      thumbGrabRight?.classList.toggle('active', hasRight);
+
+      // If dragging with a desktop mouse on one side, mirror gentle tension to both tails so desktop feels smooth too
+      let leftP = Math.max(0, Math.min(1, leftDy / pullDist));
+      let rightP = Math.max(0, Math.min(1, rightDy / pullDist));
+      if (lastPointerType === 'mouse') {
+        const m = Math.max(leftP, rightP);
+        leftP = m;
+        rightP = m;
+      }
+
+      applyRibbonPullVisuals(leftP, rightP, false);
+
+      const step = Math.floor(((leftP + rightP) * 0.5) * 6);
+      if (step > lastSilkTickStep) {
+        lastSilkTickStep = step;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(4); } catch {}
+        }
+      }
+
+      if (ribbonHintText) {
+        if (hasLeft && hasRight) {
+          ribbonHintText.textContent = 'Keep sliding both ends down… 🎀';
+        } else if ((hasLeft || hasRight) && lastPointerType === 'touch') {
+          ribbonHintText.textContent = 'Slide the other ribbon end down too with your other thumb ↓';
+        }
+      }
+
+      // Primary two-thumb celebration trigger (both ends pulled downward together!)
+      if (hasLeft && hasRight && leftP >= 0.42 && rightP >= 0.42) {
+        triggerRibbonUntie();
+        return;
+      }
+      // Desktop mouse drag or single-thumb full downward pull fallback so nobody ever gets stuck
+      if ((lastPointerType === 'mouse' && Math.max(leftP, rightP) >= 0.50) || Math.max(leftP, rightP) >= 0.86) {
+        triggerRibbonUntie();
+      }
+    };
+
+    ribbonOverlay.addEventListener('pointerdown', (e) => {
+      if (isRibbonUntying || isRibbonUnwrapped) return;
+      if (e.target.closest('#ribbon-hint-pill')) return;
+      ensureAudio();
+      const grabEl = e.target.closest('[data-ribbon-side]');
+      const side = grabEl ? grabEl.dataset.ribbonSide : e.clientX < window.innerWidth * 0.5 ? 'left' : 'right';
+      activeRibbonPointers.set(e.pointerId, { side, startY: e.clientY, dy: 0, pointerType: e.pointerType });
+      try { ribbonOverlay.setPointerCapture(e.pointerId); } catch {}
+      updateRibbonFromPointers(e.pointerType);
+    });
+
+    ribbonOverlay.addEventListener('pointermove', (e) => {
+      const rec = activeRibbonPointers.get(e.pointerId);
+      if (!rec || isRibbonUntying || isRibbonUnwrapped) return;
+      rec.dy = Math.max(0, e.clientY - rec.startY);
+      updateRibbonFromPointers(rec.pointerType);
+    });
+
+    const releaseRibbonPointer = (e) => {
+      if (!activeRibbonPointers.has(e.pointerId)) return;
+      activeRibbonPointers.delete(e.pointerId);
+      if (isRibbonUntying || isRibbonUnwrapped) return;
+      if (activeRibbonPointers.size === 0) {
+        lastSilkTickStep = 0;
+        thumbGrabLeft?.classList.remove('active');
+        thumbGrabRight?.classList.remove('active');
+        applyRibbonPullVisuals(0, 0, true);
+        if (ribbonHintText) {
+          ribbonHintText.textContent = 'Pull both ribbon ends down with both thumbs ↓';
+        }
+      } else {
+        updateRibbonFromPointers(e.pointerType);
+      }
+    };
+
+    ribbonOverlay.addEventListener('pointerup', releaseRibbonPointer);
+    ribbonOverlay.addEventListener('pointercancel', releaseRibbonPointer);
+
+    // Parent-friendly tap fallback on the bottom instruction pill
+    ribbonHintPill?.addEventListener('click', () => {
+      ensureAudio();
+      applyRibbonPullVisuals(0.72, 0.72, true);
+      setTimeout(() => triggerRibbonUntie(), 180);
+    });
   }
 
   /* ========================================================================
@@ -1507,6 +1767,7 @@
     revealStage.classList.remove('visible');
     revealStage.setAttribute('aria-hidden', 'true');
     zipperOverlay.classList.remove('opened');
+    resetRibbonOverlay();
     updateHandlePosition();
     drawZipper(performance.now());
     startZipperIdleLoop();
