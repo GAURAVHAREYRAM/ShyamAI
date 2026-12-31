@@ -1439,6 +1439,7 @@ body.locked .year-2027 {
    2. WIDESCREEN 16:9 HD LAUNCH VIDEO SHOWCASE
    ========================================================================== */
 .video-section {
+  padding: clamp(16px, 3vw, 24px);
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.26) 55%, rgba(240, 249, 255, 0.44) 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.86);
   box-shadow:
@@ -1455,7 +1456,7 @@ body.locked .year-2027 {
 
 .section-bar {
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .sapphire-pill {
@@ -1483,24 +1484,26 @@ body.locked .year-2027 {
   max-width: 100%;
   aspect-ratio: 16 / 9;
   margin: 0 auto;
-  border-radius: 24px;
+  border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(145deg, #0b1022 0%, #141b36 52%, #0e1c2e 100%);
+  background: #090d1a;
   border: 2px solid rgba(255, 255, 255, 0.9);
   box-shadow:
-    0 20px 50px rgba(24, 30, 72, 0.24),
+    0 18px 46px rgba(24, 30, 72, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
 }
 
 .launch-video {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   background: #090d1a;
   display: block;
+}
+
+.video-placeholder[hidden] {
+  display: none !important;
 }
 
 .video-placeholder {

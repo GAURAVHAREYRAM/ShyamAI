@@ -2079,17 +2079,19 @@
      5. SQUARE VIDEO STAGE (Live ./launch-video.mp4 + Auto-Duck Background Piano!)
      ======================================================================== */
   function activateVideoElement(srcUrl = '') {
-    if (srcUrl) {
+    if (launchVideo && srcUrl) {
       launchVideo.src = srcUrl;
     }
-    launchVideo.hidden = false;
-    videoPlaceholder.hidden = true;
+    if (launchVideo) launchVideo.hidden = false;
+    if (videoPlaceholder) videoPlaceholder.hidden = true;
   }
 
   // Show clean placeholder only if ./launch-video.mp4 fails to load
   launchVideo?.addEventListener('error', () => {
-    launchVideo.hidden = true;
-    videoPlaceholder.hidden = false;
+    if (videoPlaceholder) {
+      launchVideo.hidden = true;
+      videoPlaceholder.hidden = false;
+    }
   });
 
   // Automatically pause gentle piano melody while the Launch Film soundtrack is playing
