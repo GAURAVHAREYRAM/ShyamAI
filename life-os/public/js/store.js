@@ -449,6 +449,18 @@ class WorkspaceStore {
   }
 
   saveLocal() {
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => {
+      this._saveTimer = null;
+      this.flushLocal();
+    }, 60);
+  }
+
+  flushLocal() {
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
     } catch (e) {
@@ -462,6 +474,9 @@ class WorkspaceStore {
   }
 
   notify(changed = 'all') {
+    if (changed === 'upscRecords' || changed === 'all') {
+      this.upscRevision = (this.upscRevision || 0) + 1;
+    }
     this.saveLocal();
     for (const fn of this.listeners) {
       try {
@@ -579,3 +594,9 @@ class WorkspaceStore {
 }
 
 export const store = new WorkspaceStore();
+
+// Guarantee pending debounced localStorage writes flush before closing/hiding tab
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => store.flushLocal());
+  window.addEventListener('beforeunload', () => store.flushLocal());
+}

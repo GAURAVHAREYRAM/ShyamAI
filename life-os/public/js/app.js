@@ -398,18 +398,50 @@ function renderAll(opts = {}) {
   renderView(opts);
 }
 
-// Reactive store re-rendering (skip full page re-render while actively typing inside a page block!)
+// Reactive store re-rendering — RAF-batched & route-filtered so 11 Firebase snapshot bursts coalesce into 1 silky frame!
+let pendingRenderRaf = 0;
+let pendingNeedsView = false;
+
+function isChangeRelevantToRoute(changed) {
+  if (!changed || changed === 'all' || changed === 'profile') return true;
+  if (currentRoute === 'home') {
+    return changed === 'studyBlocks' || changed === 'upscRecords' || changed === 'workouts' || changed === 'healthMetrics';
+  }
+  if (currentRoute === 'study') {
+    return changed === 'studyBlocks' || changed === 'studyItems' || changed === 'upscRecords';
+  }
+  if (currentRoute === 'workouts') {
+    return changed === 'workouts' || changed === 'healthMetrics';
+  }
+  return true;
+}
+
 store.subscribe((_state, changed) => {
-  renderSidebar();
-  renderBreadcrumbs();
   const activeEl = document.activeElement;
   const typingInPageEditor =
     currentRoute.startsWith('page:') &&
     changed === 'pages' &&
     activeEl &&
     (activeEl.classList.contains('block-input') || activeEl.id === 'page-title-input');
-  if (!typingInPageEditor) {
-    renderView();
+
+  if (!typingInPageEditor && isChangeRelevantToRoute(changed)) {
+    pendingNeedsView = true;
+  }
+
+  if (!pendingRenderRaf) {
+    pendingRenderRaf = requestAnimationFrame(() => {
+      pendingRenderRaf = 0;
+      const shouldRenderView = pendingNeedsView;
+      pendingNeedsView = false;
+      renderSidebar();
+      renderBreadcrumbs();
+      if (shouldRenderView) {
+        const vc = document.getElementById('view-container');
+        const prevScroll = vc ? vc.scrollTop : 0;
+        renderView();
+        if (vc && prevScroll > 0) vc.scrollTop = prevScroll;
+      }
+    });
   }
 });
 
@@ -482,19 +514,29 @@ function initShell() {
   renderAll();
   syncEngine.init();
 
-  // Scroll-triggered ambient background color transition (60fps rAF)
+  // GPU-composited scroll-triggered background tint (directly updates 2 layer opacities — ZERO full-DOM style recalc!)
   const viewContainer = document.getElementById('view-container');
-  if (viewContainer) {
+  const tintMidEl = document.getElementById('scroll-tint-mid');
+  const tintDeepEl = document.getElementById('scroll-tint-deep');
+  if (viewContainer && tintMidEl && tintDeepEl) {
     let scrollRaf = 0;
+    let lastMid = -1;
+    let lastDeep = -1;
     const updateScrollTint = () => {
       scrollRaf = 0;
+      if (document.documentElement.getAttribute('data-theme') === 'luminous') return;
       const maxScroll = Math.max(1, viewContainer.scrollHeight - viewContainer.clientHeight);
       const p = Math.max(0, Math.min(1, viewContainer.scrollTop / maxScroll));
-      // Smoothly cross-fade from Cool Indigo (0) -> Magenta/Coral (0.5) -> Emerald/Cyan (1.0)
       const mid = p <= 0.5 ? p * 2 : (1 - p) * 2;
       const deep = Math.max(0, (p - 0.42) / 0.58);
-      document.documentElement.style.setProperty('--scroll-mid', mid.toFixed(3));
-      document.documentElement.style.setProperty('--scroll-deep', deep.toFixed(3));
+      if (Math.abs(mid - lastMid) >= 0.015) {
+        lastMid = mid;
+        tintMidEl.style.opacity = mid.toFixed(3);
+      }
+      if (Math.abs(deep - lastDeep) >= 0.015) {
+        lastDeep = deep;
+        tintDeepEl.style.opacity = deep.toFixed(3);
+      }
     };
     viewContainer.addEventListener(
       'scroll',

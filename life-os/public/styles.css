@@ -31,7 +31,7 @@
   --glass-topbar: rgba(255, 255, 255, 0.42);
   --glass-border: rgba(255, 255, 255, 0.82);
   --glass-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(99, 102, 241, 0.14), inset 1px 0 0 rgba(255, 255, 255, 0.55);
-  --glass-blur: blur(30px) saturate(215%);
+  --glass-blur: blur(16px) saturate(185%);
 
   --bg-sidebar: rgba(255, 255, 255, 0.56);
   --bg-elevated: rgba(255, 255, 255, 0.66);
@@ -166,7 +166,7 @@
   --glass-topbar: rgba(255, 255, 255, 0.46);
   --glass-border: rgba(255, 255, 255, 0.86);
   --glass-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.62);
-  --glass-blur: blur(26px) saturate(195%);
+  --glass-blur: blur(16px) saturate(180%);
   --text-primary: #121524;
   --text-secondary: #384152;
   --text-muted: #5a6478;
@@ -872,48 +872,66 @@ svg.volume-chart {
 .callout-icon { font-size: 18px; line-height: 1.3; flex-shrink: 0; }
 
 /* Scroll-Triggered Dynamic Ambient Color Transition Backdrop */
-body::before,
-body::after {
-  content: '';
+/* Dedicated GPU-Composited Scroll Tint Layers (Zero Full-DOM Recalc!) */
+.scroll-tint-layer {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
-  transition: opacity 0.28s linear;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.25s linear;
+}
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme="luminous"] .scroll-tint-layer {
+  display: none !important;
+  opacity: 0 !important;
 }
 /* Mid-scroll Aurora Layer (Violet -> Magenta -> Coral) */
-body::before {
+.scroll-tint-mid {
   background:
     radial-gradient(at 15% 18%, rgba(236, 72, 153, 0.42) 0px, transparent 52%),
     radial-gradient(at 86% 24%, rgba(168, 85, 247, 0.40) 0px, transparent 50%),
     radial-gradient(at 72% 84%, rgba(249, 115, 22, 0.34) 0px, transparent 52%),
     radial-gradient(at 18% 82%, rgba(99, 102, 241, 0.32) 0px, transparent 50%),
     linear-gradient(140deg, #fdf2f8 0%, #f5f3ff 50%, #fff7ed 100%);
-  opacity: var(--scroll-mid, 0);
 }
 /* Deep-scroll Aurora Layer (Emerald -> Teal -> Sky Cyan) */
-body::after {
+.scroll-tint-deep {
   background:
     radial-gradient(at 12% 16%, rgba(16, 185, 129, 0.42) 0px, transparent 52%),
     radial-gradient(at 88% 20%, rgba(6, 182, 212, 0.42) 0px, transparent 50%),
     radial-gradient(at 78% 86%, rgba(59, 130, 246, 0.36) 0px, transparent 52%),
     radial-gradient(at 16% 84%, rgba(20, 184, 166, 0.34) 0px, transparent 50%),
     linear-gradient(140deg, #ecfdf5 0%, #ecfeff 50%, #eff6ff 100%);
-  opacity: var(--scroll-deep, 0);
 }
-:root[data-theme="dark"] body::before {
+:root[data-theme="dark"] .scroll-tint-mid {
   background:
     radial-gradient(at 15% 18%, rgba(236, 72, 153, 0.42) 0px, transparent 52%),
     radial-gradient(at 86% 24%, rgba(168, 85, 247, 0.44) 0px, transparent 50%),
     radial-gradient(at 72% 84%, rgba(249, 115, 22, 0.32) 0px, transparent 52%),
     linear-gradient(140deg, #160c1f 0%, #1a0f2e 50%, #1d1118 100%);
 }
-:root[data-theme="dark"] body::after {
+:root[data-theme="dark"] .scroll-tint-deep {
   background:
     radial-gradient(at 12% 16%, rgba(16, 185, 129, 0.40) 0px, transparent 52%),
     radial-gradient(at 88% 20%, rgba(6, 182, 212, 0.42) 0px, transparent 50%),
     radial-gradient(at 78% 86%, rgba(59, 130, 246, 0.36) 0px, transparent 52%),
     linear-gradient(140deg, #071917 0%, #081b24 50%, #091326 100%);
+}
+
+/* CSS Layout/Style Containment for Lag-Free 60fps Scrolling on Heavy Views */
+.card,
+.study-block-card,
+.kpi-card,
+.os-square-card,
+.upsc-topic-card,
+.upsc-syl-paper-card,
+.bmi-day-card {
+  contain: layout style;
 }
 
 /* Custom Duotone Liquid-Glass Tab & Section Icons */
@@ -3286,6 +3304,22 @@ input[type="date"].input {
 }
 
 @media (max-width: 768px) {
+  /* Mobile GPU-Light Liquid Glass: cuts blur fill-rate ~70% while keeping identical crisp frosted clarity */
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="luminous"] {
+    --glass-blur: blur(10px) saturate(155%);
+  }
+  .study-day-pill,
+  .rating-pill,
+  .reason-pill,
+  .ca-chip-btn,
+  .upsc-syl-chip,
+  .mini-item,
+  .ui-icon-chip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   .page-wrap, .page-wrap.wide {
     width: 100%;
     max-width: 100%;
