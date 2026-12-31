@@ -527,7 +527,7 @@ body.locked .year-2027 {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: clamp(8px, 1.1vw, 14px);
-  font-size: clamp(32px, 4.8vw, 64px);
+  font-size: clamp(36px, 5.2vw, 70px);
   font-weight: 800;
   line-height: 1.04;
 }
@@ -539,7 +539,7 @@ body.locked .year-2027 {
 
 .papa-heart {
   display: inline-block;
-  font-size: clamp(28px, 4.2vw, 56px);
+  font-size: clamp(32px, 4.6vw, 60px);
   line-height: 1;
   filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.40));
   animation: gentleHeartPulse 2.4s ease-in-out infinite;
@@ -595,12 +595,12 @@ body.locked .year-2027 {
 
 .zip-g-crest {
   position: absolute;
-  top: 49px;
+  top: 39px;
   left: 50%;
   transform: translateX(-50%);
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
   background: #ffffff;
   padding: 2px;
   border: 1.5px solid rgba(255, 255, 255, 0.96);
@@ -2320,11 +2320,11 @@ body.locked .year-2027 {
   }
   .zip-side-left {
     left: 12px;
-    right: calc(50% + 36px);
+    right: calc(50% + 28px);
   }
   .zip-side-right {
     right: 12px;
-    left: calc(50% + 36px);
+    left: calc(50% + 28px);
   }
   .side-eyebrow {
     font-size: 8.5px;
@@ -2334,20 +2334,21 @@ body.locked .year-2027 {
     font-size: clamp(15.5px, 4.3vw, 21px);
   }
   .title-right {
-    font-size: clamp(19px, 5.4vw, 27px);
-    gap: 4px;
-    line-height: 1.12;
+    font-size: clamp(24px, 6.8vw, 33px);
+    gap: 5px;
+    line-height: 1.10;
   }
   .papa-heart {
-    font-size: clamp(18px, 5vw, 25px);
+    font-size: clamp(22px, 6.2vw, 30px);
   }
   .zip-slider-svg {
-    width: 78px;
-    height: 122px;
+    width: 64px;
+    height: 100px;
   }
   .zip-g-crest {
-    top: 43px;
-    width: 23px;
-    height: 23px;
+    top: 34px;
+    width: 19px;
+    height: 19px;
+    border-radius: 6px;
   }
 }

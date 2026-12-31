@@ -50,7 +50,7 @@
     curtainBgCache = null;
     if (!isOpened) drawZipper(performance.now());
   };
-  zipperBgImg.src = './photos/zipper-bg.jpg';
+  zipperBgImg.src = './photos/zipper-bg.jpg?v=28';
 
   const celebCanvas = document.getElementById('celebration-canvas');
   const cCtx = celebCanvas.getContext('2d');
@@ -355,22 +355,22 @@
       const iw = zipperBgImg.naturalWidth;
       const ih = zipperBgImg.naturalHeight;
       if (vw < vh) {
-        const sc = Math.max(vw / iw, vh / ih) * 1.02;
+        const sc = Math.max(vw / iw, vh / ih) * 1.10;
         artW = iw * sc;
         artH = ih * sc;
         artX = (vw - artW) / 2;
         artY = (vh - artH) / 2;
         ctx.drawImage(zipperBgImg, artX, artY, artW, artH);
       } else {
-        const scCover = Math.max(vw / iw, vh / ih) * 1.02;
+        const scCover = Math.max(vw / iw, vh / ih) * 1.10;
         ctx.save();
         ctx.globalAlpha = 0.28;
         ctx.drawImage(zipperBgImg, (vw - iw * scCover) / 2, (vh - ih * scCover) / 2, iw * scCover, ih * scCover);
         ctx.restore();
 
-        const scFit = (vh * 1.02) / ih;
+        const scFit = (vh * 1.10) / ih;
         artW = iw * scFit;
-        artH = vh * 1.02;
+        artH = vh * 1.10;
         artX = (vw - artW) / 2;
         artY = (vh - artH) / 2;
         ctx.drawImage(zipperBgImg, artX, artY, artW, artH);
@@ -545,11 +545,11 @@
     const ctx = c.getContext('2d');
     const isPortrait = vw < vh;
     const fontSize = isPortrait
-      ? Math.round(Math.min(vw * 0.25, vh * 0.19, 136))
-      : Math.round(Math.min(vw * 0.22, vh * 0.33, 275));
+      ? Math.round(Math.min(vw * 0.285, vh * 0.215, 154))
+      : Math.round(Math.min(vw * 0.245, vh * 0.365, 305));
     const cx = vw / 2;
     const cy = vh * (isPortrait ? 0.74 : 0.71);
-    const gap = Math.max(36, vw * (isPortrait ? 0.075 : 0.052));
+    const gap = Math.max(28, vw * (isPortrait ? 0.062 : 0.044));
 
     ctx.save();
     ctx.font = `800 ${fontSize}px "Google Sans Flex", "Outfit", sans-serif`;
@@ -615,8 +615,10 @@
     if (zipBottomBar) {
       zipBottomBar.style.opacity = String(Math.max(0, 1 - zipProgress * 2.4));
     }
-    if (zipProgress > 0.10) zipHint.style.opacity = '0';
-    else zipHint.style.opacity = '1';
+    if (zipHint) {
+      if (zipProgress > 0.10) zipHint.style.opacity = '0';
+      else zipHint.style.opacity = '1';
+    }
   }
 
   function drawBallHookTooth(ctx, dir, toothLen, toothH) {
@@ -638,12 +640,12 @@
       zipProgress * vw * 0.54 + (zipProgress > 0.82 ? ((zipProgress - 0.82) / 0.18) * vw * 0.22 : 0)
     );
 
-    // Helper: X position of the left & right curtain inner edges at any y
+    // Helper: X position of the left & right curtain inner edges at any y (sleek slim zipper track!)
     const edgeX = (y, side) => {
-      if (y >= sliderY) return cx + side * 14;
+      if (y >= sliderY) return cx + side * 10;
       const u = Math.max(0, Math.min(1, (sliderY - y) / Math.max(1, sliderY)));
       const curve = Math.pow(u, 1.32) * openSpread;
-      return cx + side * (14 + curve);
+      return cx + side * (10 + curve);
     };
 
     // 1. Draw Left & Right Luxury Iridescent Aurora Liquid Glass Curtains
@@ -654,15 +656,15 @@
         zCtx.moveTo(0, 0);
         zCtx.lineTo(edgeX(0, -1), 0);
         for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, -1), y);
-        zCtx.lineTo(cx - 14, sliderY);
-        zCtx.lineTo(cx - 14, vh);
+        zCtx.lineTo(cx - 10, sliderY);
+        zCtx.lineTo(cx - 10, vh);
         zCtx.lineTo(0, vh);
       } else {
         zCtx.moveTo(vw, 0);
         zCtx.lineTo(edgeX(0, 1), 0);
         for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, 1), y);
-        zCtx.lineTo(cx + 14, sliderY);
-        zCtx.lineTo(cx + 14, vh);
+        zCtx.lineTo(cx + 10, sliderY);
+        zCtx.lineTo(cx + 10, vh);
         zCtx.lineTo(vw, vh);
       }
       zCtx.closePath();
@@ -719,22 +721,22 @@
       }
       zCtx.restore();
 
-      // 2. Crystal-Clear Optical Liquid Glass Zipper Tape (with bright white refracted glass bevel!)
+      // 2. Sleek Slim Dark-Black Zipper Tape
       zCtx.save();
       zCtx.beginPath();
       zCtx.moveTo(edgeX(0, side), 0);
       for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side), y);
-      zCtx.lineTo(cx + side * 14, sliderY);
-      zCtx.lineTo(cx + side * 14, vh);
-      zCtx.lineTo(cx + side * 44, vh);
-      zCtx.lineTo(cx + side * 44, sliderY);
+      zCtx.lineTo(cx + side * 10, sliderY);
+      zCtx.lineTo(cx + side * 10, vh);
+      zCtx.lineTo(cx + side * 31, vh);
+      zCtx.lineTo(cx + side * 31, sliderY);
       for (let y = Math.floor(sliderY / 14) * 14; y >= 0; y -= 14) {
-        zCtx.lineTo(edgeX(y, side) + side * 30, y);
+        zCtx.lineTo(edgeX(y, side) + side * 21, y);
       }
-      zCtx.lineTo(edgeX(0, side) + side * 30, 0);
+      zCtx.lineTo(edgeX(0, side) + side * 21, 0);
       zCtx.closePath();
 
-      const tapeGrad = zCtx.createLinearGradient(cx - 48, 0, cx + 48, 0);
+      const tapeGrad = zCtx.createLinearGradient(cx - 34, 0, cx + 34, 0);
       tapeGrad.addColorStop(0, 'rgba(6, 8, 12, 0.90)');
       tapeGrad.addColorStop(0.5, 'rgba(16, 19, 27, 0.95)');
       tapeGrad.addColorStop(1, 'rgba(6, 8, 12, 0.90)');
@@ -743,35 +745,35 @@
 
       // Subtle Satin Dark-Chrome Rim on Tape Outer Edge
       zCtx.beginPath();
-      zCtx.moveTo(edgeX(0, side) + side * 29, 0);
-      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 29, y);
-      zCtx.lineTo(cx + side * 43, sliderY);
-      zCtx.lineTo(cx + side * 43, vh);
+      zCtx.moveTo(edgeX(0, side) + side * 20.5, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 20.5, y);
+      zCtx.lineTo(cx + side * 30.5, sliderY);
+      zCtx.lineTo(cx + side * 30.5, vh);
       zCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      zCtx.lineWidth = 1.4;
+      zCtx.lineWidth = 1.3;
       zCtx.stroke();
 
       zCtx.beginPath();
-      zCtx.moveTo(edgeX(0, side) + side * 17, 0);
-      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 17, y);
-      zCtx.lineTo(cx + side * 31, sliderY);
-      zCtx.lineTo(cx + side * 31, vh);
-      zCtx.strokeStyle = 'rgba(148, 163, 184, 0.36)';
-      zCtx.lineWidth = 1.1;
-      zCtx.setLineDash([5, 5]);
+      zCtx.moveTo(edgeX(0, side) + side * 12, 0);
+      for (let y = 14; y <= sliderY; y += 14) zCtx.lineTo(edgeX(y, side) + side * 12, y);
+      zCtx.lineTo(cx + side * 22, sliderY);
+      zCtx.lineTo(cx + side * 22, vh);
+      zCtx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+      zCtx.lineWidth = 1.0;
+      zCtx.setLineDash([4.5, 4.5]);
       zCtx.stroke();
       zCtx.setLineDash([]);
       zCtx.restore();
     }
 
-    // Deep pitch-black center seam track behind closed dark-black teeth
+    // Deep pitch-black slim center seam track behind closed dark-black teeth
     zCtx.fillStyle = 'rgba(3, 5, 8, 0.94)';
-    zCtx.fillRect(cx - 14, sliderY, 28, Math.max(0, endY - sliderY + 8));
+    zCtx.fillRect(cx - 10, sliderY, 20, Math.max(0, endY - sliderY + 8));
 
-    // 3. Draw Interlocking Dark Black Obsidian Ball-and-Hook Teeth (Elements)
-    const toothStep = 17;
-    const toothLen = 21;
-    const toothH = 12.5;
+    // 3. Draw Sleek Slim Interlocking Dark Black Obsidian Ball-and-Hook Teeth (Elements)
+    const toothStep = 14.5;
+    const toothLen = 16;
+    const toothH = 10;
 
     for (let y = 12, idx = 0; y < endY - 8; y += toothStep, idx++) {
       const isLeft = idx % 2 === 0;
@@ -779,23 +781,23 @@
       const dir = isLeft ? 1 : -1;
 
       zCtx.save();
-      if (y < sliderY - 12) {
+      if (y < sliderY - 10) {
         const ex = edgeX(y, side);
-        const exBelow = edgeX(Math.min(sliderY, y + 18), side);
-        const angle = Math.atan2(18, exBelow - ex) - Math.PI / 2;
+        const exBelow = edgeX(Math.min(sliderY, y + 16), side);
+        const angle = Math.atan2(16, exBelow - ex) - Math.PI / 2;
         zCtx.translate(ex, y);
         zCtx.rotate(angle);
         drawBallHookTooth(zCtx, dir, toothLen, toothH);
-      } else if (y > sliderY + 10) {
-        zCtx.translate(cx + side * 15, y);
+      } else if (y > sliderY + 8) {
+        zCtx.translate(cx + side * 11, y);
         drawBallHookTooth(zCtx, dir, toothLen, toothH);
       }
       zCtx.restore();
     }
 
-    // 4. Matte Dark-Black Anodized Bottom Stop Bar
-    const stopW = 46;
-    const stopH = 15;
+    // 4. Matte Dark-Black Anodized Slim Bottom Stop Bar
+    const stopW = 34;
+    const stopH = 12;
     const stopGrad = zCtx.createLinearGradient(cx - stopW / 2, endY - 4, cx + stopW / 2, endY + stopH);
     stopGrad.addColorStop(0, '#2c3240');
     stopGrad.addColorStop(0.5, '#10131b');
@@ -945,7 +947,7 @@
   };
   zipHandle.addEventListener('pointerup', endDrag);
   zipHandle.addEventListener('pointercancel', endDrag);
-  zipTapFallback.addEventListener('click', startAutoUnzip);
+  zipTapFallback?.addEventListener('click', startAutoUnzip);
 
   // Smooth animation loop while zipper curtain is visible: paused while Red Ribbon fully blurs it -> 30fps idle -> 60fps drag -> 0fps opened!
   let zipperRafActive = false;
